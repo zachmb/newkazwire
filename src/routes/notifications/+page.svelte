@@ -81,39 +81,35 @@
 
 		<!-- Main Content -->
 		<main class="flex flex-col gap-6">
-			<div class="card bg-base-100 shadow-xl">
-				<div class="card-body">
-					<div class="mb-4 flex items-center justify-between">
-						<div>
-							<h1 class="card-title text-4xl">Changelog</h1>
-							<p class="mt-2 text-lg text-base-content/60">Latest updates, features, and improvements.</p>
-						</div>
-						<div class="hidden md:block">
-							<Icon icon="lucide:sparkles" class="h-12 w-12 text-accent" />
-						</div>
-					</div>
-
-					<div class="flex flex-col gap-4">
-						{#each updates as update}
-							<div class="card border border-base-300 bg-base-200">
-								<div class="card-body gap-2">
-									<div class="flex flex-wrap items-center gap-2">
-										<span class="font-mono text-sm font-bold text-base-content/50">{update.date}</span>
-										<span class="badge badge-ghost">{update.version}</span>
-										{#each update.tags as tag}
-											<span class="badge {getTypeBadge(update.type)}">{tag}</span>
-										{/each}
-									</div>
-
-									<h3 class="card-title text-2xl">{update.title}</h3>
-									<p class="text-lg leading-relaxed text-base-content/80">
-										{update.description}
-									</p>
-								</div>
-							</div>
-						{/each}
-					</div>
+			<div class="mb-4 flex items-center justify-between">
+				<div>
+					<h1 class="text-4xl font-bold">Changelog</h1>
+					<p class="mt-2 text-lg text-base-content/60">Latest updates, features, and improvements.</p>
 				</div>
+				<div class="hidden md:block">
+					<Icon icon="lucide:sparkles" class="h-12 w-12 text-accent" />
+				</div>
+			</div>
+
+			<div class="flex flex-col gap-4">
+				{#each updates as update}
+					<div class="card border border-base-300 bg-base-100 shadow-xl">
+						<div class="card-body gap-2">
+							<div class="flex flex-wrap items-center gap-2">
+								<span class="font-mono text-sm font-bold text-base-content/50">{update.date}</span>
+								<span class="badge badge-ghost">{update.version}</span>
+								{#each update.tags as tag}
+									<span class="badge {getTypeBadge(update.type)}">{tag}</span>
+								{/each}
+							</div>
+
+							<h3 class="card-title text-2xl">{update.title}</h3>
+							<p class="text-lg leading-relaxed text-base-content/80">
+								{update.description}
+							</p>
+						</div>
+					</div>
+				{/each}
 			</div>
 		</main>
 

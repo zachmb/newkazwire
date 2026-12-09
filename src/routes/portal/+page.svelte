@@ -262,8 +262,8 @@
 			{/if}
 
 			{#if checking || checkResult}
-				<div class="card mt-3 border border-base-300 bg-base-100">
-					<div class="card-body p-4 text-sm">
+				<div class="mt-3">
+					<div class="p-4 text-sm">
 						{#if checking}
 							<span class="flex items-center gap-2 text-base-content/60"><span class="loading loading-spinner loading-sm"></span> Checking {checkTarget}…</span>
 						{:else if checkResult}

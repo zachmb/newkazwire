@@ -269,7 +269,7 @@
 		<div class="modal-box max-w-sm" on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" tabindex="-1">
 			<h3 class="mb-1 text-xl font-black text-base-content">{trade.action === 'buy' ? 'Invest in' : 'Sell'} {trade.title}</h3>
 			{#if (assets.find((a) => a.id === trade.assetId)?.history || []).length >= 2}
-				<div class="mb-3 rounded-box bg-base-200 p-2">
+				<div class="mb-3">
 					<StockChart values={(assets.find((a) => a.id === trade.assetId)?.history || []).map((h: any) => h.p)} height={120} />
 				</div>
 			{/if}

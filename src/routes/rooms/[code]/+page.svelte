@@ -275,7 +275,7 @@
 			<div class="card flex flex-1 flex-col overflow-hidden border border-base-300 bg-base-100">
 				{#if room.mode === 'bomb' && bomb}
 					<!-- BombParty: round strip -> players -> bomb -> input -->
-					<div class="flex items-center justify-between border-b border-base-300 bg-base-200 px-4 py-2">
+					<div class="flex items-center justify-between border-b border-base-300 px-4 py-2">
 						<span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-base-content/60">
 							<Icon icon="mdi:bomb" class="text-primary" /> BombParty
 						</span>
@@ -291,7 +291,7 @@
 						<div class="flex flex-wrap justify-center gap-2.5">
 							{#each bomb.players as p (p.id)}
 								<div
-									class="card items-center gap-1 bg-base-200 px-4 py-3 transition-all duration-200 {p.id === bomb.currentPlayerId ? 'scale-105 shadow-md' : ''} {p.lives <= 0 ? 'opacity-40 grayscale' : ''}"
+									class="flex flex-col items-center gap-1 rounded-box px-4 py-3 transition-all duration-200 {p.id === bomb.currentPlayerId ? 'scale-105' : ''} {p.lives <= 0 ? 'opacity-40 grayscale' : ''}"
 									style="background:{p.id === bomb.currentPlayerId ? pbg(p.id) : ''};box-shadow:{p.id === bomb.currentPlayerId ? `inset 0 0 0 2px ${pring(p.id)}` : ''}"
 								>
 									<div class="avatar placeholder">
@@ -349,7 +349,7 @@
 					</div>
 				{:else if room.mode === 'push' && room.currentGame}
 					<!-- Pushed game -->
-					<div class="flex items-center justify-between border-b border-base-300 bg-base-200 px-4 py-2">
+					<div class="flex items-center justify-between border-b border-base-300 px-4 py-2">
 						<span class="flex items-center gap-2 font-bold text-base-content"><Icon icon="mdi:gamepad-variant" class="text-primary" /> {room.currentGame.title}</span>
 					</div>
 					<iframe title={room.currentGame.title} src={room.currentGame.url} class="h-[70vh] w-full bg-black" allow="accelerometer; gyroscope; gamepad; autoplay; clipboard-write; fullscreen" />

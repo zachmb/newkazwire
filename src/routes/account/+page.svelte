@@ -256,7 +256,7 @@
 						</div>
 
 						<!-- Coins -->
-						<div class="stats bg-base-200 shadow">
+						<div class="stats">
 							<div class="stat">
 								<div class="stat-figure text-warning"><Icon icon="mdi:currency-usd-circle" class="text-3xl" /></div>
 								<div class="stat-value text-2xl">{walletCoins.toLocaleString()}</div>
@@ -324,27 +324,25 @@
 
 					<!-- Recently Played -->
 					{#if recentGamesList.length > 0}
-						<div class="card col-span-full bg-base-100 shadow-xl">
-							<div class="card-body">
-								<h2 class="card-title">
-									<Icon icon="mdi:history" class="text-primary" />
-									Recently Played
-									<span class="badge badge-primary">{recentlyPlayedCount}</span>
-								</h2>
-								<div class="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
-									{#each recentGamesList.slice(0, 8) as game}
-										<a
-											href={game.href}
-											class="group relative aspect-square overflow-hidden rounded-box bg-base-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-										>
-											<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
-											<div class="absolute inset-0 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"></div>
-											<div class="absolute inset-x-0 bottom-0 translate-y-full p-1.5 transition-transform group-hover:translate-y-0">
-												<span class="block truncate text-[10px] font-bold text-white">{game.title}</span>
-											</div>
-										</a>
-									{/each}
-								</div>
+						<div class="col-span-full flex flex-col gap-2">
+							<h2 class="flex items-center gap-2 text-lg font-bold">
+								<Icon icon="mdi:history" class="text-primary" />
+								Recently Played
+								<span class="badge badge-primary">{recentlyPlayedCount}</span>
+							</h2>
+							<div class="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
+								{#each recentGamesList.slice(0, 8) as game}
+									<a
+										href={game.href}
+										class="group relative aspect-square overflow-hidden rounded-box bg-base-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+									>
+										<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
+										<div class="absolute inset-0 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"></div>
+										<div class="absolute inset-x-0 bottom-0 translate-y-full p-1.5 transition-transform group-hover:translate-y-0">
+											<span class="block truncate text-[10px] font-bold text-white">{game.title}</span>
+										</div>
+									</a>
+								{/each}
 							</div>
 						</div>
 					{/if}
@@ -388,7 +386,7 @@
 								<span class="badge badge-primary">{favoritesCount}</span>
 							</h2>
 							{#if $userProfile.favoriteGames.length === 0}
-								<div class="flex h-32 flex-col items-center justify-center gap-2 rounded-box bg-base-200 text-center">
+								<div class="flex h-32 flex-col items-center justify-center gap-2 text-center">
 									<Icon icon="mdi:heart-outline" class="text-3xl text-base-content/20" />
 									<p class="text-sm font-bold text-base-content/30">No favorites yet. Heart a game to save it.</p>
 								</div>
@@ -422,27 +420,26 @@
 					</div>
 
 					<!-- Games grid -->
-					<div class="card bg-base-100 shadow-xl">
-						<div class="card-body">
-							<div class="flex items-center justify-between">
-								<h3 class="card-title">
-									<Icon icon="mdi:robot" class="text-primary" />
-									My AI Games
-								</h3>
-								<span class="badge badge-primary">{$localAiGames.length} saved</span>
-							</div>
+					<div class="flex flex-col gap-3">
+						<div class="flex items-center justify-between">
+							<h3 class="flex items-center gap-2 text-lg font-bold">
+								<Icon icon="mdi:robot" class="text-primary" />
+								My AI Games
+							</h3>
+							<span class="badge badge-primary">{$localAiGames.length} saved</span>
+						</div>
 
-							{#if $localAiGames.length === 0}
-								<div class="flex h-48 flex-col items-center justify-center gap-3 rounded-box bg-base-200 text-center">
-									<Icon icon="mdi:robot-outline" class="text-5xl text-base-content/15" />
-									<p class="text-sm font-bold text-base-content/30">No AI games yet.</p>
-									<a href="/ai" class="btn btn-primary btn-sm">Generate one now</a>
-								</div>
-							{:else}
-								<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-									{#each $localAiGames as game}
-										<div class="card group border border-base-300 bg-base-100 transition-all hover:shadow-md">
-											<div class="card-body gap-2 p-4">
+						{#if $localAiGames.length === 0}
+							<div class="flex h-48 flex-col items-center justify-center gap-3 text-center">
+								<Icon icon="mdi:robot-outline" class="text-5xl text-base-content/15" />
+								<p class="text-sm font-bold text-base-content/30">No AI games yet.</p>
+								<a href="/ai" class="btn btn-primary btn-sm">Generate one now</a>
+							</div>
+						{:else}
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+								{#each $localAiGames as game}
+									<div class="card group border border-base-300 bg-base-100 transition-all hover:shadow-md">
+										<div class="card-body gap-2 p-4">
 												<div class="flex items-start justify-between gap-2">
 													<div class="min-w-0 flex-1">
 														<div class="truncate font-bold text-base-content">{game.title}</div>
@@ -484,7 +481,6 @@
 							{/if}
 						</div>
 					</div>
-				</div>
 
 			<!-- SHOP -->
 			{:else if activeTab === 'shop'}

@@ -130,8 +130,7 @@
 				</div>
 			</div>
 
-			<div class="card min-h-[400px] bg-base-100 border border-base-300">
-				<div class="card-body">
+			<div class="min-h-[400px]">
 				{#if isLoading}
 					<div class="flex h-64 flex-col items-center justify-center gap-4">
 						<span class="loading loading-spinner loading-lg text-primary"></span>
@@ -198,7 +197,6 @@
 						{/each}
 					</div>
 				{/if}
-				</div>
 			</div>
 		</main>
 	</div>

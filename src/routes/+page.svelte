@@ -216,19 +216,18 @@
 					</div>
 				</div>
 
-				<!-- Right: quick-access destinations as daisyUI buttons in a card -->
-				<div class="card w-full bg-base-100 shadow lg:max-w-sm">
-					<div class="card-body gap-1 p-3">
-						{#each quickActions as q}
-							<a href={q.href} class="btn btn-ghost h-auto min-h-0 justify-start gap-3 py-2 normal-case">
-								<Icon icon={q.icon} class="text-xl text-primary" />
-								<span class="flex flex-col items-start">
-									<span class="text-sm font-semibold leading-tight">{q.label}</span>
-									<span class="text-xs font-normal opacity-60">{q.sub}</span>
-								</span>
-							</a>
-						{/each}
-					</div>
+				<!-- Right: quick-access destinations as plain daisyUI buttons (no inner card
+				     — they sit directly in the hero so there's no box inside a box). -->
+				<div class="flex w-full flex-col gap-1 lg:max-w-sm">
+					{#each quickActions as q}
+						<a href={q.href} class="btn btn-ghost h-auto min-h-0 justify-start gap-3 py-2 normal-case">
+							<Icon icon={q.icon} class="text-xl text-primary" />
+							<span class="flex flex-col items-start">
+								<span class="text-sm font-semibold leading-tight">{q.label}</span>
+								<span class="text-xs font-normal opacity-60">{q.sub}</span>
+							</span>
+						</a>
+					{/each}
 				</div>
 			</div>
 		</div>

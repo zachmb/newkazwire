@@ -605,14 +605,12 @@
 										<p class="mb-3 text-sm font-bold text-base-content/50">Play community games while you wait:</p>
 										<div class="grid grid-cols-3 gap-2">
 											{#each communityGames as g}
-												<a href="/ai/user-g/{g.id}" target="_blank" class="card bg-base-200 border border-base-300">
-													<div class="card-body items-center gap-1 p-2 text-center">
-														<Icon icon="mdi:robot" class="text-2xl text-primary" />
-														<span class="line-clamp-2 text-xs font-bold">{g.title}</span>
-														<span class="badge badge-sm gap-0.5">
-															<Icon icon="mdi:star" class="text-[10px]" />{g.avgRating || 'New'}
-														</span>
-													</div>
+												<a href="/ai/user-g/{g.id}" target="_blank" class="flex flex-col items-center gap-1 p-2 text-center">
+													<Icon icon="mdi:robot" class="text-2xl text-primary" />
+													<span class="line-clamp-2 text-xs font-bold">{g.title}</span>
+													<span class="badge badge-sm gap-0.5">
+														<Icon icon="mdi:star" class="text-[10px]" />{g.avgRating || 'New'}
+													</span>
 												</a>
 											{/each}
 										</div>
@@ -791,10 +789,9 @@
 			{/if}
 
 			<!-- My AI Games -->
-			<section class="card bg-base-100 border border-base-300">
-				<div class="card-body">
+			<section class="flex flex-col gap-4">
 				<div class="flex items-center justify-between gap-2">
-					<h2 class="card-title">My AI games</h2>
+					<h2 class="text-lg font-bold">My AI games</h2>
 					{#if myGames.length > 0}
 						<span class="badge badge-lg">{myGames.length}</span>
 					{/if}
@@ -812,7 +809,6 @@
 						<p class="max-w-[24ch] font-bold">No games yet. Build one with AI or upload your own to see it here.</p>
 					</div>
 				{/if}
-				</div>
 			</section>
 		</main>
 
@@ -831,13 +827,11 @@
 				{:else if communityGames.length > 0}
 					<div class="grid grid-cols-2 gap-2">
 						{#each communityGames.slice(0, 4) as g}
-							<a href="/ai/user-g/{g.id}" class="card bg-base-200 border border-base-300">
-								<div class="card-body p-3">
-									<div class="line-clamp-1 text-sm font-bold">{g.title}</div>
-									<div class="flex items-center gap-1 text-xs text-primary">
-										<Icon icon="mdi:star" class="text-sm" />
-										<span>{g.avgRating || 'New'}</span>
-									</div>
+							<a href="/ai/user-g/{g.id}" class="flex flex-col gap-2 p-3">
+								<div class="line-clamp-1 text-sm font-bold">{g.title}</div>
+								<div class="flex items-center gap-1 text-xs text-primary">
+									<Icon icon="mdi:star" class="text-sm" />
+									<span>{g.avgRating || 'New'}</span>
 								</div>
 							</a>
 						{/each}

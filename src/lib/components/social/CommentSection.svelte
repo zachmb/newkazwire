@@ -252,7 +252,7 @@
 		</h3>
 
 	<!-- Composer -->
-	<div class="mb-6 rounded-box bg-base-200 p-4">
+	<div class="mb-6 p-4">
 		{#if !hasName}
 			<label class="mb-2 block text-sm font-semibold text-base-content/70" for="cs-name">
 				Pick a name to comment
@@ -319,7 +319,7 @@
 			<span>Couldn’t load comments right now. Try again in a bit.</span>
 		</div>
 	{:else if comments.length === 0}
-		<div class="flex flex-col items-center gap-2 rounded-box bg-base-200 p-8 text-center">
+		<div class="flex flex-col items-center gap-2 p-8 text-center">
 			<Icon icon="mdi:comment-outline" class="text-3xl opacity-30" />
 			<p class="text-sm font-semibold text-base-content/60">No comments yet.</p>
 			<p class="text-xs text-base-content/40">Be the first to share a tip.</p>
@@ -358,7 +358,7 @@
 
 					<!-- Reply composer -->
 					{#if openReply[c.id]}
-						<div class="ml-12 mt-1 rounded-box bg-base-200 p-3">
+						<div class="ml-12 mt-1 p-3">
 							{#if !hasName}
 								<p class="text-xs font-semibold text-base-content/60">
 									Pick a name above to reply.

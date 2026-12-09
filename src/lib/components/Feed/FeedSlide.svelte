@@ -231,7 +231,7 @@
 				{#if item.href && item.gameTitle}
 					<a
 						href={item.href}
-						class="card card-side mt-5 items-center gap-3 border border-base-300 bg-base-200 p-3 transition-colors hover:bg-base-300"
+						class="mt-5 flex items-center gap-3 rounded-lg px-1 py-2 transition-colors hover:bg-base-200"
 					>
 						<div class="avatar placeholder">
 							<div class="w-10 rounded-lg bg-primary/15 text-primary">

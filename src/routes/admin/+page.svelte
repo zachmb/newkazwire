@@ -202,7 +202,7 @@
 									<span class="badge badge-primary badge-outline">{outcome}: {count}</span>
 								{/each}
 							</div>
-							<div class="mt-3 max-h-64 overflow-y-auto rounded-box border border-base-300">
+							<div class="mt-3 max-h-64 overflow-y-auto">
 								<table class="table table-sm">
 									<tbody>
 										{#each sweepResult.results as r}

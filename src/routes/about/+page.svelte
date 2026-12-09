@@ -33,7 +33,7 @@
 				<p class="py-4 text-lg opacity-80">
 					{config.branding.slogan} Hundreds of free games, right in your browser.
 				</p>
-				<div class="stats bg-base-100 text-base-content shadow">
+				<div class="stats bg-transparent text-neutral-content">
 					{#each stats as s}
 						<div class="stat place-items-center">
 							<div class="stat-value text-primary">{s.value}</div>

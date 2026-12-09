@@ -202,8 +202,8 @@
 
 	<!-- Highlighted top note -->
 	{#if topNote}
-		<div class="card mb-6 border border-primary/30 bg-primary/5">
-			<div class="card-body">
+		<div class="mb-6">
+			<div class="flex flex-col gap-2">
 				<div class="flex items-center gap-2">
 					<Icon icon="mdi:account-group" class="text-lg text-primary" />
 					<span class="badge badge-primary badge-sm uppercase tracking-wider">
@@ -221,7 +221,7 @@
 						{topNote.helpful} found this helpful
 					</span>
 				</div>
-				<div class="card-actions mt-1">
+				<div class="mt-1 flex flex-wrap items-center gap-2">
 					<button
 						class="btn btn-sm gap-1 {voted[topNote.id] ? 'btn-primary' : 'btn-outline'}"
 						on:click={() => topNote && vote(topNote.id, 'helpful')}
@@ -250,7 +250,7 @@
 				<Icon icon="mdi:plus" /> Add a note
 			</button>
 		{:else}
-			<div class="rounded-box bg-base-200 p-4">
+			<div class="p-4">
 				{#if !hasName}
 					<label class="mb-2 block text-sm font-semibold text-base-content/70" for="cn-name">
 						Pick a name to add a note
@@ -297,7 +297,7 @@
 	{#if loading}
 		<ul class="space-y-3">
 			{#each Array(2) as _}
-				<li class="card card-compact bg-base-200">
+				<li class="card card-compact">
 					<div class="card-body space-y-2">
 						<div class="skeleton h-3 w-24"></div>
 						<div class="skeleton h-3 w-full"></div>
@@ -311,7 +311,7 @@
 			<span>Couldn’t load notes right now. Try again in a bit.</span>
 		</div>
 	{:else if notes.length === 0}
-		<div class="flex flex-col items-center gap-2 rounded-box bg-base-200 p-8 text-center">
+		<div class="flex flex-col items-center gap-2 p-8 text-center">
 			<Icon icon="mdi:note-plus-outline" class="text-3xl opacity-30" />
 			<p class="text-sm font-semibold text-base-content/60">No notes yet.</p>
 			<p class="text-xs text-base-content/40">Know something others should? Add the first note.</p>
@@ -319,7 +319,7 @@
 	{:else if restNotes.length}
 		<ul class="space-y-3">
 			{#each restNotes as n (n.id)}
-				<li class="card card-compact border border-base-300 bg-base-100">
+				<li class="card card-compact">
 					<div class="card-body">
 						<p class="whitespace-pre-wrap break-words text-sm leading-relaxed text-base-content/90">
 							{n.text}
