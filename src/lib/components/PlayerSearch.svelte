@@ -44,7 +44,7 @@
 <div>
 	<label class="input input-bordered flex items-center gap-2">
 		<Icon icon="mdi:magnify" class="text-xl opacity-50" />
-		<input type="search" bind:value={query} oninput={onInput} placeholder="Search players by name…" class="grow" autocomplete="off" aria-label="Search players" />
+		<input type="search" bind:value={query} oninput={onInput} placeholder="Search players by name…" class="grow bg-transparent" autocomplete="off" aria-label="Search players" />
 		{#if loading}<span class="loading loading-spinner loading-sm"></span>{/if}
 	</label>
 

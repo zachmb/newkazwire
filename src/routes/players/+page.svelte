@@ -116,7 +116,7 @@
 			bind:value={query}
 			oninput={onInput}
 			placeholder="Search players…"
-			class="grow"
+			class="grow bg-transparent"
 			autocomplete="off"
 			aria-label="Search players"
 		/>

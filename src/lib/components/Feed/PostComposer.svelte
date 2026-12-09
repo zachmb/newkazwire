@@ -227,7 +227,7 @@
 							inputmode="url"
 							bind:value={link}
 							placeholder="Add a link (optional): https://…"
-							class="grow text-sm"
+							class="grow bg-transparent text-sm"
 						/>
 					</label>
 

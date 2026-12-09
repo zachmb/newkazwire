@@ -125,7 +125,7 @@
 				<div class="flex items-center gap-3">
 					<label class="input input-bordered flex max-w-[12rem] items-center gap-2">
 						<Icon icon="mdi:hand-coin" class="text-warning" />
-						<input class="grow font-bold" type="number" min="1" placeholder="Price" bind:value={fPrice} />
+						<input class="grow bg-transparent font-bold" type="number" min="1" placeholder="Price" bind:value={fPrice} />
 					</label>
 					<button class="btn btn-primary btn-sm" on:click={submitListing} disabled={listing}>{listing ? 'Listing…' : 'List item'}</button>
 				</div>

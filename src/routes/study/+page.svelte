@@ -255,7 +255,7 @@
 				type="text"
 				inputmode="url"
 				placeholder="Search Google or enter a website"
-				class="grow"
+				class="grow bg-transparent"
 			/>
 		</label>
 		<button type="submit" class="btn btn-primary">
