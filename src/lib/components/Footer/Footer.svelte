@@ -2,9 +2,11 @@
 	import Icon from '@iconify/svelte';
 	import { page } from '$app/stores';
 	import Cloak from '$lib/components/Cloak.svelte';
+	import { siteName } from '$lib/utils/siteName';
 
-	// Brand/copyright show the live domain (works on any mirror), cloaked.
-	$: host = $page.url.hostname;
+	// Brand/copyright show the live domain (works on any mirror), cloaked —
+	// registrable domain only, so a subdomain mirror still reads as the brand.
+	$: host = siteName($page.url.hostname);
 
 	const year = new Date().getFullYear();
 

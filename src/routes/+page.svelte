@@ -5,8 +5,9 @@
 	import { recentlyPlayed } from '$lib/stores/recentlyPlayed';
 	import GameCard from '$lib/components/GameCard.svelte';
 	import Cloak from '$lib/components/Cloak.svelte';
+	import { siteName } from '$lib/utils/siteName';
 	import Icon from '@iconify/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { page } from '$app/stores';
 
 	// The four things you can do, surfaced as quick-access cards in the hero so the
@@ -26,7 +27,7 @@
 
 	// The wordmark/tagline stay domain-based (de-brand / anti-filter), but the LAYOUT is
 	// restored to the original kazwire.com home: centered hero + horizontal game/app rails.
-	$: host = $page.url.hostname;
+	$: host = siteName($page.url.hostname);
 
 	$: games = (data.games as any[]).map((g) => ({
 		...g,
@@ -131,6 +132,24 @@
 	let activeLabel = 'Popular';
 	$: activeRail = railTabs.find((t) => t.label === activeLabel) || railTabs[0];
 
+	// Sliding orange selector behind the active tab: measure the active button and
+	// move an absolutely-positioned indicator to it (CSS transition does the glide).
+	let tabEls: HTMLButtonElement[] = [];
+	let indicator = { left: 0, width: 0, ready: false };
+	function updateIndicator() {
+		const i = railTabs.findIndex((t) => t.label === activeRail?.label);
+		const el = tabEls[i];
+		if (el) indicator = { left: el.offsetLeft, width: el.offsetWidth, ready: true };
+	}
+	// Re-measure whenever the tab set or selection changes (after the DOM updates).
+	$: if (railTabs.length && activeRail) tick().then(updateIndicator);
+	onMount(() => {
+		updateIndicator();
+		const onResize = () => updateIndicator();
+		window.addEventListener('resize', onResize);
+		return () => window.removeEventListener('resize', onResize);
+	});
+
 	// The full library, pinned games first then the rest, so you can scroll to the
 	// bottom of the home page and reach EVERY game, not just the capped rails above.
 	$: allGames = (() => {
@@ -160,7 +179,9 @@
 			if (res.ok)
 				community = (j.games || []).slice(0, 12).map((g: any) => ({
 					title: g.title || 'Untitled',
-					image: g.cover || g.image || '',
+					// Same cover resolution as /ai/gallery: real coverUrl, else the
+					// generated on-brand cover endpoint — so every tile shows art.
+					image: g.coverUrl || `/api/ai/cover/${g.id}?t=${encodeURIComponent(g.title || 'AI Game')}`,
 					href: '/ai/user-g/' + g.id
 				}));
 		} catch {
@@ -170,7 +191,7 @@
 </script>
 
 <svelte:head>
-	<meta property="og:title" content={$page.url.hostname} />
+	<meta property="og:title" content={siteName($page.url.hostname)} />
 	<meta name="description" content={config.branding.description} />
 	<meta property="og:description" content={config.branding.description} />
 </svelte:head>
@@ -216,13 +237,19 @@
 	<!-- RAILS: every category folded into ONE tabbed row — pick a tab to see that row. -->
 	<div class="kz-wide flex flex-col gap-9 scroll-mt-24 pb-16 md:gap-11" id="games">
 		<section>
-			<!-- Tab strip: one tab per category (daisyUI tabs). -->
-			<div role="tablist" class="tabs tabs-boxed mb-4 flex-wrap justify-start gap-1 bg-base-200 p-1">
-				{#each railTabs as t (t.label)}
+			<!-- Tab strip: one row of category picks with an orange selector that slides
+			     to the chosen tab (absolute indicator + CSS transition). -->
+			<div role="tablist" class="no-scrollbar relative mb-4 flex gap-1 overflow-x-auto rounded-box bg-base-200 p-1">
+				<div
+					class="pointer-events-none absolute bottom-1 top-1 rounded-btn bg-primary transition-all duration-300 ease-out {indicator.ready ? 'opacity-100' : 'opacity-0'}"
+					style="left: {indicator.left}px; width: {indicator.width}px;"
+				></div>
+				{#each railTabs as t, i (t.label)}
 					<button
 						type="button"
 						role="tab"
-						class="tab {activeRail?.label === t.label ? 'tab-active' : ''}"
+						bind:this={tabEls[i]}
+						class="relative z-10 whitespace-nowrap rounded-btn px-4 py-1.5 text-sm font-semibold transition-colors {activeRail?.label === t.label ? 'text-primary-content' : 'opacity-70 hover:opacity-100'}"
 						on:click={() => (activeLabel = t.label)}
 					>
 						{t.label}
@@ -254,7 +281,7 @@
 				<h2 class="text-2xl font-bold capitalize">All games <span class="text-base font-semibold opacity-50">({allGames.length})</span></h2>
 				<label class="input input-bordered flex w-full items-center gap-2 sm:w-72">
 					<Icon icon="mdi:magnify" class="text-lg opacity-50" />
-					<input type="text" bind:value={allQuery} placeholder="Filter all games…" class="grow bg-transparent" />
+					<input type="text" bind:value={allQuery} placeholder="Search all games…" class="grow bg-transparent" />
 				</label>
 			</div>
 

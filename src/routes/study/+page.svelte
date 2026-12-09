@@ -142,13 +142,23 @@
 					done();
 				});
 			}
+			// Started clean — clear the one-shot recovery flag so a genuine failure in a
+			// future session can trigger its own recovery reload.
+			try {
+				sessionStorage.removeItem('kz-study-recovered');
+			} catch {
+				/* ignore */
+			}
 		})();
 		started = run.catch(async (e: any) => {
 			started = null; // allow a retry
-			// A failed module import is almost always a stale service worker / cached
-			// module. Hard-reset EVERYTHING (unregister every worker, not just the
-			// version-mismatched ones, plus purge caches) so the user's NEXT click
-			// starts from a clean slate.
+			// A failed module import ("Importing a module script failed") is a stale
+			// service worker / cached module controlling THIS page — and an unregister
+			// can't release control of an already-loaded page, so the stale worker keeps
+			// serving the broken module until a reload. So: nuke every worker + purge
+			// every cache, then auto-reload ONCE (session-guarded against loops). After
+			// the reload no stale worker controls the page and startup succeeds — the
+			// user never has to manually retry.
 			try {
 				const regs = await navigator.serviceWorker.getRegistrations();
 				await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
@@ -156,7 +166,18 @@
 				/* best-effort */
 			}
 			await purgeProxyCaches();
-			error = 'Could not start the private browser: ' + (e?.message || e) + ' — tap again to retry.';
+			let recoveredOnce = false;
+			try {
+				recoveredOnce = sessionStorage.getItem('kz-study-recovered') === '1';
+				if (!recoveredOnce) sessionStorage.setItem('kz-study-recovered', '1');
+			} catch {
+				/* sessionStorage unavailable — fall through to the manual-retry message */
+			}
+			if (!recoveredOnce) {
+				location.reload();
+				return;
+			}
+			error = 'Could not start the private browser: ' + (e?.message || e) + ' — tap Go again to retry.';
 			throw e;
 		});
 		return started;

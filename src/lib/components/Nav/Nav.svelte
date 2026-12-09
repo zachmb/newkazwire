@@ -6,9 +6,10 @@
 	import { onMount } from 'svelte';
 	import Cloak from '$lib/components/Cloak.svelte';
 	import { brandTileMerged } from '$lib/stores/brandTile';
+	import { siteName } from '$lib/utils/siteName';
 
 	// The brand wordmark + tab title are always just the domain we're served from.
-	$: host = $page.url.hostname;
+	$: host = siteName($page.url.hostname);
 
 	let theme = 'light';
 	onMount(() => {
@@ -36,7 +37,6 @@
 	const links = [
 		{ href: '/', label: 'Games', icon: 'mdi:gamepad-variant' },
 		{ href: '/feed', label: 'Feed', icon: 'mdi:cards-variant' },
-		{ href: '/rooms', label: 'Rooms', icon: 'mdi:account-group' },
 		{ href: '/apps', label: 'Apps', icon: 'ri:apps-2-fill' },
 		{ href: '/ai/gallery', label: 'Community', icon: 'mdi:account-group' }
 	];
