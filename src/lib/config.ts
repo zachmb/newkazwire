@@ -52,31 +52,46 @@ export const config = {
 	styling: {
 		// Options: "boxy", "rounded"
 		contentBoxStyleType: 'rounded',
-		// Stock daisyUI v3 themes, with only the two Kazwire brand hues overridden:
-		// primary = Kazwire orange, secondary/accent = Kazwire blue. Everything else
-		// (neutral, base canvas, semantic colors, button radii/case/animation) is left
-		// at daisyUI's defaults so the UI reads as plain, prebuilt daisyUI.
+		// Modern daisyUI, kept on-brand: Kazwire orange primary + Kazwire blue
+		// secondary/accent, on a soft off-white base with crisp borders and SHARP,
+		// nearly-square edges. Reads clean and modern rather than default-stock.
 		daisyUITheme: {
 			primary: 'hsl(33, 90%, 55%)', // Kazwire orange
 			secondary: 'hsl(202, 70%, 40%)', // Kazwire blue
 			accent: 'hsl(202, 70%, 40%)', // Kazwire blue
-			neutral: '#3d4451', // stock daisyUI light neutral (replaces the old steel)
-			'base-100': '#ffffff', // stock white canvas
+			neutral: '#1f2430', // modern slate
+			'base-100': '#fbfbfd', // soft off-white canvas (not stark white)
+			'base-200': '#f2f3f7', // subtle raised surface
+			'base-300': '#e4e6ee', // crisp hairline borders / deepest surface
+			'base-content': '#1a1c23', // modern near-black ink
 			info: '#3abff8',
 			success: '#36d399',
 			warning: '#fbbd23',
-			error: '#f87272'
+			error: '#f87272',
+			'--rounded-box': '0.25rem', // cards/boxes — sharp
+			'--rounded-btn': '0.25rem', // buttons — sharp
+			'--rounded-badge': '0.25rem', // badges/pills — sharp
+			'--tab-radius': '0.25rem',
+			'--border-btn': '1px'
 		},
 		daisyUIDarkTheme: {
 			primary: 'hsl(33, 90%, 55%)', // Kazwire orange
 			secondary: 'hsl(202, 70%, 40%)', // Kazwire blue
 			accent: 'hsl(202, 70%, 40%)', // Kazwire blue
-			neutral: '#191d24', // stock daisyUI dark neutral
-			'base-100': '#2a303c', // stock daisyUI dark canvas
+			neutral: '#20242e', // modern slate
+			'base-100': '#1a1d24', // modern dark canvas (blue-grey, not stock)
+			'base-200': '#21252e', // subtle raised surface
+			'base-300': '#2b3039', // crisp borders / deepest surface
+			'base-content': '#e7e9f0', // light ink
 			info: '#3abff8',
 			success: '#36d399',
 			warning: '#fbbd23',
-			error: '#f87272'
+			error: '#f87272',
+			'--rounded-box': '0.25rem',
+			'--rounded-btn': '0.25rem',
+			'--rounded-badge': '0.25rem',
+			'--tab-radius': '0.25rem',
+			'--border-btn': '1px'
 		}
 	},
 	fonts: {
