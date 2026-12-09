@@ -106,12 +106,12 @@
 		class="relative z-10 mx-auto grid max-w-[1800px] grid-cols-1 gap-6 lg:grid-cols-[1fr_5fr_2fr]"
 	>
 		<!-- Left Rail: Navigation -->
-		<aside class="hidden h-full lg:block">
+		<aside class="hidden h-full min-w-0 lg:block">
 			<GameRail games={mappedGames} />
 		</aside>
 
 		<!-- Main Content: Game Player -->
-		<main class="flex flex-col gap-6">
+		<main class="flex min-w-0 flex-col gap-6">
 			{#if gameData}
 				<HeroGameCard
 					game={{

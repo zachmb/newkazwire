@@ -40,8 +40,8 @@
 	</figure>
 
 	{#if showTitle}
-		<div class="card-body p-2.5">
-			<h2 class="card-title truncate text-[13px] font-semibold leading-tight">{title}</h2>
+		<div class="card-body min-w-0 justify-end p-2.5">
+			<h2 class="card-title block min-w-0 truncate text-[13px] font-semibold leading-tight">{title}</h2>
 		</div>
 	{/if}
 </a>

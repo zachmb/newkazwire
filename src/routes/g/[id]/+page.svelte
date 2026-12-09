@@ -301,7 +301,7 @@
 		     stretched grid item so it runs to the bottom of the page but can
 		     never inflate the page height (104 tiles would otherwise define the
 		     row); it scrolls internally instead. -->
-		<aside class="relative hidden h-full lg:block">
+		<aside class="relative hidden h-full min-w-0 lg:block">
 			<div class="absolute inset-0">
 				<GameRail games={localizedGames} />
 			</div>

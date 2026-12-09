@@ -465,12 +465,12 @@
 <div class="min-h-screen bg-base-200 p-4 font-sans text-base-content">
 	<div class="mx-auto grid max-w-[1800px] grid-cols-1 gap-6 lg:grid-cols-[1fr_5fr_2fr]">
 		<!-- Left Rail -->
-		<aside class="hidden h-full lg:block">
+		<aside class="hidden h-full min-w-0 lg:block">
 			<GameRail games={mappedGames} />
 		</aside>
 
 		<!-- Main Content -->
-		<main class="flex flex-col gap-6">
+		<main class="flex min-w-0 flex-col gap-6">
 			<!-- Hero header -->
 			<div class="card bg-base-100 border border-base-300">
 				<div class="card-body flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
