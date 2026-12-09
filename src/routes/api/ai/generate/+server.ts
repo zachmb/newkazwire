@@ -5,8 +5,10 @@ import { moderateStrict } from '$lib/server/moderation';
 export const POST: RequestHandler = async ({ request }) => {
     const { prompt, title, remixContext, remixCode } = await request.json();
 
-    if (!prompt || !title) {
-        return new Response(JSON.stringify({ error: 'Prompt and title are required.' }), {
+    // Title is OPTIONAL — the UI lets you leave it blank and the client adopts the
+    // name the AI gives the game (its <title>). Only the prompt is required.
+    if (!prompt) {
+        return new Response(JSON.stringify({ error: 'A prompt is required.' }), {
             status: 400,
             headers: { 'Content-Type': 'application/json' }
         });
@@ -14,7 +16,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
     // Moderation gate: reject inappropriate prompts/titles BEFORE spending a
     // generation. Strict policy: any slur/sexual/CSAM/profanity hit is refused.
-    if (moderateStrict(prompt, { maxLength: 2000 }).blocked || moderateStrict(title, { maxLength: 80 }).blocked) {
+    // (Only moderate the title when one was actually provided.)
+    if (moderateStrict(prompt, { maxLength: 2000 }).blocked || (title && moderateStrict(title, { maxLength: 80 }).blocked)) {
         return new Response(
             JSON.stringify({ error: "Let's keep it school-appropriate. Try a different idea or title." }),
             { status: 400, headers: { 'Content-Type': 'application/json' } }

@@ -2,7 +2,7 @@
 	import { config } from '$lib/config';
 	import Icon from '@iconify/svelte';
 	import { page } from '$app/stores';
-	import { isSearchOpen, searchQuery } from '$lib/stores/search';
+	import { isSearchOpen, searchQuery, searchOrigin } from '$lib/stores/search';
 	import { onMount, tick } from 'svelte';
 	import Cloak from '$lib/components/Cloak.svelte';
 	import { brandTileMerged } from '$lib/stores/brandTile';
@@ -25,11 +25,21 @@
 		}
 	}
 
+	// The nav search bar element — its on-screen rect is the origin the overlay
+	// geometrically expands out of.
+	let searchBarEl: HTMLElement;
+	function captureOrigin() {
+		if (!searchBarEl) return;
+		const r = searchBarEl.getBoundingClientRect();
+		searchOrigin.set({ top: r.top, left: r.left, width: r.width, height: r.height });
+	}
 	function openSearch() {
+		captureOrigin();
 		isSearchOpen.set(true);
 	}
 	function submitSearch(e: Event) {
 		e.preventDefault();
+		captureOrigin();
 		isSearchOpen.set(true);
 	}
 
@@ -123,7 +133,7 @@
 		<!-- Search -->
 		{#if config.features.searchBar}
 			<form on:submit={submitSearch} class="flex flex-1 justify-center px-2">
-				<label class="input input-bordered mx-auto flex w-full max-w-xl items-center gap-2">
+				<label bind:this={searchBarEl} class="input input-bordered mx-auto flex w-full max-w-xl items-center gap-2">
 					<Icon icon="mdi:magnify" class="text-xl opacity-60" />
 					<input
 						type="text"

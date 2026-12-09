@@ -1,8 +1,33 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
-	import { fade, fly } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
 	import { goto } from '$app/navigation';
-	import { isSearchOpen, searchQuery } from '$lib/stores/search';
+	import { isSearchOpen, searchQuery, searchOrigin } from '$lib/stores/search';
+
+	// Geometric expansion: clip-path grows from the nav search bar's rectangle out to
+	// the full viewport, so the window looks like the search bar expanding open (and
+	// collapses back into the bar on close).
+	function expandFrom(_node: Element, { origin }: { origin: any }) {
+		if (!origin || typeof window === 'undefined') {
+			return { duration: 160, css: (t: number) => `opacity:${t}` };
+		}
+		const vw = window.innerWidth;
+		const vh = window.innerHeight;
+		const T = Math.max(0, origin.top);
+		const L = Math.max(0, origin.left);
+		const R = Math.max(0, vw - (origin.left + origin.width));
+		const B = Math.max(0, vh - (origin.top + origin.height));
+		const r0 = 10; // the bar's corner radius at the start
+		return {
+			duration: 340,
+			easing: cubicOut,
+			css: (t: number) => {
+				const e = 1 - t; // e = 1 at the bar, 0 at full screen
+				const clip = `inset(${(T * e).toFixed(1)}px ${(R * e).toFixed(1)}px ${(B * e).toFixed(1)}px ${(L * e).toFixed(1)}px round ${(r0 * e).toFixed(1)}px)`;
+				return `clip-path:${clip};-webkit-clip-path:${clip};opacity:${Math.min(1, t * 3).toFixed(3)};`;
+			}
+		};
+	}
 	import { games } from '$lib/data/games';
 	import { getCDNImageUrl } from '$lib/utils/cdn';
 	import GameCard from '$lib/components/GameCard.svelte';
@@ -47,9 +72,9 @@
 <svelte:window on:keydown={onKeydown} />
 
 {#if $isSearchOpen}
-	<div class="fixed inset-0 z-[9999] flex flex-col bg-black/70 backdrop-blur-sm" transition:fade={{ duration: 150 }}>
+	<div class="fixed inset-0 z-[9999] flex flex-col bg-black/70 backdrop-blur-sm" transition:expandFrom={{ origin: $searchOrigin }}>
 		<!-- Search header -->
-		<div class="border-b border-white/10 bg-base-100" transition:fly={{ y: -16, duration: 200 }}>
+		<div class="border-b border-white/10 bg-base-100">
 			<div class="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-4 sm:px-6">
 				<Icon icon="mdi:magnify" class="h-6 w-6 flex-none text-base-content/40" />
 				<!-- svelte-ignore a11y-autofocus -->
