@@ -5,22 +5,18 @@
 
 	export let data: PageData;
 
-	import { config } from '$lib/config';
 	import { getCDNImageUrl } from '$lib/utils/cdn';
-
 	import DefaultBox from '$lib/components/Box/DefaultBox.svelte';
-	import Icon from '@iconify/svelte';
 
-	let searchQuery = data.searchParam;
-	let tagQuery = data.tagParam || 'all';
-
-	function search() {
-		if (searchQuery === '') {
-			window.location.href = '/g';
-		} else {
-			window.location.href = '/g?search=' + searchQuery;
-		}
-	}
+	// Clean category view: the nav search + home category tabs drive discovery now,
+	// so this page just shows the chosen set (a tag, a search, or everything) with a
+	// heading. No in-page search/filter chrome.
+	const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+	$: heading = data.searchParam
+		? `Results for “${data.searchParam}”`
+		: data.tagParam
+			? cap(data.tagParam)
+			: 'All games';
 </script>
 
 <svelte:head>
@@ -28,57 +24,29 @@
 	<meta property="og:description" content="Play for free now on {$page.url.hostname}!" />
 </svelte:head>
 
-<div class="mb-6 flex justify-center">
-	<form class="flex flex-col gap-2 sm:flex-row" on:submit={() => search()}>
-		<input
-			type="text"
-			placeholder="Type here"
-			class="input input-bordered w-full max-w-md"
-			bind:value={searchQuery}
-		/>
-		<select
-			class="select select-bordered w-full min-w-[6rem] max-w-xs capitalize"
-			bind:value={tagQuery}
-			on:change={() => {
-				if (tagQuery === 'all') {
-					window.location.href = '/g';
-				} else {
-					window.location.href = '/g?tag=' + tagQuery;
-				}
-			}}
-		>
-			<option value="all" selected>All</option>
-			{#each data.tags as tag}
-				<option value={tag} class="capitalize">
-					{#if tag.length > 3}
-						{tag}
-					{:else}
-						{tag.toUpperCase()}
-					{/if}
-				</option>
-			{/each}
-		</select>
-		<button class="btn btn-primary btn-square">
-			<Icon icon="mdi:magnify" class="text-xl" />
-		</button>
-	</form>
-</div>
+<div class="kz-wide py-8">
+	<h1 class="mb-6 text-3xl font-bold">
+		{heading}
+		<span class="text-lg font-semibold opacity-50">({data.games.length})</span>
+	</h1>
 
-<!-- fill the entire screen with games without having excess space using flex -->
-<grid class="flex flex-wrap justify-center gap-4">
 	{#if data.games.length === 0}
-		<div class="flex flex-col items-center justify-center">
-			<h1 class="text-center text-3xl font-bold">No games found</h1>
-			<p class="text-center">Try searching for something else</p>
+		<div class="flex flex-col items-center justify-center gap-1 py-20 text-center">
+			<h2 class="text-2xl font-bold">No games found</h2>
+			<p class="opacity-60">Try a different category or search from the bar up top.</p>
 		</div>
+	{:else}
+		<!-- fill the row with games without excess space using flex wrap -->
+		<grid class="flex flex-wrap justify-center gap-4">
+			{#each data.games as game}
+				<DefaultBox
+					name={game.title}
+					id={'gamePage-' + game.href.split('/').pop()}
+					developer={''}
+					image={getCDNImageUrl(game.image, 'game')}
+					link={game.href}
+				/>
+			{/each}
+		</grid>
 	{/if}
-	{#each data.games as game}
-		<DefaultBox
-			name={game.title}
-			id={'gamePage-' + game.href.split('/').pop()}
-			developer={''}
-			image={getCDNImageUrl(game.image, 'game')}
-			link={game.href}
-		/>
-	{/each}
-</grid>
+</div>

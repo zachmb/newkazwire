@@ -23,8 +23,8 @@
 	class="card h-full w-full overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg"
 	aria-label={title}
 >
-	<figure class="relative">
-		<img src={image} alt={title} loading="lazy" decoding="async" class="aspect-video w-full object-cover" />
+	<figure class="relative aspect-video flex-1 overflow-hidden">
+		<img src={image} alt={title} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />
 
 		<!-- Favorite -->
 		<div class="card-actions absolute right-2 top-2 justify-end">
@@ -40,7 +40,7 @@
 	</figure>
 
 	{#if showTitle}
-		<div class="card-body min-w-0 justify-end p-2.5">
+		<div class="card-body min-w-0 flex-none p-2.5">
 			<h2 class="card-title block min-w-0 truncate text-[13px] font-semibold leading-tight">{title}</h2>
 		</div>
 	{/if}
