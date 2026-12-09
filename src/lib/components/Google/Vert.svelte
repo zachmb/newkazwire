@@ -25,7 +25,7 @@
 
 <div class="items-center justify-center p-4 [text-align-last:center]">
 	<h3
-		class="min-w-[14rem] text-center text-xs uppercase tracking-widest text-gray-600 opacity-40 dark:text-gray-400"
+		class="min-w-[14rem] text-center text-xs uppercase tracking-widest text-base-content opacity-40"
 	>
 		Advertisement
 	</h3>

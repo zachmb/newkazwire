@@ -21,7 +21,7 @@
 			<div class="max-w-[calc(100vw-6rem)]">
 				<h1 class="mb-1 flex text-2xl font-bold capitalize">
 					Loved Apps
-					<Icon icon="mdi:heart" class="my-auto ml-2 text-xl text-red-500" />
+					<Icon icon="mdi:heart" class="my-auto ml-2 text-xl text-primary" />
 					<!-- center the text vertically -->
 					<a href="/profile" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
@@ -74,7 +74,7 @@
 			<div class="max-w-[calc(100vw-6rem)]">
 				<h1 class="mb-1 flex text-2xl font-bold capitalize">
 					Loved Games
-					<Icon icon="mdi:heart" class="my-auto ml-2 text-xl text-red-500" />
+					<Icon icon="mdi:heart" class="my-auto ml-2 text-xl text-primary" />
 					<!-- center the text vertically -->
 					<a href="/profile" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
@@ -103,7 +103,7 @@
 			<div class="max-w-[calc(100vw-6rem)]">
 				<h1 class="mb-1 flex text-2xl font-bold capitalize">
 					Suggested Games
-					<Icon icon="material-symbols:recommend" class="my-auto ml-2 text-xl text-blue-500" />
+					<Icon icon="material-symbols:recommend" class="my-auto ml-2 text-xl text-secondary" />
 					<!-- center the text vertically -->
 					<a href="/profile" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
@@ -128,7 +128,7 @@
 			<div class="max-w-[calc(100vw-6rem)]">
 				<h1 class="mb-1 flex text-2xl font-bold capitalize">
 					Suggested Games
-					<Icon icon="material-symbols:recommend" class="my-auto ml-2 text-xl text-blue-500" />
+					<Icon icon="material-symbols:recommend" class="my-auto ml-2 text-xl text-secondary" />
 					<!-- center the text vertically -->
 					<a href="/signup" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
