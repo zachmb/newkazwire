@@ -198,12 +198,15 @@
 		<!-- Top-aligned (not centered): a lone short post otherwise floats in an empty
 		     viewport and reads as broken rather than "top of the feed". -->
 		<div class="relative z-10 flex h-full w-full items-start justify-center overflow-y-auto px-4 pb-16 pt-24 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-			<div class="flex w-full max-w-xl flex-col rounded-box border border-base-content/10 bg-base-100 p-5 shadow-sm sm:p-6">
-				<!-- Header: chip + author + time -->
+			<div class="card w-full max-w-xl bg-base-100 shadow-sm">
+				<div class="card-body gap-0 p-5 sm:p-6">
+				<!-- Header: avatar + author + time -->
 				<div class="flex items-center gap-3">
-					<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-lg font-black text-primary-content">
-						{initial}
-					</span>
+					<div class="avatar placeholder">
+						<div class="w-10 rounded-full bg-primary text-primary-content">
+							<span class="text-lg font-bold">{initial}</span>
+						</div>
+					</div>
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center gap-1.5 truncate text-sm font-bold text-base-content">
 							{item.creatorName}
@@ -228,11 +231,13 @@
 				{#if item.href && item.gameTitle}
 					<a
 						href={item.href}
-						class="mt-5 flex items-center gap-3 rounded-xl border border-base-300 bg-base-200 p-3 transition-colors hover:border-primary/60 hover:bg-base-300"
+						class="card card-side mt-5 items-center gap-3 border border-base-300 bg-base-200 p-3 transition-colors hover:bg-base-300"
 					>
-						<span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
-							<Icon icon="lucide:gamepad-2" class="h-5 w-5" />
-						</span>
+						<div class="avatar placeholder">
+							<div class="w-10 rounded-lg bg-primary/15 text-primary">
+								<Icon icon="lucide:gamepad-2" class="h-5 w-5" />
+							</div>
+						</div>
 						<span class="min-w-0 flex-1">
 							<span class="block truncate text-sm font-bold text-base-content">{item.gameTitle}</span>
 							<span class="block text-xs text-base-content/50">Tap to play</span>
@@ -247,7 +252,7 @@
 						href={item.link}
 						target="_blank"
 						rel="noopener nofollow"
-						class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-accent-content transition-transform active:scale-[0.98]"
+						class="btn btn-accent mt-3 gap-2"
 					>
 						<Icon icon="lucide:external-link" class="h-4 w-4 shrink-0" />
 						<span class="truncate">{linkLabel(item.link)}</span>
@@ -263,28 +268,24 @@
 						disabled={liked}
 						aria-pressed={liked}
 						aria-label={liked ? 'Liked' : 'Like this post'}
-						class="group inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-primary/10 disabled:cursor-default {liked
-							? 'text-primary'
-							: 'text-base-content/60 hover:text-primary'}"
+						class="btn btn-ghost btn-sm gap-1.5 {liked ? 'text-primary' : ''}"
 					>
 						<Icon
 							icon="lucide:heart"
-							class="h-[1.1rem] w-[1.1rem] transition-transform group-active:scale-125 {liked ? 'fill-primary text-primary' : ''}"
+							class="h-[1.1rem] w-[1.1rem] {liked ? 'fill-primary text-primary' : ''}"
 						/>
-						<span class="tabular-nums">{likes}</span>
+						<span class="badge badge-ghost badge-sm tabular-nums">{likes}</span>
 					</button>
 
 					<button
 						type="button"
 						onclick={toggleReply}
 						aria-expanded={showReply}
-						class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-primary/10 hover:text-primary {showReply
-							? 'text-primary'
-							: 'text-base-content/60'}"
+						class="btn btn-ghost btn-sm gap-1.5 {showReply ? 'text-primary' : ''}"
 						aria-label="Reply to this post"
 					>
 						<Icon icon="lucide:message-circle" class="h-[1.1rem] w-[1.1rem]" />
-						<span class="tabular-nums">{replyCount}</span>
+						<span class="badge badge-ghost badge-sm tabular-nums">{replyCount}</span>
 					</button>
 				</div>
 
@@ -294,7 +295,7 @@
 						<div class="flex gap-2">
 							<input
 								bind:this={replyInput}
-								class="input input-sm input-bordered flex-1 rounded-md"
+								class="input input-sm input-bordered flex-1"
 								placeholder="Post your reply…"
 								maxlength="500"
 								bind:value={replyText}
@@ -302,7 +303,7 @@
 							/>
 							<button
 								type="button"
-								class="btn btn-sm btn-primary rounded-md text-primary-content"
+								class="btn btn-sm btn-primary"
 								onclick={sendReply}
 								disabled={replying || !replyText.trim()}
 							>
@@ -322,8 +323,10 @@
 					<div class="mt-3 flex flex-col border-t border-base-300">
 						{#each replies as r (r.id)}
 							<div class="flex gap-2.5 border-b border-base-300/70 py-3 last:border-b-0">
-								<a href="/u/{r.uid}" class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-base-300 text-sm font-black text-base-content/70">
-									{(r.author?.trim()?.[0] || '?').toUpperCase()}
+								<a href="/u/{r.uid}" class="avatar placeholder mt-0.5 shrink-0">
+									<div class="w-8 rounded-full bg-base-300 text-base-content/70">
+										<span class="text-sm font-bold">{(r.author?.trim()?.[0] || '?').toUpperCase()}</span>
+									</div>
 								</a>
 								<div class="min-w-0 flex-1">
 									<div class="flex items-baseline gap-1.5 text-sm">
@@ -338,6 +341,7 @@
 				{:else if showReply}
 					<p class="mt-3 border-t border-base-300 pt-3 text-sm text-base-content/40">No replies yet. Start the thread.</p>
 				{/if}
+				</div>
 			</div>
 		</div>
 	{:else}
@@ -378,16 +382,12 @@
 	<!-- Top chip -->
 	<div class="absolute left-4 top-4 z-10 flex items-center gap-2 pt-[env(safe-area-inset-top)]">
 		{#if item.kind === 'ai'}
-			<span
-				class="flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-black uppercase tracking-wider text-primary-content shadow-md"
-			>
+			<span class="badge badge-primary gap-1 uppercase">
 				<Icon icon="lucide:sparkles" class="h-3.5 w-3.5" />
 				AI
 			</span>
 		{:else}
-			<span
-				class="flex items-center gap-1 rounded-full bg-black/50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-white"
-			>
+			<span class="badge badge-neutral uppercase">
 				{item.chip}
 			</span>
 		{/if}
@@ -413,9 +413,7 @@
 			class="flex flex-col items-center gap-1"
 			aria-label="Play {item.title} now"
 		>
-			<span
-				class="grid h-12 w-12 place-items-center rounded-full bg-secondary text-secondary-content shadow-md transition-transform active:scale-90"
-			>
+			<span class="btn btn-circle btn-secondary">
 				<Icon icon="lucide:play" class="h-6 w-6" />
 			</span>
 			<span class="text-xs font-bold">Play</span>
@@ -429,12 +427,14 @@
 		<!-- Creator attribution (hidden when there's no named creator, e.g. library games) -->
 		{#if item.creatorName}
 		<div class="flex items-center gap-2 text-sm font-semibold">
-			<span class="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-content">
-				<Icon
-					icon={item.kind === 'ai' ? 'lucide:user' : 'lucide:code'}
-					class="h-4 w-4"
-				/>
-			</span>
+			<div class="avatar placeholder">
+				<div class="w-7 rounded-full bg-primary text-primary-content">
+					<Icon
+						icon={item.kind === 'ai' ? 'lucide:user' : 'lucide:code'}
+						class="h-4 w-4"
+					/>
+				</div>
+			</div>
 			<span>{item.creatorName}</span>
 			{#if item.creatorLocation}
 				<span class="text-white/60">·</span>
@@ -461,10 +461,7 @@
 		</div>
 
 		<!-- Primary PLAY button -->
-		<a
-			href={item.href}
-			class="mt-3 flex w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-primary py-4 text-lg font-black uppercase tracking-wide text-primary-content shadow-sm transition-transform active:scale-95"
-		>
+		<a href={item.href} class="btn btn-primary btn-lg mt-3 w-full max-w-xs gap-2 uppercase">
 			<Icon icon="lucide:play" class="h-6 w-6" />
 			Play
 		</a>

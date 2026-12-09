@@ -166,10 +166,12 @@
 		<!-- Avatar -->
 		<a
 			href="/u/{src.uid}"
-			class="mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-lg font-black text-primary-content"
+			class="avatar placeholder mt-0.5 shrink-0"
 			aria-label="View {src.author}'s profile"
 		>
-			{initial}
+			<div class="w-11 rounded-full bg-primary text-primary-content">
+				<span class="text-lg font-bold">{initial}</span>
+			</div>
 		</a>
 
 		<div class="min-w-0 flex-1">
@@ -197,11 +199,13 @@
 			{#if src.gameId}
 				<a
 					href="/ai/user-g/{src.gameId}"
-					class="mt-3 flex items-center gap-3 rounded-2xl border border-base-300 bg-base-200 p-3 transition-colors hover:border-primary/60 hover:bg-base-300"
+					class="card card-side mt-3 items-center gap-3 border border-base-300 bg-base-200 p-3 transition-colors hover:bg-base-300"
 				>
-					<span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
-						<Icon icon="lucide:gamepad-2" class="h-5 w-5" />
-					</span>
+					<div class="avatar placeholder">
+						<div class="w-10 rounded-lg bg-primary/15 text-primary">
+							<Icon icon="lucide:gamepad-2" class="h-5 w-5" />
+						</div>
+					</div>
 					<span class="min-w-0 flex-1">
 						<span class="block truncate text-sm font-bold text-base-content">{src.gameTitle || 'Play this game'}</span>
 						<span class="block text-xs text-base-content/50">Tap to play</span>
@@ -218,36 +222,36 @@
 					disabled={liked}
 					aria-pressed={liked}
 					aria-label={liked ? 'Liked' : 'Like this post'}
-					class="group -ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-base-content/50 transition-colors hover:text-primary disabled:cursor-default {liked ? 'text-primary' : ''}"
+					class="btn btn-ghost btn-sm gap-1.5 {liked ? 'text-primary' : 'text-base-content/60'}"
 				>
-					<Icon icon="lucide:heart" class="h-4 w-4 transition-transform group-active:scale-125 {liked ? 'fill-primary text-primary' : ''}" />
-					{#if likes > 0}<span class="tabular-nums font-semibold">{likes}</span>{/if}
+					<Icon icon="lucide:heart" class="h-4 w-4 {liked ? 'fill-primary text-primary' : ''}" />
+					{#if likes > 0}<span class="badge badge-ghost badge-sm tabular-nums">{likes}</span>{/if}
 				</button>
 
 				<button
 					type="button"
 					onclick={() => (showReplies = !showReplies)}
-					class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-base-content/50 transition-colors hover:text-primary"
+					class="btn btn-ghost btn-sm gap-1.5 text-base-content/60"
 					aria-label="Reply"
 				>
 					<Icon icon="lucide:message-circle" class="h-4 w-4" />
-					{#if replies.length > 0}<span class="tabular-nums font-semibold">{replies.length}</span>{/if}
+					{#if replies.length > 0}<span class="badge badge-ghost badge-sm tabular-nums">{replies.length}</span>{/if}
 				</button>
 
 				<button
 					type="button"
 					onclick={repost}
 					disabled={reposted}
-					class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm transition-colors hover:text-success disabled:cursor-default {reposted ? 'text-success' : 'text-base-content/50'}"
+					class="btn btn-ghost btn-sm gap-1.5 {reposted ? 'text-success' : 'text-base-content/60'}"
 					aria-label="Repost"
 				>
 					<Icon icon="lucide:repeat-2" class="h-4 w-4" />
-					{#if repostCount > 0}<span class="tabular-nums font-semibold">{repostCount}</span>{/if}
+					{#if repostCount > 0}<span class="badge badge-ghost badge-sm tabular-nums">{repostCount}</span>{/if}
 				</button>
 
 				<a
 					href={`/market?asset=post:${src.id}&kind=post&title=${encodeURIComponent((src.text || 'Post').slice(0, 40))}`}
-					class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm text-base-content/50 transition-colors hover:text-primary"
+					class="btn btn-ghost btn-sm btn-square text-base-content/60"
 					aria-label="Invest in this post"
 					title="Invest Kazcoins in this post"
 				>
@@ -272,7 +276,7 @@
 							bind:value={replyText}
 							onkeydown={(e) => e.key === 'Enter' && sendReply()}
 						/>
-						<button class="btn btn-sm btn-primary text-white" onclick={sendReply} disabled={replying || !replyText.trim()}>Reply</button>
+						<button class="btn btn-sm btn-primary" onclick={sendReply} disabled={replying || !replyText.trim()}>Reply</button>
 					</div>
 					{#if replyErr}<span class="text-xs font-semibold text-error">{replyErr}</span>{/if}
 				</div>

@@ -24,17 +24,17 @@
 			</h2>
 			<div class="flex items-center gap-1">
 				{#if seeAllHref}
-					<a href={seeAllHref} class="mr-1 text-sm font-semibold text-base-content/60 hover:text-primary">View all</a>
+					<a href={seeAllHref} class="btn btn-sm btn-ghost">View all</a>
 				{/if}
 				<button
-					class="grid h-8 w-8 place-items-center rounded-lg bg-base-200 text-base-content/70 ring-1 ring-base-300 transition hover:bg-primary hover:text-white hover:ring-primary"
+					class="btn btn-circle btn-sm"
 					on:click={() => scrollBy(-1)}
 					aria-label="Scroll left"
 				>
 					<Icon icon="mdi:chevron-left" class="text-xl" />
 				</button>
 				<button
-					class="grid h-8 w-8 place-items-center rounded-lg bg-base-200 text-base-content/70 ring-1 ring-base-300 transition hover:bg-primary hover:text-white hover:ring-primary"
+					class="btn btn-circle btn-sm"
 					on:click={() => scrollBy(1)}
 					aria-label="Scroll right"
 				>

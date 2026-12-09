@@ -197,54 +197,59 @@
 <div class="flex h-[calc(100vh-4rem)] flex-col bg-base-100">
 	<!-- Address bar -->
 	<form on:submit={go} class="flex items-center gap-2 border-b border-base-300 bg-base-200 px-3 py-2">
-		<button type="button" on:click={reload} class="grid h-10 w-10 flex-none place-items-center rounded-full text-base-content/70 transition hover:bg-base-300" aria-label="Reload" title="Reload">
+		<button type="button" on:click={reload} class="btn btn-ghost btn-circle btn-sm" aria-label="Reload" title="Reload">
 			<Icon icon="mdi:refresh" class="text-xl" />
 		</button>
-		<label class="flex w-full items-center gap-2 rounded-full bg-base-100 px-4 py-2 ring-1 ring-base-300 focus-within:ring-2 focus-within:ring-primary">
+		<label class="input input-bordered flex w-full items-center gap-2">
 			<Icon icon="mdi:shield-lock" class="text-xl text-primary" />
 			<input
 				bind:value={query}
 				type="text"
 				inputmode="url"
 				placeholder="Search Google or enter a website"
-				class="w-full bg-transparent text-sm font-medium text-base-content placeholder:text-base-content/50 focus:outline-none"
+				class="grow"
 			/>
 		</label>
-		<button type="submit" class="flex flex-none items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110">
+		<button type="submit" class="btn btn-primary">
 			<Icon icon="mdi:arrow-right" class="text-lg" /> <span class="hidden sm:inline">Go</span>
 		</button>
-		<button type="button" on:click={openTab} class="grid h-10 w-10 flex-none place-items-center rounded-full text-base-content/70 transition hover:bg-base-300" aria-label="Open in new tab" title="Open in new tab">
+		<button type="button" on:click={openTab} class="btn btn-ghost btn-circle btn-sm" aria-label="Open in new tab" title="Open in new tab">
 			<Icon icon="mdi:open-in-new" class="text-xl" />
 		</button>
 	</form>
 
 	{#if error}
-		<div class="bg-error/10 px-4 py-2 text-sm font-semibold text-error">{error}</div>
+		<div role="alert" class="alert alert-error rounded-none">
+			<Icon icon="mdi:alert-circle" class="text-xl" />
+			<span>{error}</span>
+		</div>
 	{/if}
 
 	<!-- Viewport -->
 	<div class="relative flex-1 bg-base-100">
 		{#if !browsing}
-			<div class="flex h-full flex-col items-center justify-center gap-6 p-6 text-center">
-				<div class="grid h-20 w-20 place-items-center rounded-box bg-primary/15 text-primary">
-					<Icon icon="mdi:shield-lock" class="text-5xl" />
-				</div>
-				<div>
-					<h1 class="text-3xl font-black tracking-tight text-base-content"><Cloak text="Private Browser" /></h1>
-					<p class="mx-auto mt-2 max-w-md text-base-content/70">
-						Browse any site right here. Search above or jump to a favorite. Traffic routes through {$page.url.hostname}'s own server.
+			<div class="hero h-full">
+				<div class="hero-content flex-col text-center">
+					<div class="grid h-20 w-20 place-items-center rounded-box bg-primary/15 text-primary">
+						<Icon icon="mdi:shield-lock" class="text-5xl" />
+					</div>
+					<div>
+						<h1 class="text-3xl font-bold"><Cloak text="Private Browser" /></h1>
+						<p class="mx-auto mt-2 max-w-md text-base-content/70">
+							Browse any site right here. Search above or jump to a favorite. Traffic routes through {$page.url.hostname}'s own server.
+						</p>
+					</div>
+					<div class="flex flex-wrap justify-center gap-2">
+						{#each quickLinks as q}
+							<button on:click={() => quick(q.url)} class="btn btn-sm">
+								<Icon icon={q.icon} class="text-lg" /> {q.label}
+							</button>
+						{/each}
+					</div>
+					<p class="max-w-md text-xs text-base-content/50">
+						Heads up: this hides the destination from your network, but the site can still see it's being accessed. Don't use it for anything sensitive.
 					</p>
 				</div>
-				<div class="flex flex-wrap justify-center gap-2">
-					{#each quickLinks as q}
-						<button on:click={() => quick(q.url)} class="flex items-center gap-2 rounded-full bg-base-200 px-4 py-2 text-sm font-bold text-base-content transition hover:bg-primary hover:text-white">
-							<Icon icon={q.icon} class="text-lg" /> {q.label}
-						</button>
-					{/each}
-				</div>
-				<p class="max-w-md text-xs text-base-content/50">
-					Heads up: this hides the destination from your network, but the site can still see it's being accessed. Don't use it for anything sensitive.
-				</p>
 			</div>
 		{/if}
 

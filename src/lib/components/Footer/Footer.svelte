@@ -45,47 +45,45 @@
 	];
 </script>
 
-<footer class="border-t border-base-300 bg-base-200 text-base-content">
-	<div class="mx-auto grid w-full max-w-[1800px] gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-5 lg:px-10">
-		<!-- Brand -->
-		<div class="flex flex-col gap-4 sm:col-span-2">
-			<a href="/" class="flex items-center gap-3">
-				<img src="/logo.png" alt="" class="h-11 w-11 rounded-xl object-contain" />
-				<span class="text-2xl font-black tracking-tight"><Cloak text={host} /></span>
-			</a>
-			<p class="max-w-xs text-sm leading-relaxed text-base-content/60">
-				A comprehensive gaming platform offering a variety of exciting games for players of all ages. Jump in and play, free, no downloads.
-			</p>
-			<div class="mt-1 flex gap-3">
-				{#each socials as s}
-					<a
-						href={s.href}
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label={s.label}
-						class="grid h-10 w-10 place-items-center rounded-btn bg-base-300 text-base-content/80 transition hover:bg-primary hover:text-primary-content"
-					>
-						<Icon icon={s.icon} class="text-xl" />
-					</a>
-				{/each}
-			</div>
+<footer class="footer bg-base-200 text-base-content border-t border-base-300 p-10 lg:px-16">
+	<!-- Brand -->
+	<aside class="max-w-xs">
+		<a href="/" class="flex items-center gap-3">
+			<img src="/logo.png" alt="" class="h-11 w-11 rounded-xl object-contain" />
+			<span class="text-2xl font-black tracking-tight"><Cloak text={host} /></span>
+		</a>
+		<p class="mt-2 text-sm leading-relaxed opacity-60">
+			A comprehensive gaming platform offering a variety of exciting games for players of all ages. Jump in and play, free, no downloads.
+		</p>
+		<div class="mt-2 flex gap-2">
+			{#each socials as s}
+				<a
+					href={s.href}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={s.label}
+					class="btn btn-ghost btn-circle"
+				>
+					<Icon icon={s.icon} class="text-xl" />
+				</a>
+			{/each}
 		</div>
+	</aside>
 
-		<!-- Link columns -->
-		{#each columns as col}
-			<nav class="flex flex-col gap-3">
-				<span class="text-xs font-black uppercase tracking-widest text-base-content/40">{col.title}</span>
-				{#each col.links as l}
-					<a href={l.href} class="text-sm font-semibold text-base-content/70 transition hover:text-primary"><Cloak text={l.label} /></a>
-				{/each}
-			</nav>
-		{/each}
-	</div>
+	<!-- Link columns -->
+	{#each columns as col}
+		<nav>
+			<h6 class="footer-title">{col.title}</h6>
+			{#each col.links as l}
+				<a href={l.href} class="link link-hover"><Cloak text={l.label} /></a>
+			{/each}
+		</nav>
+	{/each}
+</footer>
 
-	<div class="border-t border-base-300">
-		<div class="mx-auto flex w-full max-w-[1800px] flex-col items-center justify-between gap-2 px-6 py-5 text-sm sm:flex-row lg:px-10">
-			<p class="font-semibold text-base-content/70">© {year} <Cloak text={host} /></p>
-			<p class="text-base-content/40">Fast. Free. Just play.</p>
-		</div>
+<footer class="footer footer-center bg-base-200 text-base-content border-t border-base-300 p-4">
+	<div class="flex w-full flex-col items-center justify-between gap-2 sm:flex-row">
+		<p>© {year} <Cloak text={host} /></p>
+		<p class="opacity-60">Fast. Free. Just play.</p>
 	</div>
 </footer>

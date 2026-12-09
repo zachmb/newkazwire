@@ -170,12 +170,12 @@
 </svelte:head>
 
 <div class="flex flex-row flex-wrap justify-center gap-8">
-	<div class="card w-96 border border-base-content/10 bg-base-200 shadow-sm">
+	<div class="card w-96 bg-base-100 shadow-xl">
 		<div class="card-body">
 			<h2 class="card-title justify-center">Theme</h2>
 
 			<div class="card-actions mt-3 justify-center">
-				<select class="select min-w-[6rem] max-w-xs" bind:value={theme} on:change={(e) => setTheme((e.target as HTMLSelectElement).value)}>
+				<select class="select select-bordered min-w-[6rem] max-w-xs" bind:value={theme} on:change={(e) => setTheme((e.target as HTMLSelectElement).value)}>
 					<option value="light" class="bg-base-100">Light</option>
 					<option value="dark" class="bg-base-100">Dark</option>
 				</select>
@@ -183,17 +183,17 @@
 		</div>
 	</div>
 
-	<div class="card w-96 border border-base-content/10 bg-base-200 shadow-sm">
+	<div class="card w-96 bg-base-100 shadow-xl">
 		<div class="card-body">
 			<h2 class="card-title justify-center">About Blank</h2>
 
 			<div class="card-actions mt-3 justify-center">
-				<button on:click={openAboutBlank} class="btn btn-neutral">Open</button>
+				<button on:click={openAboutBlank} class="btn btn-primary">Open</button>
 			</div>
 		</div>
 	</div>
 
-	<div class="card w-96 border border-base-content/10 bg-base-200 shadow-sm">
+	<div class="card w-96 bg-base-100 shadow-xl">
 		<div class="card-body">
 			<h2 class="card-title justify-center">Panic Key</h2>
 
@@ -211,17 +211,17 @@
 					placeholder="Link"
 					class="input input-bordered w-full max-w-xs"
 				/>
-				<button on:click={savePanicSettings} class="btn btn-neutral">Save</button>
+				<button on:click={savePanicSettings} class="btn btn-primary">Save</button>
 			</div>
 		</div>
 	</div>
 
-	<div class="card w-96 border border-base-content/10 bg-base-200 shadow-sm">
+	<div class="card w-96 bg-base-100 shadow-xl">
 		<div class="card-body">
 			<h2 class="card-title justify-center">Tab Cloaker</h2>
 
 			<div class="card-actions mt-3 justify-center">
-				<select id="tabCloakSelect" class="select w-full min-w-[6rem]" on:change={tabCloakSelected}>
+				<select id="tabCloakSelect" class="select select-bordered w-full min-w-[6rem]" on:change={tabCloakSelected}>
 					<option value="none" class="bg-base-100" selected>None</option>
 					<option value="google-classroom" class="bg-base-100" selected>Google Classroom</option>
 					<option value="google-docs" class="bg-base-100" selected>Google Docs</option>
@@ -248,7 +248,7 @@
 					/>
 				</span>
 
-				<button on:click={saveTabCloakSettings} class="btn btn-neutral">Save</button>
+				<button on:click={saveTabCloakSettings} class="btn btn-primary">Save</button>
 			</div>
 		</div>
 	</div>

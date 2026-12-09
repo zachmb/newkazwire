@@ -206,18 +206,18 @@
 		<!-- Main Content -->
 		<main class="flex flex-col gap-4">
 
-			<!-- ── HERO BANNER ── -->
-			<div class="relative overflow-hidden rounded-box border border-base-content/10 bg-neutral shadow-sm">
-				<div class="relative px-8 pb-8 pt-8">
+			<!-- ── HERO / PROFILE CARD ── -->
+			<div class="card bg-base-100 shadow-xl">
+				<div class="card-body">
 					<!-- Top row: avatar + name + coins -->
 					<div class="flex flex-col gap-6 sm:flex-row sm:items-center">
 
 						<!-- Avatar -->
-						<div class="relative shrink-0">
-							<div class="flex h-24 w-24 items-center justify-center rounded-full border-4 border-accent/50 bg-white/20 shadow-sm ring-4 ring-white/10">
-								<Icon icon="mdi:account-circle" class="h-full w-full text-white/60" />
+						<div class="avatar placeholder relative shrink-0">
+							<div class="w-24 rounded-full bg-neutral text-neutral-content ring ring-accent ring-offset-2 ring-offset-base-100">
+								<Icon icon="mdi:account-circle" class="h-full w-full" />
 							</div>
-							<span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-0.5 text-xs font-black text-base-content shadow-sm">
+							<span class="badge badge-accent absolute -bottom-2 left-1/2 -translate-x-1/2 font-bold">
 								LVL {$userProfile.level}
 							</span>
 						</div>
@@ -228,30 +228,27 @@
 								<div class="flex flex-wrap items-center gap-2">
 									<input
 										type="text"
-										class="input input-bordered w-full max-w-xs bg-base-100 font-black text-base-content"
+										class="input input-bordered w-full max-w-xs font-bold"
 										bind:value={newUsername}
 										on:keydown={(e) => e.key === 'Enter' && saveUsername()}
 									/>
-									<button class="btn btn-accent btn-sm font-black" on:click={saveUsername}>Save</button>
-									<button class="btn btn-ghost btn-sm text-white" on:click={() => (isEditingUsername = false)}>Cancel</button>
+									<button class="btn btn-primary btn-sm" on:click={saveUsername}>Save</button>
+									<button class="btn btn-ghost btn-sm" on:click={() => (isEditingUsername = false)}>Cancel</button>
 								</div>
 							{:else}
 								<div class="group flex items-center gap-2">
-									<h1 class="text-4xl font-black tracking-tight text-white">{displayName}</h1>
+									<h1 class="text-4xl font-bold tracking-tight">{displayName}</h1>
 									<button
-										class="rounded-full p-1.5 opacity-0 transition-opacity hover:bg-white/20 group-hover:opacity-100"
+										class="btn btn-ghost btn-sm btn-circle opacity-0 transition-opacity group-hover:opacity-100"
 										on:click={startEditing}
 										aria-label="Edit display name"
-									><Icon icon="mdi:pencil" class="text-white" /></button>
+									><Icon icon="mdi:pencil" /></button>
 								</div>
 							{/if}
 							<div class="mt-1 flex flex-wrap items-center gap-3">
-								<p class="text-sm font-semibold text-white/60">Joined {$userProfile.joinDate}</p>
+								<p class="text-sm text-base-content/60">Joined {$userProfile.joinDate}</p>
 								{#if uid}
-									<a
-										href="/u/{uid}"
-										class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-black text-white transition-colors hover:bg-white/25"
-									>
+									<a href="/u/{uid}" class="btn btn-ghost btn-xs gap-1">
 										<Icon icon="mdi:open-in-new" class="text-sm" />View public profile
 									</a>
 								{/if}
@@ -259,32 +256,27 @@
 						</div>
 
 						<!-- Coins -->
-						<div class="flex shrink-0 items-center gap-3 rounded-xl bg-black/40 px-5 py-3">
-							<Icon icon="mdi:currency-usd-circle" class="text-3xl text-yellow-300" />
-							<div>
-								<div class="text-2xl font-black leading-none text-white">{walletCoins.toLocaleString()}</div>
-								<div class="text-xs font-bold text-white/50">Coins</div>
+						<div class="stats bg-base-200 shadow">
+							<div class="stat">
+								<div class="stat-figure text-warning"><Icon icon="mdi:currency-usd-circle" class="text-3xl" /></div>
+								<div class="stat-value text-2xl">{walletCoins.toLocaleString()}</div>
+								<div class="stat-title">Coins</div>
 							</div>
 						</div>
 					</div>
 
 					<!-- XP bar -->
 					<div class="mt-6">
-						<div class="mb-1.5 flex justify-between text-xs font-bold text-white/60">
+						<div class="mb-1.5 flex justify-between text-xs font-bold text-base-content/60">
 							<span>{xpInLevel} / 100 XP · Level {$userProfile.level}</span>
 							<span>Level {$userProfile.level + 1} →</span>
 						</div>
-						<div class="h-3 w-full overflow-hidden rounded-full bg-black/20">
-							<div
-								class="h-full rounded-full bg-accent transition-all duration-500"
-								style="width: {xpInLevel}%"
-							></div>
-						</div>
+						<progress class="progress progress-accent w-full" value={xpInLevel} max="100"></progress>
 					</div>
 				</div>
 
-				<!-- Stat strip, inside the banner, darker bottom. Every value is real. -->
-				<div class="grid grid-cols-2 border-t border-white/10 sm:grid-cols-4 lg:grid-cols-8">
+				<!-- Stat strip. Every value is real. -->
+				<div class="stats stats-vertical w-full border-t border-base-300 sm:stats-horizontal">
 					{#each [
 						{ icon: 'mdi:fire',            value: currentStreak,      label: 'Day Streak'     },
 						{ icon: 'mdi:fire-circle',     value: longestStreak,      label: 'Longest Streak' },
@@ -295,31 +287,27 @@
 						{ icon: 'mdi:message-text',    value: postsCount,         label: 'Posts'          },
 						{ icon: 'mdi:comment-multiple',value: commentsCount,      label: 'Comments'       }
 					] as stat}
-						<div class="flex items-center gap-3 border-t border-white/5 bg-black/15 px-5 py-4">
-							<Icon icon={stat.icon} class="shrink-0 text-2xl text-white/55" />
-							<div>
-								<div class="text-xl font-black text-white">
-									{#if statsLoading}
-										<span class="inline-block h-5 w-6 animate-pulse rounded bg-white/20"></span>
-									{:else}
-										{stat.value}
-									{/if}
-								</div>
-								<div class="text-xs font-semibold text-white/50">{stat.label}</div>
+						<div class="stat">
+							<div class="stat-figure text-base-content/50"><Icon icon={stat.icon} class="text-2xl" /></div>
+							<div class="stat-value text-xl">
+								{#if statsLoading}
+									<span class="loading loading-dots loading-sm"></span>
+								{:else}
+									{stat.value}
+								{/if}
 							</div>
+							<div class="stat-title">{stat.label}</div>
 						</div>
 					{/each}
 				</div>
 			</div>
 
 			<!-- ── TAB BAR ── -->
-			<div class="flex gap-1 rounded-box border border-base-content/10 bg-base-100 p-1.5 shadow-sm">
+			<div role="tablist" class="tabs tabs-boxed bg-base-100 p-1.5 shadow-sm">
 				{#each TABS as tab}
 					<button
-						class="flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-colors duration-150
-							{activeTab === tab.id
-								? 'bg-primary text-primary-content shadow-sm'
-								: 'text-base-content/60 hover:bg-base-200 hover:text-base-content'}"
+						role="tab"
+						class="tab flex-1 gap-2 {activeTab === tab.id ? 'tab-active' : ''}"
 						on:click={() => { activeTab = tab.id; }}
 					>
 						<Icon icon={tab.icon} class="text-base shrink-0" />
@@ -336,85 +324,84 @@
 
 					<!-- Recently Played -->
 					{#if recentGamesList.length > 0}
-						<div class="col-span-full rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-							<h2 class="mb-4 flex items-center gap-2 text-lg font-black text-base-content">
-								<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10"><Icon icon="mdi:history" class="text-primary" /></span>
-								Recently Played
-								<span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-black text-primary">{recentlyPlayedCount}</span>
-							</h2>
-							<div class="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
-								{#each recentGamesList.slice(0, 8) as game}
-									<a
-										href={game.href}
-										class="group relative aspect-square overflow-hidden rounded-xl bg-base-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-									>
-										<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
-										<div class="absolute inset-0 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"></div>
-										<div class="absolute inset-x-0 bottom-0 translate-y-full p-1.5 transition-transform group-hover:translate-y-0">
-											<span class="block truncate text-[10px] font-black text-white">{game.title}</span>
-										</div>
-									</a>
-								{/each}
+						<div class="card col-span-full bg-base-100 shadow-xl">
+							<div class="card-body">
+								<h2 class="card-title">
+									<Icon icon="mdi:history" class="text-primary" />
+									Recently Played
+									<span class="badge badge-primary">{recentlyPlayedCount}</span>
+								</h2>
+								<div class="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8">
+									{#each recentGamesList.slice(0, 8) as game}
+										<a
+											href={game.href}
+											class="group relative aspect-square overflow-hidden rounded-box bg-base-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+										>
+											<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
+											<div class="absolute inset-0 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"></div>
+											<div class="absolute inset-x-0 bottom-0 translate-y-full p-1.5 transition-transform group-hover:translate-y-0">
+												<span class="block truncate text-[10px] font-bold text-white">{game.title}</span>
+											</div>
+										</a>
+									{/each}
+								</div>
 							</div>
 						</div>
 					{/if}
 
 					<!-- Settings -->
-					<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-						<h2 class="mb-4 flex items-center gap-2 text-lg font-black text-base-content">
-							<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-base-200 text-base-content/70"><Icon icon="mdi:cog" /></span>
-							Settings
-						</h2>
-						<div class="flex flex-col gap-1">
-							<label class="flex cursor-pointer items-center justify-between rounded-lg p-3 transition-colors hover:bg-base-200">
-								<div class="flex items-center gap-3">
-									<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-base-200 text-base-content/70">
-										<Icon icon="mdi:advertisements" />
+					<div class="card bg-base-100 shadow-xl">
+						<div class="card-body">
+							<h2 class="card-title"><Icon icon="mdi:cog" /> Settings</h2>
+							<div class="flex flex-col gap-1">
+								<label class="label cursor-pointer justify-between rounded-box p-3 transition-colors hover:bg-base-200">
+									<div class="flex items-center gap-3">
+										<Icon icon="mdi:advertisements" class="text-xl text-base-content/70" />
+										<div>
+											<div class="font-bold text-base-content">Support Ads</div>
+											<div class="text-xs text-base-content/40">Help support the developer</div>
+										</div>
 									</div>
-									<div>
-										<div class="font-bold text-base-content">Support Ads</div>
-										<div class="text-xs text-base-content/40">Help support the developer</div>
+									<input type="checkbox" class="toggle toggle-primary" checked={$userProfile.showAds}
+										on:change={() => userProfile.update((p) => ({ ...p, showAds: !p.showAds }))} />
+								</label>
+								<label class="label cursor-pointer justify-between rounded-box p-3 transition-colors hover:bg-base-200">
+									<div class="flex items-center gap-3">
+										<Icon icon="mdi:theme-light-dark" class="text-xl text-base-content/70" />
+										<div>
+											<div class="font-bold text-base-content">Dark Mode</div>
+											<div class="text-xs text-base-content/40">Toggle dark theme</div>
+										</div>
 									</div>
-								</div>
-								<input type="checkbox" class="toggle toggle-primary" checked={$userProfile.showAds}
-									on:change={() => userProfile.update((p) => ({ ...p, showAds: !p.showAds }))} />
-							</label>
-							<label class="flex cursor-pointer items-center justify-between rounded-lg p-3 transition-colors hover:bg-base-200">
-								<div class="flex items-center gap-3">
-									<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-base-200 text-base-content/70">
-										<Icon icon="mdi:theme-light-dark" />
-									</div>
-									<div>
-										<div class="font-bold text-base-content">Dark Mode</div>
-										<div class="text-xs text-base-content/40">Toggle dark theme</div>
-									</div>
-								</div>
-								<input type="checkbox" class="toggle toggle-primary" checked={isDark} on:change={toggleTheme} />
-							</label>
+									<input type="checkbox" class="toggle toggle-primary" checked={isDark} on:change={toggleTheme} />
+								</label>
+							</div>
 						</div>
 					</div>
 
 					<!-- Favorites -->
-					<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-						<h2 class="mb-4 flex items-center gap-2 text-lg font-black text-base-content">
-							<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon icon="mdi:heart" /></span>
-							Favorite Games
-							<span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-black text-primary">{favoritesCount}</span>
-						</h2>
-						{#if $userProfile.favoriteGames.length === 0}
-							<div class="flex h-32 flex-col items-center justify-center gap-2 rounded-lg bg-base-200 text-center">
-								<Icon icon="mdi:heart-outline" class="text-3xl text-base-content/20" />
-								<p class="text-sm font-bold text-base-content/30">No favorites yet. Heart a game to save it.</p>
-							</div>
-						{:else}
-							<div class="grid grid-cols-4 gap-2">
-								{#each mappedGames.filter(g => $userProfile.favoriteGames.includes(g.href.split('/').pop())).slice(0, 8) as game}
-									<a href={game.href} class="group relative aspect-square overflow-hidden rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-md">
-										<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
-									</a>
-								{/each}
-							</div>
-						{/if}
+					<div class="card bg-base-100 shadow-xl">
+						<div class="card-body">
+							<h2 class="card-title">
+								<Icon icon="mdi:heart" class="text-primary" />
+								Favorite Games
+								<span class="badge badge-primary">{favoritesCount}</span>
+							</h2>
+							{#if $userProfile.favoriteGames.length === 0}
+								<div class="flex h-32 flex-col items-center justify-center gap-2 rounded-box bg-base-200 text-center">
+									<Icon icon="mdi:heart-outline" class="text-3xl text-base-content/20" />
+									<p class="text-sm font-bold text-base-content/30">No favorites yet. Heart a game to save it.</p>
+								</div>
+							{:else}
+								<div class="grid grid-cols-4 gap-2">
+									{#each mappedGames.filter(g => $userProfile.favoriteGames.includes(g.href.split('/').pop())).slice(0, 8) as game}
+										<a href={game.href} class="group relative aspect-square overflow-hidden rounded-box transition-all hover:-translate-y-0.5 hover:shadow-md">
+											<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
+										</a>
+									{/each}
+								</div>
+							{/if}
+						</div>
 					</div>
 				</div>
 
@@ -422,130 +409,132 @@
 			{:else if activeTab === 'ai-games'}
 				<div class="flex flex-col gap-4">
 					<!-- CTA -->
-					<div class="relative overflow-hidden rounded-box border border-base-content/10 bg-primary p-7 text-white shadow-sm">
-						<div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+					<div class="card bg-primary text-primary-content shadow-xl">
+						<div class="card-body flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 							<div>
-								<h2 class="text-2xl font-black tracking-tight">AI Lab</h2>
-								<p class="mt-1 opacity-80">Turn your ideas into playable games instantly.</p>
+								<h2 class="card-title text-2xl">AI Lab</h2>
+								<p class="opacity-80">Turn your ideas into playable games instantly.</p>
 							</div>
-							<a href="/ai" class="btn shrink-0 rounded-xl bg-base-100 font-black text-primary shadow-sm hover:bg-white/90">
+							<a href="/ai" class="btn shrink-0">
 								<Icon icon="mdi:auto-fix" />Generate a Game
 							</a>
 						</div>
 					</div>
 
 					<!-- Games grid -->
-					<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-						<div class="mb-5 flex items-center justify-between">
-							<h3 class="flex items-center gap-2 text-lg font-black text-base-content">
-								<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon icon="mdi:robot" /></span>
-								My AI Games
-							</h3>
-							<span class="rounded-full bg-primary/10 px-3 py-1 text-xs font-black text-primary">{$localAiGames.length} saved</span>
-						</div>
-
-						{#if $localAiGames.length === 0}
-							<div class="flex h-48 flex-col items-center justify-center gap-3 rounded-lg bg-base-200 text-center">
-								<Icon icon="mdi:robot-outline" class="text-5xl text-base-content/15" />
-								<p class="text-sm font-bold text-base-content/30">No AI games yet.</p>
-								<a href="/ai" class="btn btn-primary btn-sm rounded-full font-black text-white">Generate one now</a>
+					<div class="card bg-base-100 shadow-xl">
+						<div class="card-body">
+							<div class="flex items-center justify-between">
+								<h3 class="card-title">
+									<Icon icon="mdi:robot" class="text-primary" />
+									My AI Games
+								</h3>
+								<span class="badge badge-primary">{$localAiGames.length} saved</span>
 							</div>
-						{:else}
-							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-								{#each $localAiGames as game}
-									<div class="group flex flex-col gap-2 rounded-xl border border-base-content/10 border-l-4 border-l-primary/40 bg-base-100 p-4 transition-all hover:shadow-md">
-										<div class="flex items-start justify-between gap-2">
-											<div class="min-w-0 flex-1">
-												<div class="truncate font-black text-base-content">{game.title}</div>
-												<div class="mt-0.5 text-xs text-base-content/40">{new Date(game.createdAt).toLocaleDateString()}</div>
-											</div>
-											<div class="flex shrink-0 gap-1.5">
-												{#if successfullyPublishedIds.has(game.id)}
-													<span class="badge badge-success gap-1 font-bold text-white"><Icon icon="mdi:check-circle" />Published</span>
-												{:else}
-													<button class="btn btn-accent btn-sm rounded-xl font-bold"
-														on:click|preventDefault={() => handlePublish(game)}
-														disabled={publishingIds.has(game.id)}>
-														{#if publishingIds.has(game.id)}
-															<span class="loading loading-spinner loading-xs"></span>
+
+							{#if $localAiGames.length === 0}
+								<div class="flex h-48 flex-col items-center justify-center gap-3 rounded-box bg-base-200 text-center">
+									<Icon icon="mdi:robot-outline" class="text-5xl text-base-content/15" />
+									<p class="text-sm font-bold text-base-content/30">No AI games yet.</p>
+									<a href="/ai" class="btn btn-primary btn-sm">Generate one now</a>
+								</div>
+							{:else}
+								<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+									{#each $localAiGames as game}
+										<div class="card group border border-base-300 bg-base-100 transition-all hover:shadow-md">
+											<div class="card-body gap-2 p-4">
+												<div class="flex items-start justify-between gap-2">
+													<div class="min-w-0 flex-1">
+														<div class="truncate font-bold text-base-content">{game.title}</div>
+														<div class="mt-0.5 text-xs text-base-content/40">{new Date(game.createdAt).toLocaleDateString()}</div>
+													</div>
+													<div class="flex shrink-0 gap-1.5">
+														{#if successfullyPublishedIds.has(game.id)}
+															<span class="badge badge-success gap-1"><Icon icon="mdi:check-circle" />Published</span>
 														{:else}
-															<Icon icon="mdi:cloud-upload" />Publish
+															<button class="btn btn-secondary btn-sm"
+																on:click|preventDefault={() => handlePublish(game)}
+																disabled={publishingIds.has(game.id)}>
+																{#if publishingIds.has(game.id)}
+																	<span class="loading loading-spinner loading-xs"></span>
+																{:else}
+																	<Icon icon="mdi:cloud-upload" />Publish
+																{/if}
+															</button>
 														{/if}
-													</button>
+														<button class="btn btn-primary btn-sm" on:click={() => playLocalGame(game)}>
+															<Icon icon="mdi:play" />
+														</button>
+														<button class="btn btn-ghost btn-sm text-error opacity-0 transition-opacity group-hover:opacity-100"
+															on:click={() => localAiGames.deleteGame(game.id)}>
+															<Icon icon="mdi:trash-can-outline" />
+														</button>
+													</div>
+												</div>
+												{#if game.description}
+													<p class="line-clamp-2 text-sm text-base-content/50">{game.description}</p>
 												{/if}
-												<button class="btn btn-primary btn-sm rounded-xl text-white" on:click={() => playLocalGame(game)}>
-													<Icon icon="mdi:play" />
-												</button>
-												<button class="btn btn-ghost btn-sm rounded-xl text-error opacity-0 transition-opacity group-hover:opacity-100"
-													on:click={() => localAiGames.deleteGame(game.id)}>
-													<Icon icon="mdi:trash-can-outline" />
-												</button>
+												{#if publishError && publishingIds.has(game.id)}
+													<p class="text-xs font-bold text-error">{publishError}</p>
+												{/if}
 											</div>
 										</div>
-										{#if game.description}
-											<p class="line-clamp-2 text-sm text-base-content/50">{game.description}</p>
-										{/if}
-										{#if publishError && publishingIds.has(game.id)}
-											<p class="text-xs font-bold text-error">{publishError}</p>
-										{/if}
-									</div>
-								{/each}
-							</div>
-						{/if}
+									{/each}
+								</div>
+							{/if}
+						</div>
 					</div>
 				</div>
 
 			<!-- SHOP -->
 			{:else if activeTab === 'shop'}
-				<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-					<!-- Sub-toggle: the Kazcoin item shop and the KazMarket both live here -->
-					<div class="mb-6 inline-flex rounded-lg bg-base-200 p-1">
-						<button
-							class="rounded-xl px-4 py-2 text-sm font-black transition-colors {shopView === 'items' ? 'bg-primary text-white shadow' : 'text-base-content/60 hover:text-base-content'}"
-							on:click={() => { shopView = 'items'; }}
-						>
-							<Icon icon="mdi:store" class="mr-1 inline text-base" />Item Shop
-						</button>
-						<button
-							class="rounded-xl px-4 py-2 text-sm font-black transition-colors {shopView === 'market' ? 'bg-primary text-white shadow' : 'text-base-content/60 hover:text-base-content'}"
-							on:click={() => { shopView = 'market'; }}
-						>
-							<Icon icon="mdi:chart-line" class="mr-1 inline text-base" />Market
-						</button>
-					</div>
+				<div class="card bg-base-100 shadow-xl">
+					<div class="card-body">
+						<!-- Sub-toggle: the Kazcoin item shop and the KazMarket both live here -->
+						<div role="tablist" class="tabs tabs-boxed w-fit">
+							<button role="tab" class="tab {shopView === 'items' ? 'tab-active' : ''}" on:click={() => { shopView = 'items'; }}>
+								<Icon icon="mdi:store" class="mr-1 text-base" />Item Shop
+							</button>
+							<button role="tab" class="tab {shopView === 'market' ? 'tab-active' : ''}" on:click={() => { shopView = 'market'; }}>
+								<Icon icon="mdi:chart-line" class="mr-1 text-base" />Market
+							</button>
+						</div>
 
-					{#if shopView === 'items'}
-						<ItemShop />
-					{:else}
-						<KazMarket embedded={true} />
-					{/if}
+						{#if shopView === 'items'}
+							<ItemShop />
+						{:else}
+							<KazMarket embedded={true} />
+						{/if}
+					</div>
 				</div>
 
 			{:else if activeTab === 'players'}
-				<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-					<h2 class="mb-4 flex items-center gap-2 text-lg font-black text-base-content">
-						<span class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10"><Icon icon="mdi:account-search" class="text-primary" /></span>
-						Find players
-					</h2>
-					<PlayerSearch />
+				<div class="card bg-base-100 shadow-xl">
+					<div class="card-body">
+						<h2 class="card-title">
+							<Icon icon="mdi:account-search" class="text-primary" />
+							Find players
+						</h2>
+						<PlayerSearch />
+					</div>
 				</div>
 
 			<!-- LEADERBOARD -->
 			{:else if activeTab === 'leaderboard'}
 				<div class="flex flex-col gap-4">
 					<!-- Banner -->
-					<div class="relative overflow-hidden rounded-box border border-base-content/10 bg-primary p-7 text-white shadow-sm">
-						<div class="relative flex items-center justify-between">
+					<div class="card bg-primary text-primary-content shadow-xl">
+						<div class="card-body flex-row items-center justify-between">
 							<div>
-								<h3 class="text-2xl font-black tracking-tight">Top Streaks</h3>
-								<p class="mt-1 font-semibold opacity-80">The players with the longest daily-play streaks. Play every day to climb.</p>
+								<h3 class="card-title text-2xl">Top Streaks</h3>
+								<p class="opacity-80">The players with the longest daily-play streaks. Play every day to climb.</p>
 							</div>
-							<Icon icon="mdi:trophy" class="text-6xl text-yellow-200" />
+							<Icon icon="mdi:trophy" class="text-6xl text-warning" />
 						</div>
 					</div>
 
 					<!-- Table -->
-					<div class="overflow-hidden rounded-box border border-base-content/10 bg-base-100 shadow-sm">
+					<div class="card overflow-hidden bg-base-100 shadow-xl">
 						{#if leaderboardLoading}
 							<div class="flex h-40 items-center justify-center">
 								<span class="loading loading-spinner loading-lg text-primary"></span>
@@ -556,40 +545,41 @@
 								<p class="text-sm font-bold text-base-content/40">No ranked players yet. Play a game today to start a streak and claim a spot.</p>
 							</div>
 						{:else}
-							<table class="table w-full">
+							<table class="table">
 								<thead>
-									<tr class="bg-neutral/5 text-xs font-black uppercase tracking-wider text-base-content/40">
-										<th class="w-14 py-4">Rank</th>
-										<th class="py-4">Player</th>
-										<th class="py-4 text-right">Streak</th>
-										<th class="py-4 text-right">Longest</th>
-										<th class="py-4 text-right">Played</th>
+									<tr>
+										<th class="w-14">Rank</th>
+										<th>Player</th>
+										<th class="text-right">Streak</th>
+										<th class="text-right">Longest</th>
+										<th class="text-right">Played</th>
 									</tr>
 								</thead>
 								<tbody>
 									{#each leaders as player, i}
 										{@const rank = i + 1}
 										{@const isUser = displayName !== 'Anonymous' && player.name === displayName}
-										<tr class="border-t border-neutral/8 transition-colors {isUser ? 'bg-primary/5' : 'hover:bg-base-200'}">
-											<td class="py-4 font-black">
-												{#if rank === 1}<Icon icon="mdi:medal" class="text-2xl text-yellow-400" />
-												{:else if rank === 2}<Icon icon="mdi:medal" class="text-2xl text-slate-400" />
-												{:else if rank === 3}<Icon icon="mdi:medal" class="text-2xl text-orange-400" />
+										<tr class={isUser ? 'bg-primary/5' : 'hover'}>
+											<td class="font-bold">
+												{#if rank === 1}<Icon icon="mdi:medal" class="text-2xl text-warning" />
+												{:else if rank === 2}<Icon icon="mdi:medal" class="text-2xl text-base-content/40" />
+												{:else if rank === 3}<Icon icon="mdi:medal" class="text-2xl text-accent" />
 												{:else}<span class="text-base-content/30">#{rank}</span>{/if}
 											</td>
-											<td class="py-4">
+											<td>
 												<div class="flex items-center gap-3">
-													<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-black
-														{isUser ? 'bg-primary text-white' : 'bg-neutral/10 text-base-content/50'}">
-														{(player.name || '??').substring(0, 2).toUpperCase()}
+													<div class="avatar placeholder">
+														<div class="w-9 rounded-full text-sm font-bold {isUser ? 'bg-primary text-primary-content' : 'bg-neutral/10 text-base-content/50'}">
+															<span>{(player.name || '??').substring(0, 2).toUpperCase()}</span>
+														</div>
 													</div>
 													<span class="font-bold {isUser ? 'text-primary' : 'text-base-content'}">{player.name || 'Anonymous'}</span>
-													{#if isUser}<span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-black text-primary">You</span>{/if}
+													{#if isUser}<span class="badge badge-primary badge-sm">You</span>{/if}
 												</div>
 											</td>
-											<td class="py-4 text-right font-mono font-bold text-orange-500">{player.streak}</td>
-											<td class="py-4 text-right font-mono font-bold text-base-content/60">{player.longest}</td>
-											<td class="py-4 text-right font-mono font-bold text-base-content/60">{player.gamesPlayed}</td>
+											<td class="text-right font-mono font-bold text-primary">{player.streak}</td>
+											<td class="text-right font-mono font-bold text-base-content/60">{player.longest}</td>
+											<td class="text-right font-mono font-bold text-base-content/60">{player.gamesPlayed}</td>
 										</tr>
 									{/each}
 								</tbody>
@@ -601,7 +591,7 @@
 
 			<!-- Back home -->
 			<div>
-				<a href="/" class="btn rounded-btn border border-base-content/10 bg-base-100 font-bold text-base-content hover:bg-base-200">
+				<a href="/" class="btn btn-ghost">
 					<Icon icon="mdi:arrow-left" />Back to Games
 				</a>
 			</div>
@@ -609,18 +599,20 @@
 
 		<!-- Right Sidebar -->
 		<aside class="flex flex-col gap-4">
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-4 shadow-sm">
-				<h3 class="mb-3 text-xs font-black uppercase tracking-widest text-base-content/50">Recommended</h3>
-				<div class="grid grid-cols-2 gap-3">
-					{#each mappedGames.slice(0, 6) as game}
-						<a href={game.href} class="group relative aspect-square overflow-hidden rounded-lg bg-base-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
-							<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
-							<div class="absolute inset-0 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"></div>
-							<div class="absolute inset-x-0 bottom-0 translate-y-full p-1.5 transition-transform group-hover:translate-y-0">
-								<span class="block truncate text-[10px] font-black text-white">{game.title}</span>
-							</div>
-						</a>
-					{/each}
+			<div class="card bg-base-100 shadow-xl">
+				<div class="card-body p-4">
+					<h3 class="text-xs font-bold uppercase tracking-widest text-base-content/50">Recommended</h3>
+					<div class="grid grid-cols-2 gap-3">
+						{#each mappedGames.slice(0, 6) as game}
+							<a href={game.href} class="group relative aspect-square overflow-hidden rounded-box bg-base-200 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+								<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
+								<div class="absolute inset-0 bg-black/60 opacity-0 transition-opacity group-hover:opacity-100"></div>
+								<div class="absolute inset-x-0 bottom-0 translate-y-full p-1.5 transition-transform group-hover:translate-y-0">
+									<span class="block truncate text-[10px] font-bold text-white">{game.title}</span>
+								</div>
+							</a>
+						{/each}
+					</div>
 				</div>
 			</div>
 		</aside>

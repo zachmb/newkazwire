@@ -290,14 +290,14 @@
 		<!-- Main Content -->
 		<main class="flex min-w-0 flex-col gap-6">
 			{#if isLoading}
-				<div
-					class="flex h-96 flex-col items-center justify-center gap-4 rounded-box border border-base-content/10 bg-base-100 opacity-50 shadow-sm"
-				>
-					<Icon icon="line-md:loading-alt-loop" class="text-6xl" />
-					<p class="font-bold">Loading game...</p>
+				<div class="card h-96 items-center justify-center bg-base-100 border border-base-300">
+					<div class="card-body items-center justify-center gap-4">
+						<span class="loading loading-spinner loading-lg text-primary"></span>
+						<p class="font-bold">Loading game...</p>
+					</div>
 				</div>
 			{:else if error}
-				<div class="alert alert-error rounded-box shadow-sm">
+				<div class="alert alert-error">
 					<Icon icon="mdi:alert-circle" class="text-2xl" />
 					<div class="flex flex-col">
 						<span class="font-bold">Error loading game</span>
@@ -358,42 +358,41 @@
 					<!-- Share Modal -->
 					{#if showShareModal}
 						<div
-							class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4"
+							class="modal modal-open"
 							on:click={() => (showShareModal = false)}
 							on:keydown={(e) => e.key === 'Escape' && (showShareModal = false)}
 							role="button"
 							tabindex="0"
 						>
 							<div
-								class="w-full max-w-6xl rounded-box border border-base-content/10 bg-base-100 p-8 text-center shadow-md"
+								class="modal-box max-w-2xl text-center"
 								on:click|stopPropagation
 								on:keydown|stopPropagation
 								role="dialog"
 								aria-modal="true"
 								tabindex="-1"
 							>
-								<h3 class="mb-2 text-2xl font-black text-base-content">Share this game!</h3>
-								<p class="mb-6 text-sm opacity-60">
+								<h3 class="text-2xl font-bold">Share this game!</h3>
+								<p class="py-2 text-sm opacity-60">
 									{#if shareCopied}<span class="font-bold text-success">Link copied to your clipboard ✓</span>{:else}Link copied, or copy it again below.{/if}
 								</p>
-								<div class="mb-6 flex items-center gap-2 rounded-xl bg-neutral/5 p-3">
+								<div class="join mb-4 w-full">
 									<input
 										readonly
 										value={shareLink()}
-										class="input input-ghost w-full flex-1 truncate font-mono text-sm"
+										class="input input-bordered join-item w-full flex-1 truncate font-mono text-sm"
 										on:focus={(e) => e.currentTarget.select()}
 									/>
-									<button class="btn btn-primary font-bold text-white" on:click={copyShareLink}>
+									<button class="btn btn-primary join-item" on:click={copyShareLink}>
 										<Icon icon={shareCopied ? 'mdi:check' : 'mdi:content-copy'} />
 										{shareCopied ? 'Copied!' : 'Copy link'}
 									</button>
 								</div>
-								<button
-									class="btn btn-neutral btn-wide rounded-full font-bold"
-									on:click={() => (showShareModal = false)}
-								>
-									Close
-								</button>
+								<div class="modal-action justify-center">
+									<button class="btn btn-neutral" on:click={() => (showShareModal = false)}>
+										Close
+									</button>
+								</div>
 							</div>
 						</div>
 					{/if}
@@ -401,9 +400,10 @@
 					<!-- Game Info & Review -->
 					<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 						<!-- Info -->
-						<div class="flex flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-8 shadow-sm">
+						<div class="card bg-base-100 border border-base-300">
+							<div class="card-body">
 							<div class="flex items-center justify-between">
-								<h1 class="text-3xl font-black">{game.title}</h1>
+								<h1 class="card-title text-3xl">{game.title}</h1>
 								<div class="flex items-center gap-1 text-xl font-bold text-primary">
 									<Icon icon="mdi:star" />
 									<span>{game.avgRating || 0}</span>
@@ -445,21 +445,18 @@
 								{/if}
 							</div>
 
-							<div class="mt-6 flex flex-wrap gap-3">
-								<a
-									href="/ai?remix={game.id}"
-									class="btn btn-primary gap-2 whitespace-nowrap rounded-2xl font-black text-white"
-								>
+							<div class="card-actions mt-6">
+								<a href="/ai?remix={game.id}" class="btn btn-primary">
 									<Icon icon="mdi:auto-fix" />
 									Remix this Game
 								</a>
 								<button
-									class="btn btn-outline rounded-2xl font-black"
+									class="btn btn-outline"
 									on:click={reportBroken}
 									disabled={isReporting}
 								>
 									{#if isReporting}
-										<Icon icon="line-md:loading-alt-loop" />
+										<span class="loading loading-spinner loading-sm"></span>
 										Regenerating…
 									{:else}
 										<Icon icon="mdi:wrench-outline" />
@@ -468,25 +465,25 @@
 								</button>
 								<a
 									href={`/market?asset=ai:${game.id}&kind=ai&title=${encodeURIComponent(game.title)}`}
-									class="btn btn-outline gap-2 rounded-2xl font-black"
+									class="btn btn-outline"
 									title="Invest Kazcoins in this creation on KazMarket"
 								>
 									<Icon icon="mdi:chart-line" /> Invest
 								</a>
 							</div>
+							</div>
 						</div>
 
 						<!-- Leave a Review -->
-						<div class="flex flex-col gap-4 rounded-box border border-base-content/10 bg-base-100 p-8 shadow-sm">
-							<h3 class="text-2xl font-black">Rate this Game</h3>
+						<div class="card bg-base-100 border border-base-300">
+							<div class="card-body">
+							<h3 class="card-title">Rate this Game</h3>
 							<p class="text-sm opacity-60">Tap a star and submit your rating.</p>
 
 							<div class="flex gap-2 text-3xl">
 								{#each [1, 2, 3, 4, 5] as star}
 									<button
-										class="transition-transform hover:scale-[1.1] {rating >= star
-											? 'text-primary'
-											: 'text-base-content/10'}"
+										class="{rating >= star ? 'text-primary' : 'text-base-content/20'}"
 										on:click={() => (rating = star)}
 										aria-label="Rate {star} stars"
 									>
@@ -496,16 +493,17 @@
 							</div>
 
 							<button
-								class="btn btn-neutral rounded-2xl font-black"
+								class="btn btn-neutral"
 								on:click={submitReview}
 								disabled={isSubmittingReview}
 							>
 								{#if isSubmittingReview}
-									<Icon icon="line-md:loading-alt-loop" />
+									<span class="loading loading-spinner loading-sm"></span>
 								{:else}
 									Submit Review
 								{/if}
 							</button>
+							</div>
 						</div>
 					</div>
 
@@ -518,27 +516,26 @@
 
 		<!-- Toast -->
 		{#if toast}
-			<div class="pointer-events-none fixed inset-x-0 bottom-6 z-[2000] flex justify-center px-4">
+			<div class="toast toast-center toast-bottom z-[2000]">
 				<div
-					class="pointer-events-auto flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white shadow-md {toastKind ===
-					'success'
-						? 'bg-primary'
-						: 'bg-error'}"
+					class="alert {toastKind === 'success' ? 'alert-success' : 'alert-error'}"
 					role="status"
 				>
 					<Icon icon={toastKind === 'success' ? 'mdi:check-circle' : 'mdi:alert-circle'} class="text-lg" />
-					{toast}
+					<span>{toast}</span>
 				</div>
 			</div>
 		{/if}
 
 		<!-- Right Column -->
 		<aside class="flex flex-col gap-6">
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-				<h3 class="mb-4 text-xl font-black">Pro Tip</h3>
-				<p class="text-sm leading-relaxed opacity-70">
-					AI games are experimental. If it doesn't work, try remixing it with a better description!
-				</p>
+			<div class="card bg-base-100 border border-base-300">
+				<div class="card-body">
+					<h3 class="card-title text-lg">Pro Tip</h3>
+					<p class="text-sm leading-relaxed opacity-70">
+						AI games are experimental. If it doesn't work, try remixing it with a better description!
+					</p>
+				</div>
 			</div>
 		</aside>
 	</div>

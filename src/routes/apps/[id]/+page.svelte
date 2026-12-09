@@ -310,34 +310,38 @@
 			</HeroGameCard>
 
 			<!-- Description / Extra Info -->
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-				<div class="mb-2 flex items-center justify-between gap-3">
-					<h2 class="text-xl font-black tracking-tight">About {data.app.title}</h2>
-					{#if data.app.embedURL}
-						<button
-							class="hidden flex-none items-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-white lg:flex"
-							title="Open this app in a floating window. Snap it side-by-side with games and other apps"
-							on:click={() =>
-								openWindow({
-									title: data.app.title,
-									url: encodeURL(data.app.embedURL),
-									icon: 'mdi:apps'
-								})}
-						>
-							<Icon icon="mdi:dock-window" /> Window
-						</button>
+			<div class="card border border-base-300 bg-base-100 shadow-sm">
+				<div class="card-body">
+					<div class="flex items-center justify-between gap-3">
+						<h2 class="card-title text-xl">About {data.app.title}</h2>
+						{#if data.app.embedURL}
+							<button
+								class="btn btn-sm btn-primary btn-outline hidden lg:inline-flex"
+								title="Open this app in a floating window. Snap it side-by-side with games and other apps"
+								on:click={() =>
+									openWindow({
+										title: data.app.title,
+										url: encodeURL(data.app.embedURL),
+										icon: 'mdi:apps'
+									})}
+							>
+								<Icon icon="mdi:dock-window" /> Window
+							</button>
+						{/if}
+					</div>
+					<p class="leading-relaxed text-base-content/80">{data.app.description}</p>
+					{#if canShare}
+						<div class="card-actions mt-2">
+							<button
+								class="btn btn-primary"
+								on:click={() => navigator.share({ url: window.location.href })}
+							>
+								Share App
+								<Icon icon="mdi:share-variant" class="text-xl" />
+							</button>
+						</div>
 					{/if}
 				</div>
-				<p class="leading-relaxed text-base-content/80">{data.app.description}</p>
-				{#if canShare}
-					<button
-						class="btn btn-primary mt-4"
-						on:click={() => navigator.share({ url: window.location.href })}
-					>
-						Share App
-						<Icon icon="mdi:share-variant" class="text-xl" />
-					</button>
-				{/if}
 			</div>
 		</main>
 
@@ -349,37 +353,30 @@
 			<a
 				href="https://joinkaz.com"
 				target="_blank"
-				class="group flex h-64 w-full flex-col items-center justify-center gap-4 rounded-box border border-base-content/10 bg-primary text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
+				class="card h-64 w-full bg-primary text-primary-content shadow-sm"
 			>
-				<Icon
-					icon="ic:baseline-discord"
-					class="text-7xl text-white transition-transform group-hover:scale-110"
-				/>
-				<div class="flex flex-col gap-1 px-4">
-					<span class="text-lg font-bold leading-snug text-white">Get more links in our Discord.</span>
-					<span class="text-base font-semibold text-white/90">Visit <span class="font-black text-white">joinkaz.com</span> to join.</span>
+				<div class="card-body items-center justify-center gap-4 text-center">
+					<Icon icon="ic:baseline-discord" class="text-7xl" />
+					<div class="flex flex-col gap-1 px-4">
+						<span class="text-lg font-bold leading-snug">Get more links in our Discord.</span>
+						<span class="text-base font-semibold opacity-90">Visit <span class="font-black">joinkaz.com</span> to join.</span>
+					</div>
 				</div>
 			</a>
 
 			<!-- Recommended Apps/Games: fills the rest of the column down to the
 			     page bottom; scrolls internally when more games than fit. -->
 			<div class="flex min-h-0 flex-1 flex-col gap-4">
-				<h3 class="px-2 text-lg font-black tracking-tight text-base-content">Recommended</h3>
+				<h3 class="px-2 text-lg font-bold text-base-content">Recommended</h3>
 				<div data-kz-recs class="no-scrollbar max-h-[70vh] min-h-0 flex-1 overflow-y-auto lg:max-h-none">
 				<div class="grid grid-cols-2 gap-3">
 					{#each localizedMockGames.slice(0, 60) as game}
-						<a
-							href={game.href}
-							class="group relative h-[140px] w-full overflow-hidden rounded-xl bg-base-100 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-						>
-							<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
-							<!-- Minimal overlay -->
-							<div
-								class="absolute inset-x-0 bottom-0 bg-black/60 p-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-							>
-								<span class="block truncate text-[10px] font-bold text-white">
-									{game.title}
-								</span>
+						<a href={game.href} class="card image-full h-[140px] w-full bg-base-300 shadow-sm transition-shadow hover:shadow-lg" aria-label={game.title}>
+							<figure>
+								<img src={game.image} alt={game.title} class="h-full w-full object-cover" />
+							</figure>
+							<div class="card-body justify-end p-2">
+								<h2 class="card-title truncate text-[13px] font-semibold leading-tight">{game.title}</h2>
 							</div>
 						</a>
 					{/each}

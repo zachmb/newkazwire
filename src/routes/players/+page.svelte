@@ -103,28 +103,25 @@
 </svelte:head>
 
 <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-	<h1 class="mb-1 flex items-center gap-2 text-2xl font-black tracking-tight text-base-content">
-		<Icon icon="mdi:account-search" class="text-2xl text-primary" />
-		Find players
-	</h1>
-	<p class="mb-6 text-sm font-medium text-base-content/60">
+	<h1 class="mb-1 text-2xl font-bold text-base-content">Find players</h1>
+	<p class="mb-6 text-sm text-base-content/60">
 		Search creators by name and open their public profile.
 	</p>
 
 	<!-- Search field -->
-	<label class="input input-bordered flex items-center gap-3 rounded-full">
-		<Icon icon="mdi:magnify" class="text-xl text-base-content/40" />
+	<label class="input input-bordered flex items-center gap-2">
+		<Icon icon="mdi:magnify" class="text-xl opacity-50" />
 		<input
 			type="search"
 			bind:value={query}
 			oninput={onInput}
 			placeholder="Search players…"
-			class="grow bg-transparent"
+			class="grow"
 			autocomplete="off"
 			aria-label="Search players"
 		/>
 		{#if loading}
-			<span class="loading loading-spinner loading-sm text-primary"></span>
+			<span class="loading loading-spinner loading-sm"></span>
 		{/if}
 	</label>
 
@@ -133,59 +130,61 @@
 		{#if loading && results.length === 0}
 			<div class="space-y-3">
 				{#each Array(5) as _}
-					<div class="flex animate-pulse items-center gap-4 rounded-2xl bg-base-200 p-4">
-						<div class="h-12 w-12 rounded-full bg-base-300"></div>
-						<div class="flex-1 space-y-2">
-							<div class="h-4 w-40 rounded bg-base-300"></div>
-							<div class="h-3 w-24 rounded bg-base-300"></div>
+					<div class="card card-compact bg-base-200">
+						<div class="card-body flex-row items-center gap-4">
+							<div class="skeleton h-12 w-12 shrink-0 rounded-full"></div>
+							<div class="flex-1 space-y-2">
+								<div class="skeleton h-4 w-40"></div>
+								<div class="skeleton h-3 w-24"></div>
+							</div>
 						</div>
 					</div>
 				{/each}
 			</div>
 		{:else if !query.trim()}
 			<!-- Empty (nothing typed yet) -->
-			<div class="rounded-box border border-base-content/10 bg-base-200 px-6 py-14 text-center">
-				<Icon icon="mdi:account-group-outline" class="mx-auto text-5xl text-base-content/30" />
-				<p class="mt-3 font-bold text-base-content">Start typing to find players.</p>
-				<p class="mt-1 text-sm text-base-content/50">Search by creator name.</p>
+			<div class="card bg-base-200">
+				<div class="card-body items-center text-center">
+					<Icon icon="mdi:account-group-outline" class="text-5xl opacity-30" />
+					<p class="font-semibold text-base-content">Start typing to find players.</p>
+					<p class="text-sm text-base-content/50">Search by creator name.</p>
+				</div>
 			</div>
 		{:else if searched && results.length === 0}
 			<!-- No results -->
-			<div class="rounded-box border border-base-content/10 bg-base-200 px-6 py-14 text-center">
-				<Icon icon="mdi:account-off-outline" class="mx-auto text-5xl text-base-content/30" />
-				<p class="mt-3 font-bold text-base-content">No players found for “{query.trim()}”.</p>
-				<p class="mt-1 text-sm text-base-content/50">Try a different name.</p>
+			<div class="card bg-base-200">
+				<div class="card-body items-center text-center">
+					<Icon icon="mdi:account-off-outline" class="text-5xl opacity-30" />
+					<p class="font-semibold text-base-content">No players found for “{query.trim()}”.</p>
+					<p class="text-sm text-base-content/50">Try a different name.</p>
+				</div>
 			</div>
 		{:else}
 			<ul class="space-y-3">
 				{#each results as player (player.uid)}
 					<li>
-						<a
-							href="/u/{player.uid}"
-							class="flex items-center gap-4 rounded-2xl bg-base-200 p-4 transition-all hover:bg-base-300"
-						>
-							<div
-								class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary text-lg font-black text-primary-content"
-								aria-hidden="true"
-							>
-								{initial(player.name)}
-							</div>
-							<div class="min-w-0 flex-1">
-								<div class="truncate font-black text-base-content">{player.name}</div>
-								<div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs font-semibold text-base-content/50">
-									{#if player.location}
-										<span class="inline-flex items-center gap-1">
-											<Icon icon="mdi:map-marker" class="text-sm text-primary" />
-											{player.location}
-										</span>
-										<span aria-hidden="true">·</span>
-									{/if}
-									<span>{player.gamesCreated} game{player.gamesCreated === 1 ? '' : 's'}</span>
-									<span aria-hidden="true">·</span>
-									<span>{player.postsCount} post{player.postsCount === 1 ? '' : 's'}</span>
+						<a href="/u/{player.uid}" class="card card-compact bg-base-200 transition-colors hover:bg-base-300">
+							<div class="card-body flex-row items-center gap-4">
+								<div class="avatar avatar-placeholder">
+									<div class="w-12 rounded-full bg-primary text-primary-content">
+										<span class="text-lg font-bold">{initial(player.name)}</span>
+									</div>
 								</div>
+								<div class="min-w-0 flex-1">
+									<div class="truncate font-bold text-base-content">{player.name}</div>
+									<div class="mt-0.5 flex flex-wrap items-center gap-2">
+										{#if player.location}
+											<span class="badge badge-ghost badge-sm gap-1">
+												<Icon icon="mdi:map-marker" class="text-sm" />
+												{player.location}
+											</span>
+										{/if}
+										<span class="badge badge-ghost badge-sm">{player.gamesCreated} game{player.gamesCreated === 1 ? '' : 's'}</span>
+										<span class="badge badge-ghost badge-sm">{player.postsCount} post{player.postsCount === 1 ? '' : 's'}</span>
+									</div>
+								</div>
+								<Icon icon="mdi:chevron-right" class="shrink-0 text-xl opacity-30" />
 							</div>
-							<Icon icon="mdi:chevron-right" class="shrink-0 text-xl text-base-content/30" />
 						</a>
 					</li>
 				{/each}

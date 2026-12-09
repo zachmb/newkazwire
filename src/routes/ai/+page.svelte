@@ -472,38 +472,35 @@
 		<!-- Main Content -->
 		<main class="flex flex-col gap-6">
 			<!-- Hero header -->
-			<div class="relative overflow-hidden rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm sm:p-8">
-				<div class="relative z-10 flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-					<div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-content">
-						<Icon icon="mdi:robot-happy" class="text-4xl" />
-					</div>
+			<div class="card bg-base-100 border border-base-300">
+				<div class="card-body flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
 					<div class="flex-1">
-						<h1 class="text-3xl font-black tracking-tight sm:text-4xl">AI Lab</h1>
-						<p class="mt-1 text-base text-base-content/60">
+						<h1 class="card-title text-3xl">AI Lab</h1>
+						<p class="text-base-content/60">
 							Describe a game and play it in seconds, or upload your own. Everything you make is shared to the community gallery.
 						</p>
 					</div>
 					{#if hasName}
-						<div class="hidden items-center gap-2 rounded-full bg-base-200 px-4 py-2 sm:flex">
-							<Icon icon="mdi:account-circle" class="text-xl text-primary" />
-							<span class="text-sm font-bold">{playerName}</span>
+						<div class="badge badge-primary badge-lg gap-2">
+							<Icon icon="mdi:account-circle" />
+							{playerName}
 						</div>
 					{/if}
 				</div>
 			</div>
 
 			<!-- Mode tabs -->
-			<div role="tablist" class="tabs tabs-boxed w-full rounded-box border border-base-content/10 bg-base-100 p-1.5">
+			<div role="tablist" class="tabs tabs-boxed">
 				<button
 					role="tab"
-					class="tab flex-1 gap-2 rounded-xl font-bold {mode === 'create' ? 'tab-active bg-primary text-primary-content' : ''}"
+					class="tab flex-1 gap-2 {mode === 'create' ? 'tab-active' : ''}"
 					on:click={() => (mode = 'create')}
 				>
 					<Icon icon="mdi:auto-fix" /> Build with AI
 				</button>
 				<button
 					role="tab"
-					class="tab flex-1 gap-2 rounded-xl font-bold {mode === 'upload' ? 'tab-active bg-primary text-primary-content' : ''}"
+					class="tab flex-1 gap-2 {mode === 'upload' ? 'tab-active' : ''}"
 					on:click={() => (mode = 'upload')}
 				>
 					<Icon icon="mdi:upload" /> Upload a game
@@ -518,16 +515,14 @@
 			{#if mode === 'create'}
 				<div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
 					<!-- Generation Form -->
-					<section class="flex flex-col gap-5 rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm sm:p-8">
-						<h2 class="flex items-center gap-2 text-2xl font-black">
-							<Icon icon="mdi:creation" class="text-primary" />
-							Create a new game
-						</h2>
+					<section class="card bg-base-100 border border-base-300">
+						<div class="card-body">
+							<h2 class="card-title">Create a new game</h2>
 
 						{#if sourceGame}
-							<div class="flex flex-wrap items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
-								<div class="badge badge-primary font-bold">Remixing</div>
-								<div class="font-bold text-base-content/70">{sourceGame.title}</div>
+							<div class="alert">
+								<span class="badge badge-primary">Remixing</span>
+								<span class="font-bold">{sourceGame.title}</span>
 								<button
 									type="button"
 									class="btn btn-ghost btn-xs ml-auto"
@@ -538,20 +533,20 @@
 
 						<div class="flex w-full flex-col gap-4">
 							<label class="form-control w-full">
-								<span class="label-text mb-1 font-bold">Game title <span class="font-normal opacity-50">(optional, AI names it for you)</span></span>
+								<span class="label-text">Game title <span class="opacity-60">(optional, AI names it for you)</span></span>
 								<input
 									type="text"
 									placeholder="Leave blank and the AI will name it"
-									class="input input-bordered input-lg w-full rounded-xl"
+									class="input input-bordered w-full"
 									bind:value={title}
 									disabled={isGenerating}
 								/>
 							</label>
 
 							<label class="form-control w-full">
-								<span class="label-text mb-1 font-bold">Describe your game</span>
+								<span class="label-text">Describe your game</span>
 								<textarea
-									class="textarea textarea-bordered h-32 w-full rounded-xl p-4 text-base font-medium focus:textarea-primary"
+									class="textarea textarea-bordered h-32 w-full"
 									placeholder="e.g. A neon-style space shooter where you dodge asteroids and collect power-ups..."
 									bind:value={prompt}
 									disabled={isGenerating}
@@ -559,14 +554,13 @@
 							</label>
 
 							{#if !hasName && !showNameGate}
-								<p class="flex items-center gap-1.5 text-sm text-base-content/60">
-									<Icon icon="mdi:information-outline" class="text-base text-primary" />
+								<p class="text-sm text-base-content/60">
 									You'll be asked to add your name before generating. It's shown as the creator.
 								</p>
 							{/if}
 
 							{#if error}
-								<div class="alert alert-error rounded-xl font-bold">
+								<div class="alert alert-error">
 									<Icon icon="mdi:alert-circle" />
 									<span>{error}</span>
 								</div>
@@ -574,32 +568,32 @@
 
 							<button
 								type="button"
-								class="btn btn-primary btn-lg mt-1 h-16 rounded-xl text-xl font-black shadow-sm transition-all hover:shadow-md"
+								class="btn btn-primary"
 								on:click|preventDefault={handleGenerate}
 								disabled={isGenerating}
 							>
 								{#if isGenerating}
-									<Icon icon="line-md:loading-alt-loop" class="text-2xl" />
+									<span class="loading loading-spinner"></span>
 									Generating your game…
 								{:else}
-									<Icon icon="mdi:auto-fix" class="text-2xl" />
+									<Icon icon="mdi:auto-fix" />
 									Generate game
 								{/if}
 							</button>
 							<p class="text-center text-xs text-base-content/50">Limit: 1 game per IP per 24 hours.</p>
 						</div>
+						</div>
 					</section>
 
 					<!-- Preview / Result -->
-					<section class="flex flex-col gap-6 rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm sm:p-8">
+					<section class="card bg-base-100 border border-base-300">
+						<div class="card-body">
 						{#if isGenerating}
 							<div class="flex flex-col gap-6">
-								<div class="flex items-center gap-4 rounded-xl bg-primary/5 p-4">
-									<div class="relative flex h-12 w-12 shrink-0 items-center justify-center">
-										<span class="loading loading-spinner loading-lg text-primary"></span>
-									</div>
+								<div class="alert">
+									<span class="loading loading-spinner loading-lg text-primary"></span>
 									<div>
-										<h3 class="font-black">AI is coding your game...</h3>
+										<h3 class="font-bold">AI is coding your game...</h3>
 										<p class="text-sm text-base-content/60">
 											{#if fixStatus}{fixStatus}{:else if streamProgress > 0}{streamProgress.toLocaleString()} characters written...{:else}Connecting to AI... this takes ~2 minutes{/if}
 										</p>
@@ -611,36 +605,28 @@
 										<p class="mb-3 text-sm font-bold text-base-content/50">Play community games while you wait:</p>
 										<div class="grid grid-cols-3 gap-2">
 											{#each communityGames as g}
-												<a
-													href="/ai/user-g/{g.id}"
-													target="_blank"
-													class="group relative aspect-square overflow-hidden rounded-xl border border-base-content/10 bg-base-200 transition-all hover:-translate-y-0.5 hover:shadow-md"
-												>
-													<div class="absolute inset-0 flex flex-col items-center justify-center gap-1 p-2 text-center">
-														<Icon icon="mdi:robot" class="text-2xl text-primary/50" />
+												<a href="/ai/user-g/{g.id}" target="_blank" class="card bg-base-200 border border-base-300">
+													<div class="card-body items-center gap-1 p-2 text-center">
+														<Icon icon="mdi:robot" class="text-2xl text-primary" />
 														<span class="line-clamp-2 text-xs font-bold">{g.title}</span>
-													</div>
-													<div class="absolute right-1 top-1 flex items-center gap-0.5 rounded-full bg-base-content/20 px-1.5 py-0.5 text-[10px] font-bold text-warning">
-														<Icon icon="mdi:star" class="text-[10px]" />{g.avgRating || 'New'}
+														<span class="badge badge-sm gap-0.5">
+															<Icon icon="mdi:star" class="text-[10px]" />{g.avgRating || 'New'}
+														</span>
 													</div>
 												</a>
 											{/each}
 										</div>
-										<a
-											href="/ai/gallery"
-											target="_blank"
-											class="mt-3 flex items-center justify-center gap-1 text-xs font-bold text-primary hover:underline"
-										>
+										<a href="/ai/gallery" target="_blank" class="link link-primary mt-3 flex items-center justify-center gap-1 text-xs font-bold">
 											See all community games <Icon icon="mdi:arrow-right" class="text-xs" />
 										</a>
 									</div>
 								{:else if !communityGamesLoading}
-									<div class="flex flex-col items-center gap-3 py-8 text-center text-base-content/30">
+									<div class="flex flex-col items-center gap-3 py-8 text-center text-base-content/40">
 										<Icon icon="mdi:controller" class="text-6xl" />
 										<p class="text-sm font-bold">No community games yet.<br />Yours will be the first!</p>
 									</div>
 								{:else}
-									<div class="flex justify-center py-8 text-base-content/30">
+									<div class="flex justify-center py-8">
 										<span class="loading loading-spinner loading-md text-primary"></span>
 									</div>
 								{/if}
@@ -648,15 +634,15 @@
 						{:else if generatedGame}
 							<div class="flex flex-col gap-6">
 								<div class="flex flex-wrap items-center justify-between gap-3">
-									<h3 class="text-2xl font-black text-success">Game ready!</h3>
-									<div class="flex gap-2">
+									<h3 class="card-title text-success">Game ready!</h3>
+									<div class="card-actions">
 										{#if isPublishing}
-											<span class="btn btn-ghost font-black no-animation">
-												<Icon icon="line-md:loading-alt-loop" />
+											<span class="btn btn-ghost no-animation">
+												<span class="loading loading-spinner loading-sm"></span>
 												Publishing…
 											</span>
 										{:else if !publishSuccess}
-											<button type="button" class="btn btn-accent font-black" on:click|preventDefault={() => publishGame()}>
+											<button type="button" class="btn btn-accent" on:click|preventDefault={() => publishGame()}>
 												<Icon icon="mdi:cloud-upload" />
 												Retry publish
 											</button>
@@ -669,7 +655,7 @@
 								</div>
 
 								{#if publishSuccess}
-									<div class="alert alert-success rounded-xl">
+									<div class="alert alert-success">
 										<Icon icon="mdi:check-circle" />
 										<div class="flex flex-col">
 											<span class="font-bold">Published to the community gallery!</span>
@@ -679,7 +665,7 @@
 										</div>
 									</div>
 								{/if}
-								<div class="aspect-video w-full overflow-hidden rounded-xl border border-base-content/10 bg-black">
+								<div class="aspect-video w-full overflow-hidden rounded-box border border-base-300 bg-black">
 									<iframe
 										id="game-preview"
 										title="AI Generated Game"
@@ -690,28 +676,25 @@
 								</div>
 							</div>
 						{:else}
-							<div class="flex h-full flex-col items-center justify-center gap-6 py-20 text-center text-base-content/30">
+							<div class="flex h-full flex-col items-center justify-center gap-6 py-20 text-center text-base-content/40">
 								<Icon icon="mdi:controller" class="text-8xl" />
-								<p class="max-w-[18ch] text-xl font-black">Generate a game to see the preview here.</p>
+								<p class="max-w-[18ch] text-xl font-bold">Generate a game to see the preview here.</p>
 							</div>
 						{/if}
+						</div>
 					</section>
 				</div>
 			{:else}
 				<!-- UPLOAD MODE -->
-				<section class="flex flex-col gap-5 rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm sm:p-8">
-					<h2 class="flex items-center gap-2 text-2xl font-black">
-						<Icon icon="mdi:upload" class="text-primary" />
-						Upload your own game
-					</h2>
+				<section class="card bg-base-100 border border-base-300">
+					<div class="card-body">
+					<h2 class="card-title">Upload your own game</h2>
 
 					{#if uploadSuccess}
 						<div class="flex flex-col items-center gap-5 py-8 text-center">
-							<div class="flex h-16 w-16 items-center justify-center rounded-xl bg-success/15 text-success">
-								<Icon icon="mdi:check-circle" class="text-4xl" />
-							</div>
+							<Icon icon="mdi:check-circle" class="text-5xl text-success" />
 							<div>
-								<h3 class="text-2xl font-black text-success">Game uploaded!</h3>
+								<h3 class="card-title justify-center text-success">Game uploaded!</h3>
 								<p class="mt-1 text-base-content/60">Your game is live in the community gallery.</p>
 							</div>
 							<div class="flex flex-wrap justify-center gap-3">
@@ -731,20 +714,20 @@
 						<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
 							<div class="flex flex-col gap-4">
 								<label class="form-control w-full">
-									<span class="label-text mb-1 font-bold">Game title</span>
+									<span class="label-text">Game title</span>
 									<input
 										type="text"
 										placeholder="My awesome game"
-										class="input input-bordered input-lg w-full rounded-xl"
+										class="input input-bordered w-full"
 										bind:value={uploadTitle}
 										disabled={isUploading}
 									/>
 								</label>
 
 								<label class="form-control w-full">
-									<span class="label-text mb-1 font-bold">Description <span class="text-base-content/40">(optional)</span></span>
+									<span class="label-text">Description <span class="opacity-60">(optional)</span></span>
 									<textarea
-										class="textarea textarea-bordered h-24 w-full rounded-xl p-4 focus:textarea-primary"
+										class="textarea textarea-bordered h-24 w-full"
 										placeholder="A short line about how it plays..."
 										bind:value={uploadDescription}
 										disabled={isUploading}
@@ -752,8 +735,8 @@
 								</label>
 
 								<div class="form-control w-full">
-									<span class="label-text mb-1 font-bold">Choose a .html file</span>
-									<label class="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-base-300 p-4 transition-colors hover:border-primary/50 hover:bg-primary/5">
+									<span class="label-text">Choose a .html file</span>
+									<label class="flex cursor-pointer items-center gap-3 rounded-box border border-base-300 p-4">
 										<Icon icon="mdi:file-code-outline" class="text-3xl text-primary" />
 										<span class="min-w-0 flex-1">
 											<span class="block truncate font-bold">{uploadFileName || 'Click to select a .html file'}</span>
@@ -765,9 +748,9 @@
 							</div>
 
 							<label class="form-control w-full">
-								<span class="label-text mb-1 font-bold">Or paste HTML</span>
+								<span class="label-text">Or paste HTML</span>
 								<textarea
-									class="textarea textarea-bordered h-full min-h-[16rem] w-full rounded-xl p-4 font-mono text-sm focus:textarea-primary"
+									class="textarea textarea-bordered h-full min-h-[16rem] w-full font-mono text-sm"
 									placeholder={'<!DOCTYPE html>\n<html>...</html>'}
 									bind:value={uploadCode}
 									disabled={isUploading}
@@ -776,14 +759,13 @@
 						</div>
 
 						{#if !hasName && !showNameGate}
-							<p class="flex items-center gap-1.5 text-sm text-base-content/60">
-								<Icon icon="mdi:information-outline" class="text-base text-primary" />
+							<p class="text-sm text-base-content/60">
 								You'll be asked to add your name before uploading. It's shown as the creator.
 							</p>
 						{/if}
 
 						{#if uploadError}
-							<div class="alert alert-error rounded-xl font-bold">
+							<div class="alert alert-error">
 								<Icon icon="mdi:alert-circle" />
 								<span>{uploadError}</span>
 							</div>
@@ -791,31 +773,30 @@
 
 						<button
 							type="button"
-							class="btn btn-primary btn-lg h-16 rounded-xl text-xl font-black shadow-sm transition-all hover:shadow-md"
+							class="btn btn-primary"
 							on:click|preventDefault={handleUpload}
 							disabled={isUploading}
 						>
 							{#if isUploading}
-								<Icon icon="line-md:loading-alt-loop" class="text-2xl" />
+								<span class="loading loading-spinner"></span>
 								Uploading...
 							{:else}
-								<Icon icon="mdi:cloud-upload" class="text-2xl" />
+								<Icon icon="mdi:cloud-upload" />
 								Upload game
 							{/if}
 						</button>
 					{/if}
+					</div>
 				</section>
 			{/if}
 
 			<!-- My AI Games -->
-			<section class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm sm:p-8">
-				<div class="mb-5 flex items-center justify-between gap-2">
-					<h2 class="flex items-center gap-2 text-2xl font-black">
-						<Icon icon="mdi:folder-star" class="text-primary" />
-						My AI games
-					</h2>
+			<section class="card bg-base-100 border border-base-300">
+				<div class="card-body">
+				<div class="flex items-center justify-between gap-2">
+					<h2 class="card-title">My AI games</h2>
 					{#if myGames.length > 0}
-						<span class="badge badge-lg font-bold">{myGames.length}</span>
+						<span class="badge badge-lg">{myGames.length}</span>
 					{/if}
 				</div>
 
@@ -826,33 +807,37 @@
 						{/each}
 					</div>
 				{:else}
-					<div class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-base-content/20 py-14 text-center text-base-content/40">
+					<div class="flex flex-col items-center gap-3 py-14 text-center text-base-content/40">
 						<Icon icon="mdi:gamepad-variant-outline" class="text-6xl" />
 						<p class="max-w-[24ch] font-bold">No games yet. Build one with AI or upload your own to see it here.</p>
 					</div>
 				{/if}
+				</div>
 			</section>
 		</main>
 
 		<!-- Right Column -->
 		<aside class="flex flex-col gap-6">
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-				<div class="mb-4 flex items-center justify-between gap-2">
-					<h3 class="text-xl font-black">Community library</h3>
-					<a href="/ai/gallery" class="text-sm font-bold text-primary hover:underline">See all</a>
+			<div class="card bg-base-100 border border-base-300">
+				<div class="card-body">
+				<div class="flex items-center justify-between gap-2">
+					<h3 class="card-title text-lg">Community library</h3>
+					<a href="/ai/gallery" class="link link-primary text-sm font-bold">See all</a>
 				</div>
 				{#if communityGamesLoading}
-					<div class="flex justify-center py-6 text-base-content/50">
+					<div class="flex justify-center py-6">
 						<span class="loading loading-spinner loading-md text-primary"></span>
 					</div>
 				{:else if communityGames.length > 0}
 					<div class="grid grid-cols-2 gap-2">
 						{#each communityGames.slice(0, 4) as g}
-							<a href="/ai/user-g/{g.id}" class="group rounded-xl bg-base-200 p-3 transition-all hover:bg-primary/10">
-								<div class="line-clamp-1 text-sm font-bold">{g.title}</div>
-								<div class="mt-1 flex items-center gap-1 text-xs text-primary">
-									<Icon icon="mdi:star" class="text-sm" />
-									<span>{g.avgRating || 'New'}</span>
+							<a href="/ai/user-g/{g.id}" class="card bg-base-200 border border-base-300">
+								<div class="card-body p-3">
+									<div class="line-clamp-1 text-sm font-bold">{g.title}</div>
+									<div class="flex items-center gap-1 text-xs text-primary">
+										<Icon icon="mdi:star" class="text-sm" />
+										<span>{g.avgRating || 'New'}</span>
+									</div>
 								</div>
 							</a>
 						{/each}
@@ -860,13 +845,14 @@
 				{:else}
 					<p class="text-sm text-base-content/60">No published AI games yet.</p>
 				{/if}
+				</div>
 			</div>
 
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-				<div class="flex items-start gap-3">
+			<div class="card bg-base-100 border border-base-300">
+				<div class="card-body flex-row items-start gap-3">
 					<Icon icon="mdi:earth" class="text-2xl text-info" />
 					<div>
-						<h3 class="font-black">Shared with the community</h3>
+						<h3 class="card-title text-base">Shared with the community</h3>
 						<p class="text-sm text-base-content/70">
 							Every game you make or upload is published to the community gallery under your name, so others can play and remix it.
 						</p>
@@ -874,22 +860,24 @@
 				</div>
 			</div>
 
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-				<h3 class="mb-4 text-xl font-black">How it works</h3>
+			<div class="card bg-base-100 border border-base-300">
+				<div class="card-body">
+				<h3 class="card-title text-lg">How it works</h3>
 				<ul class="space-y-4">
 					<li class="flex items-start gap-3">
-						<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">1</div>
+						<div class="badge badge-primary">1</div>
 						<p class="text-sm">Describe the game you want, or upload your own self-contained HTML file.</p>
 					</li>
 					<li class="flex items-start gap-3">
-						<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">2</div>
+						<div class="badge badge-primary">2</div>
 						<p class="text-sm">The AI writes a complete, playable game in one file: no setup, nothing to install.</p>
 					</li>
 					<li class="flex items-start gap-3">
-						<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">3</div>
+						<div class="badge badge-primary">3</div>
 						<p class="text-sm">Play it instantly, and it's auto-shared to the gallery for others to enjoy and remix.</p>
 					</li>
 				</ul>
+				</div>
 			</div>
 		</aside>
 	</div>

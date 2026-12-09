@@ -31,37 +31,30 @@
 
 <!-- Reading Progress Bar -->
 <div class="fixed left-0 top-0 z-50 h-1 w-full bg-base-300">
-	<div class="h-full bg-primary transition-all duration-150" style="width: {progress}%" />
+	<div class="h-full bg-primary transition-all duration-150" style="width: {progress}%"></div>
 </div>
 
-<article class="min-h-screen pb-24">
+<article class="pb-24">
 	<!-- Hero Section -->
 	<header class="relative flex h-[60vh] w-full items-center justify-center overflow-hidden">
-		<img
-			src={blog.image}
-			alt={blog.title}
-			class="absolute inset-0 h-full w-full object-cover brightness-50"
-		/>
-		<div class="absolute inset-0 bg-black/40" />
+		<img src={blog.image} alt={blog.title} class="absolute inset-0 h-full w-full object-cover brightness-50" />
+		<div class="absolute inset-0 bg-neutral/60"></div>
 
-		<div class="relative z-10 mx-auto max-w-4xl px-4 text-center">
+		<div class="relative z-10 mx-auto max-w-4xl px-4 text-center text-neutral-content">
 			<div
 				in:fly={{ y: 20, duration: 800 }}
-				class="mb-6 flex items-center justify-center gap-4 text-sm font-bold uppercase tracking-widest text-white/80"
+				class="mb-6 flex items-center justify-center gap-4 text-sm font-semibold uppercase tracking-widest opacity-80"
 			>
 				<span>{blog.date}</span>
-				<span class="h-2 w-2 rounded-full bg-primary" />
+				<span class="h-2 w-2 rounded-full bg-primary"></span>
 				<span>{blog.author}</span>
 			</div>
-			<h1
-				in:fly={{ y: 20, duration: 800, delay: 200 }}
-				class="mb-8 text-4xl font-black tracking-tight text-white md:text-6xl lg:text-7xl"
-			>
+			<h1 in:fly={{ y: 20, duration: 800, delay: 200 }} class="mb-8 text-4xl font-bold md:text-6xl">
 				{blog.title}
 			</h1>
-			<div in:fade={{ duration: 1000, delay: 400 }} class="flex flex-wrap justify-center gap-3">
+			<div in:fade={{ duration: 1000, delay: 400 }} class="flex flex-wrap justify-center gap-2">
 				{#each blog.tags as tag}
-					<span class="badge badge-primary px-4 py-3">{tag}</span>
+					<span class="badge badge-primary badge-lg">{tag}</span>
 				{/each}
 			</div>
 		</div>
@@ -69,21 +62,23 @@
 
 	<!-- Content -->
 	<div class="relative z-20 mx-auto -mt-32 max-w-4xl px-6">
-		<div
-			class="prose prose-lg max-w-none rounded-box border border-base-content/10 bg-base-100 p-8 shadow-sm lg:prose-xl md:p-16"
-		>
-			{@html blog.content}
+		<div class="card border border-base-300 bg-base-100 shadow-sm">
+			<div class="card-body p-8 md:p-16">
+				<div class="prose max-w-none lg:prose-lg">
+					{@html blog.content}
+				</div>
+			</div>
 		</div>
 	</div>
 
 	<!-- Author & Footer Info -->
-	<div class="mx-auto mt-16 max-w-4xl border-t border-base-content/10 px-6 pt-16">
+	<div class="mx-auto mt-16 max-w-4xl border-t border-base-300 px-6 pt-16">
 		<div class="flex flex-col items-center gap-8 md:flex-row">
 			<div class="flex-1 text-center md:text-left">
 				<h3 class="mb-2 text-2xl font-bold">About {blog.author}</h3>
 				<p class="mb-4 italic text-base-content/60">
-					The Editorial Team is dedicated to exploring the intersection of browser
-					performance, game mechanics, and the evolving landscape of web-based entertainment.
+					The Editorial Team is dedicated to exploring the intersection of browser performance, game
+					mechanics, and the evolving landscape of web-based entertainment.
 				</p>
 				<div class="flex flex-wrap justify-center gap-4 md:justify-start">
 					<a href="/blog" class="btn btn-ghost btn-sm">← Back to Blog</a>
@@ -95,65 +90,21 @@
 
 	<!-- Related Articles -->
 	<section class="mx-auto mt-24 max-w-7xl px-6">
-		<h2 class="mb-12 text-center text-3xl font-black md:text-left">Continue Reading</h2>
+		<h2 class="mb-12 text-center text-3xl font-bold md:text-left">Continue Reading</h2>
 		<div class="grid grid-cols-1 gap-8 md:grid-cols-3">
 			{#each relatedBlogs as related}
-				<a href="/blog/{related.slug}" class="group block">
-					<div
-						class="mb-4 aspect-video overflow-hidden rounded-xl border border-base-content/10 shadow-sm transition-shadow group-hover:shadow-md"
-					>
-						<img
-							src={related.image}
-							alt={related.title}
-							class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-						/>
+				<a
+					href="/blog/{related.slug}"
+					class="card border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-md"
+				>
+					<figure class="aspect-video">
+						<img src={related.image} alt={related.title} class="h-full w-full object-cover" />
+					</figure>
+					<div class="card-body">
+						<h3 class="card-title line-clamp-2 text-xl">{related.title}</h3>
 					</div>
-					<h3 class="line-clamp-2 text-xl font-bold transition-colors group-hover:text-primary">
-						{related.title}
-					</h3>
 				</a>
 			{/each}
 		</div>
 	</section>
 </article>
-
-<style>
-	/* Premium Typography and Formatting for Blog Content */
-	:global(.prose h1, .prose h2, .prose h3) {
-		font-weight: 900;
-		letter-spacing: -0.02em;
-		margin-top: 2.5em;
-		margin-bottom: 0.5em;
-		color: rgb(var(--bc));
-	}
-	:global(.prose p) {
-		line-height: 1.8;
-		margin-bottom: 1.5em;
-		color: rgba(var(--bc), 0.85);
-	}
-	:global(.prose blockquote) {
-		border-left: 6px solid rgb(var(--p));
-		background: rgba(var(--p), 0.05);
-		padding: 2rem;
-		border-radius: 0 1.5rem 1.5rem 0;
-		font-style: italic;
-	}
-	:global(.prose table) {
-		width: 100%;
-		border-collapse: separate;
-		border-spacing: 0;
-		border: 1px solid rgba(var(--bc), 0.1);
-		border-radius: 1rem;
-		overflow: hidden;
-		margin: 2rem 0;
-	}
-	:global(.prose th) {
-		background: rgba(var(--p), 0.1);
-		padding: 1rem;
-		font-weight: bold;
-	}
-	:global(.prose td) {
-		padding: 1rem;
-		border-top: 1px solid rgba(var(--bc), 0.1);
-	}
-</style>

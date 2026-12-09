@@ -8,19 +8,19 @@
 
 <!-- div in the middle of the screen overtop other content-->
 <div class="flex w-full max-w-lg flex-col gap-2">
-	<div class="input input-bordered input-lg flex h-20 flex-row">
+	<label class="input input-bordered input-lg flex items-center gap-2">
 		<input
 			type="text"
 			placeholder="Type here"
-			class="input input-ghost input-lg my-auto w-full max-w-md focus:border-none focus:shadow-none focus:outline-none"
+			class="grow"
 			bind:value={search}
 		/>
-		<div class="m-auto hidden min-w-fit sm:block">
+		<span class="hidden min-w-fit items-center gap-1 sm:flex">
 			<kbd class="kbd">ctrl</kbd>
 			+
 			<kbd class="kbd">k</kbd>
-		</div>
-	</div>
+		</span>
+	</label>
 	{#if search.length >= 3}
 		<!-- dont move, if too big then show a scrollbar -->
 		<div class="w-full max-w-lg overflow-y-auto">

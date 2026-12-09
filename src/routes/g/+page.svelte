@@ -58,7 +58,7 @@
 				</option>
 			{/each}
 		</select>
-		<button class="btn btn-primary rounded-full">
+		<button class="btn btn-primary btn-square">
 			<Icon icon="mdi:magnify" class="text-xl" />
 		</button>
 	</form>

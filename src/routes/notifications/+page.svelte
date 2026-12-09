@@ -55,16 +55,16 @@
 		}
 	];
 
-	function getTypeColor(type: string) {
+	function getTypeBadge(type: string) {
 		switch (type) {
 			case 'feature':
-				return 'bg-accent/10 text-accent';
+				return 'badge-secondary';
 			case 'improvement':
-				return 'bg-accent/10 text-accent';
+				return 'badge-accent';
 			case 'fix':
-				return 'bg-primary/10 text-primary';
+				return 'badge-primary';
 			default:
-				return 'bg-base-200 text-base-content/60';
+				return 'badge-ghost';
 		}
 	}
 </script>
@@ -81,51 +81,38 @@
 
 		<!-- Main Content -->
 		<main class="flex flex-col gap-6">
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-8 shadow-sm">
-				<div class="mb-8 flex items-center justify-between">
-					<div>
-						<h1 class="text-4xl font-black tracking-tight text-base-content">Changelog</h1>
-						<p class="mt-2 text-lg text-base-content/60">Latest updates, features, and improvements.</p>
-					</div>
-					<div class="hidden md:block">
-						<Icon icon="lucide:sparkles" class="h-12 w-12 text-accent" />
-					</div>
-				</div>
-
-				<div
-					class="relative space-y-8 pl-8 before:absolute before:left-[11px] before:top-2 before:h-full before:w-[2px] before:bg-base-content/10"
-				>
-					{#each updates as update}
-						<div class="relative">
-							<!-- Dot -->
-							<div
-								class="absolute -left-[29px] top-1.5 h-6 w-6 rounded-full border-4 border-base-100 bg-base-300 shadow-sm"
-							/>
-
-							<div
-								class="flex flex-col gap-2 rounded-xl border border-base-content/10 bg-base-200 p-6 transition-colors hover:bg-base-300"
-							>
-								<div class="flex flex-wrap items-center gap-3">
-									<span class="font-mono text-sm font-bold text-base-content/50">{update.date}</span>
-									<span
-										class="rounded-full bg-neutral/10 px-2 py-0.5 text-xs font-bold text-base-content/60"
-										>{update.version}</span
-									>
-									{#each update.tags as tag}
-										<span
-											class="rounded-full px-2 py-0.5 text-xs font-bold {getTypeColor(update.type)}"
-											>{tag}</span
-										>
-									{/each}
-								</div>
-
-								<h3 class="text-2xl font-bold text-base-content">{update.title}</h3>
-								<p class="text-lg leading-relaxed text-base-content/80">
-									{update.description}
-								</p>
-							</div>
+			<div class="card bg-base-100 shadow-xl">
+				<div class="card-body">
+					<div class="mb-4 flex items-center justify-between">
+						<div>
+							<h1 class="card-title text-4xl">Changelog</h1>
+							<p class="mt-2 text-lg text-base-content/60">Latest updates, features, and improvements.</p>
 						</div>
-					{/each}
+						<div class="hidden md:block">
+							<Icon icon="lucide:sparkles" class="h-12 w-12 text-accent" />
+						</div>
+					</div>
+
+					<div class="flex flex-col gap-4">
+						{#each updates as update}
+							<div class="card border border-base-300 bg-base-200">
+								<div class="card-body gap-2">
+									<div class="flex flex-wrap items-center gap-2">
+										<span class="font-mono text-sm font-bold text-base-content/50">{update.date}</span>
+										<span class="badge badge-ghost">{update.version}</span>
+										{#each update.tags as tag}
+											<span class="badge {getTypeBadge(update.type)}">{tag}</span>
+										{/each}
+									</div>
+
+									<h3 class="card-title text-2xl">{update.title}</h3>
+									<p class="text-lg leading-relaxed text-base-content/80">
+										{update.description}
+									</p>
+								</div>
+							</div>
+						{/each}
+					</div>
 				</div>
 			</div>
 		</main>

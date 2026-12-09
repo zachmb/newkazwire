@@ -5,12 +5,11 @@
 
 <a
 	href="/study"
-	class="group relative flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-box bg-accent text-base-content transition-colors hover:bg-yellow-400"
+	class="card h-full w-full bg-base-200 transition-colors hover:bg-base-300"
 	aria-label="Open the private browser"
 >
-	<Icon
-		icon="lucide:shield"
-		class="h-12 w-12 stroke-2 transition-transform duration-200 group-hover:scale-110"
-	/>
-	<span class="text-xl font-black uppercase tracking-wider"><Cloak text="Study" /></span>
+	<div class="card-body items-center justify-center gap-2 text-center">
+		<Icon icon="lucide:shield" class="h-12 w-12 stroke-2" />
+		<span class="card-title text-xl uppercase tracking-wider"><Cloak text="Study" /></span>
+	</div>
 </a>

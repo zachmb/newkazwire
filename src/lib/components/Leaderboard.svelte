@@ -59,69 +59,77 @@
 	{#if title}
 		<div class="mb-3 flex items-center gap-2">
 			<Icon icon="mdi:fire" class="text-xl text-primary" />
-			<h2 class="text-lg font-bold text-neutral">{title}</h2>
+			<h2 class="text-lg font-bold text-base-content">{title}</h2>
 		</div>
 	{/if}
 
 	{#if loading}
-		<ul class="space-y-2">
-			{#each Array(5) as _}
-				<li class="flex items-center gap-3 rounded-xl bg-base-200 p-3">
-					<div class="h-9 w-9 animate-pulse rounded-full bg-base-300"></div>
-					<div class="h-4 flex-1 animate-pulse rounded bg-base-300"></div>
-					<div class="h-4 w-10 animate-pulse rounded bg-base-300"></div>
-				</li>
-			{/each}
-		</ul>
+		<div class="overflow-x-auto">
+			<table class="table">
+				<tbody>
+					{#each Array(5) as _}
+						<tr>
+							<td class="w-6"><div class="skeleton h-4 w-4"></div></td>
+							<td><div class="skeleton h-9 w-9 rounded-full"></div></td>
+							<td><div class="skeleton h-4 w-full"></div></td>
+							<td><div class="skeleton h-4 w-10"></div></td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{:else if failed}
-		<p class="rounded-xl bg-base-200 p-4 text-sm text-base-content/60">
-			Couldn’t load the leaderboard right now. Try again in a bit.
-		</p>
+		<div class="alert alert-error">
+			<span>Couldn’t load the leaderboard right now. Try again in a bit.</span>
+		</div>
 	{:else if leaders.length === 0}
-		<p class="rounded-xl bg-base-200 p-4 text-sm text-base-content/60">
-			No streaks yet. Play a game today to start one!
-		</p>
+		<div class="alert">
+			<span>No streaks yet. Play a game today to start one!</span>
+		</div>
 	{:else}
-		<ul class="space-y-1.5">
-			{#each shown as entry, i}
-				{@const rank = i + 1}
-				<li
-					class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors {rank <= 3
-						? 'bg-primary/5 ring-1 ring-primary/10'
-						: 'hover:bg-base-200'}"
-				>
-					<!-- Rank: trophy for top 3, number otherwise -->
-					<div class="flex w-6 shrink-0 items-center justify-center">
-						{#if rank <= 3}
-							<Icon icon="mdi:trophy" class="text-xl {medalColor(rank)}" />
-						{:else}
-							<span class="text-sm font-semibold text-base-content/50">{rank}</span>
-						{/if}
-					</div>
+		<div class="overflow-x-auto">
+			<table class="table">
+				<tbody>
+					{#each shown as entry, i}
+						{@const rank = i + 1}
+						<tr class={rank <= 3 ? 'bg-base-200' : ''}>
+							<!-- Rank: trophy for top 3, number otherwise -->
+							<td class="w-6">
+								{#if rank <= 3}
+									<Icon icon="mdi:trophy" class="text-xl {medalColor(rank)}" />
+								{:else}
+									<span class="text-sm font-semibold text-base-content/50">{rank}</span>
+								{/if}
+							</td>
 
-					<!-- Avatar (initial) -->
-					<div
-						class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary"
-						aria-hidden="true"
-					>
-						{initials(entry.name)}
-					</div>
+							<!-- Avatar (initial) -->
+							<td class="w-9">
+								<div class="avatar placeholder">
+									<div class="grid h-9 w-9 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary">
+										<span aria-hidden="true">{initials(entry.name)}</span>
+									</div>
+								</div>
+							</td>
 
-					<!-- Name + subtitle -->
-					<div class="min-w-0 flex-1">
-						<p class="truncate text-sm font-semibold text-neutral">{entry.name}</p>
-						<p class="truncate text-xs text-base-content/50">
-							{entry.gamesPlayed} plays · best {entry.longest}
-						</p>
-					</div>
+							<!-- Name + subtitle -->
+							<td class="min-w-0">
+								<p class="truncate text-sm font-semibold text-base-content">{entry.name}</p>
+								<p class="truncate text-xs text-base-content/50">
+									{entry.gamesPlayed} plays · best {entry.longest}
+								</p>
+							</td>
 
-					<!-- Current streak -->
-					<div class="flex shrink-0 items-center gap-1 font-bold text-primary">
-						<Icon icon="mdi:fire" class="text-base" />
-						<span class="tabular-nums">{entry.streak}</span>
-					</div>
-				</li>
-			{/each}
-		</ul>
+							<!-- Current streak -->
+							<td class="text-right">
+								<span class="badge badge-primary gap-1 font-bold">
+									<Icon icon="mdi:fire" class="text-base" />
+									<span class="tabular-nums">{entry.streak}</span>
+								</span>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
 	{/if}
 </div>

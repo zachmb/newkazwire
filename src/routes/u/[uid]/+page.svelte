@@ -94,97 +94,92 @@
 <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
 	{#if notFound || !profile}
 		<!-- Graceful 404 / nothing-public state -->
-		<div class="rounded-box border border-base-content/10 bg-base-200 px-6 py-16 text-center">
-			<Icon icon="mdi:account-off-outline" class="mx-auto text-6xl text-base-content/30" />
-			<h1 class="mt-4 text-2xl font-black text-base-content">Nothing to see here yet</h1>
-			<p class="mx-auto mt-2 max-w-md text-base-content/60">
-				This player hasn't done anything public yet.
-			</p>
-			<a href="/players" class="btn btn-primary mt-6 rounded-full">
-				<Icon icon="mdi:magnify" class="text-lg" />
-				Find players
-			</a>
+		<div class="card bg-base-200">
+			<div class="card-body items-center py-16 text-center">
+				<Icon icon="mdi:account-off-outline" class="text-6xl opacity-30" />
+				<h1 class="card-title text-2xl">Nothing to see here yet</h1>
+				<p class="max-w-md text-base-content/60">
+					This player hasn't done anything public yet.
+				</p>
+				<div class="card-actions mt-2">
+					<a href="/players" class="btn btn-primary">
+						<Icon icon="mdi:magnify" class="text-lg" />
+						Find players
+					</a>
+				</div>
+			</div>
 		</div>
 	{:else}
 		<!-- Header -->
-		<header class="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:text-left">
-			<div
-				class="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-primary text-4xl font-black text-primary-content shadow-sm"
-				aria-hidden="true"
-			>
-				{initial(profile.name)}
-			</div>
-			<div class="min-w-0">
-				<h1 class="truncate text-3xl font-black tracking-tight text-base-content">{profile.name}</h1>
-				<div class="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold text-base-content/60 sm:justify-start">
-					{#if profile.location}
-						<span class="inline-flex items-center gap-1">
-							<Icon icon="mdi:map-marker" class="text-base text-primary" />
-							{profile.location}
-						</span>
-					{/if}
-					{#if fmtDate(profile.joinedAt)}
-						<span class="inline-flex items-center gap-1">
-							<Icon icon="mdi:calendar-blank" class="text-base" />
-							Joined {fmtDate(profile.joinedAt)}
-						</span>
-					{/if}
+		<div class="card bg-base-100 shadow">
+			<div class="card-body flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+				<div class="avatar avatar-placeholder">
+					<div class="w-24 rounded-full bg-primary text-primary-content">
+						<span class="text-4xl font-bold">{initial(profile.name)}</span>
+					</div>
+				</div>
+				<div class="min-w-0">
+					<h1 class="card-title truncate text-3xl">{profile.name}</h1>
+					<div class="mt-1 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+						{#if profile.location}
+							<span class="badge badge-ghost gap-1">
+								<Icon icon="mdi:map-marker" class="text-base" />
+								{profile.location}
+							</span>
+						{/if}
+						{#if fmtDate(profile.joinedAt)}
+							<span class="badge badge-ghost gap-1">
+								<Icon icon="mdi:calendar-blank" class="text-base" />
+								Joined {fmtDate(profile.joinedAt)}
+							</span>
+						{/if}
+					</div>
 				</div>
 			</div>
-		</header>
+		</div>
 
 		<!-- Stat tiles -->
-		<section class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+		<div class="stats stats-vertical mt-8 w-full bg-base-200 shadow sm:stats-horizontal">
 			{#each stats as s (s.label)}
-				<div class="flex flex-col items-center gap-1 rounded-2xl bg-base-200 p-4 text-center">
-					<Icon
-						icon={s.icon}
-						class={`text-2xl ${s.accent ? 'text-primary' : 'text-base-content/40'}`}
-					/>
-					<span class="text-2xl font-black leading-none text-base-content">{s.value ?? 0}</span>
-					<span class="text-xs font-semibold text-base-content/50">{s.label}</span>
+				<div class="stat place-items-center">
+					<div class="stat-figure {s.accent ? 'text-primary' : 'text-base-content/40'}">
+						<Icon icon={s.icon} class="text-2xl" />
+					</div>
+					<div class="stat-value text-2xl">{s.value ?? 0}</div>
+					<div class="stat-title">{s.label}</div>
 				</div>
 			{/each}
-		</section>
+		</div>
 
 		<!-- Created games -->
 		<section class="mt-10">
-			<h2 class="mb-4 flex items-center gap-2 text-xl font-black text-base-content">
+			<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-base-content">
 				<Icon icon="mdi:controller-classic" class="text-primary" />
 				Games created
-				<span class="text-sm font-bold text-base-content/40">{games.length}</span>
+				<span class="badge badge-neutral">{games.length}</span>
 			</h2>
 			{#if games.length === 0}
-				<div class="rounded-2xl bg-base-200 p-8 text-center text-sm font-semibold text-base-content/50">
-					{profile.name} hasn't published any games yet.
+				<div class="card bg-base-200">
+					<div class="card-body items-center py-8 text-center text-sm text-base-content/50">
+						{profile.name} hasn't published any games yet.
+					</div>
 				</div>
 			{:else}
 				<div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
 					{#each games as game (game.id)}
-						<a
-							href="/ai/user-g/{game.id}"
-							class="group flex flex-col overflow-hidden rounded-xl border border-base-content/10 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
-						>
-							<div class="relative aspect-video w-full bg-black">
+						<a href="/ai/user-g/{game.id}" class="card card-compact bg-base-100 shadow transition-shadow hover:shadow-lg">
+							<figure class="aspect-video w-full bg-black">
 								{#if game.coverUrl}
-									<img
-										src={game.coverUrl}
-										alt={game.title}
-										loading="lazy"
-										class="absolute inset-0 h-full w-full object-cover transition-transform group-hover:scale-105"
-									/>
+									<img src={game.coverUrl} alt={game.title} loading="lazy" class="h-full w-full object-cover" />
 								{:else}
-									<div class="absolute inset-0 grid place-items-center bg-primary/10">
-										<Icon
-											icon="mdi:robot"
-											class="text-5xl text-primary/40 transition-transform group-hover:scale-110"
-										/>
+									<div class="grid h-full w-full place-items-center bg-primary/10">
+										<Icon icon="mdi:robot" class="text-5xl text-primary/40" />
 									</div>
 								{/if}
-							</div>
-							<div class="flex items-center justify-between gap-2 p-3">
-								<h3 class="truncate text-sm font-black text-base-content">{game.title}</h3>
-								<span class="inline-flex shrink-0 items-center gap-0.5 text-xs font-bold text-primary">
+							</figure>
+							<div class="card-body flex-row items-center justify-between gap-2">
+								<h3 class="truncate text-sm font-bold text-base-content">{game.title}</h3>
+								<span class="badge badge-primary badge-sm gap-0.5">
 									<Icon icon="mdi:star" />
 									{game.avgRating || 'New'}
 								</span>
@@ -197,40 +192,41 @@
 
 		<!-- Recent posts -->
 		<section class="mt-10">
-			<h2 class="mb-4 flex items-center gap-2 text-xl font-black text-base-content">
+			<h2 class="mb-4 flex items-center gap-2 text-xl font-bold text-base-content">
 				<Icon icon="mdi:message-text" class="text-primary" />
 				Recent posts
-				<span class="text-sm font-bold text-base-content/40">{posts.length}</span>
+				<span class="badge badge-neutral">{posts.length}</span>
 			</h2>
 			{#if posts.length === 0}
-				<div class="rounded-2xl bg-base-200 p-8 text-center text-sm font-semibold text-base-content/50">
-					No posts yet.
+				<div class="card bg-base-200">
+					<div class="card-body items-center py-8 text-center text-sm text-base-content/50">
+						No posts yet.
+					</div>
 				</div>
 			{:else}
 				<ul class="space-y-3">
 					{#each posts as post (post.id)}
-						<li class="rounded-2xl bg-base-200 p-4">
-							<p class="whitespace-pre-wrap break-words text-base-content">{post.text}</p>
-							<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-base-content/50">
-								{#if fmtDate(post.createdAt)}
-									<span class="inline-flex items-center gap-1">
-										<Icon icon="mdi:clock-outline" class="text-sm" />
-										{fmtDate(post.createdAt)}
+						<li class="card card-compact bg-base-200">
+							<div class="card-body">
+								<p class="whitespace-pre-wrap break-words text-base-content">{post.text}</p>
+								<div class="mt-1 flex flex-wrap items-center gap-2">
+									{#if fmtDate(post.createdAt)}
+										<span class="badge badge-ghost badge-sm gap-1">
+											<Icon icon="mdi:clock-outline" class="text-sm" />
+											{fmtDate(post.createdAt)}
+										</span>
+									{/if}
+									<span class="badge badge-ghost badge-sm gap-1">
+										<Icon icon="mdi:heart" class="text-sm text-primary" />
+										{post.likes ?? 0}
 									</span>
-								{/if}
-								<span class="inline-flex items-center gap-1">
-									<Icon icon="mdi:heart" class="text-sm text-primary" />
-									{post.likes ?? 0}
-								</span>
-								{#if post.gameId && post.gameTitle}
-									<a
-										href="/ai/user-g/{post.gameId}"
-										class="inline-flex items-center gap-1 text-primary hover:underline"
-									>
-										<Icon icon="mdi:controller-classic" class="text-sm" />
-										{post.gameTitle}
-									</a>
-								{/if}
+									{#if post.gameId && post.gameTitle}
+										<a href="/ai/user-g/{post.gameId}" class="badge badge-outline badge-sm gap-1 hover:badge-primary">
+											<Icon icon="mdi:controller-classic" class="text-sm" />
+											{post.gameTitle}
+										</a>
+									{/if}
+								</div>
 							</div>
 						</li>
 					{/each}

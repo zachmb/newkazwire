@@ -52,58 +52,36 @@ export const config = {
 	styling: {
 		// Options: "boxy", "rounded"
 		contentBoxStyleType: 'rounded',
-		// Restored to the ORIGINAL kazwire.com DaisyUI theme (recovered exactly from the
-		// April-2026 archive of the live site): amber-orange primary/secondary, steel-blue
-		// accent/neutral "View more" pills, UPPERCASE buttons, 0.75rem rounding. These HSL
-		// values are byte-for-byte the tokens DaisyUI compiled on the old site.
+		// Stock daisyUI v3 themes, with only the two Kazwire brand hues overridden:
+		// primary = Kazwire orange, secondary/accent = Kazwire blue. Everything else
+		// (neutral, base canvas, semantic colors, button radii/case/animation) is left
+		// at daisyUI's defaults so the UI reads as plain, prebuilt daisyUI.
 		daisyUITheme: {
-			primary: 'hsl(33, 90%, 55%)', // Kazwire amber-orange
-			secondary: 'hsl(33, 90%, 55%)', // amber-orange (matches primary, as on the old site)
-			accent: 'hsl(202, 70%, 40%)', // steel blue (the "View more" pills)
-			neutral: 'hsl(202, 70%, 40%)', // steel blue
-			'base-100': 'hsl(220, 13%, 91%)', // light cool-grey canvas
-			'base-content': 'hsl(220, 1%, 18%)', // near-black ink
-			info: 'hsl(197, 73%, 59%)',
-			success: 'hsl(176, 39%, 50%)',
-			warning: 'hsl(33, 59%, 55%)',
-			error: 'hsl(351, 66%, 74%)',
-			'--rounded-box': '0.75rem',
-			'--rounded-btn': '0.75rem',
-			'--rounded-badge': '1.9rem',
-			'--animation-btn': '0.25s',
-			'--animation-input': '0.2s',
-			'--btn-text-case': 'uppercase',
-			'--btn-focus-scale': '0.95',
-			'--border-btn': '1px',
-			'--tab-border': '1px',
-			'--tab-radius': '0.5rem'
+			primary: 'hsl(33, 90%, 55%)', // Kazwire orange
+			secondary: 'hsl(202, 70%, 40%)', // Kazwire blue
+			accent: 'hsl(202, 70%, 40%)', // Kazwire blue
+			neutral: '#3d4451', // stock daisyUI light neutral (replaces the old steel)
+			'base-100': '#ffffff', // stock white canvas
+			info: '#3abff8',
+			success: '#36d399',
+			warning: '#fbbd23',
+			error: '#f87272'
 		},
 		daisyUIDarkTheme: {
-			primary: 'hsl(33, 90%, 55%)', // same amber-orange in dark
-			secondary: 'hsl(33, 90%, 55%)',
-			accent: 'hsl(202, 70%, 40%)', // steel blue
-			neutral: 'hsl(202, 70%, 40%)',
-			'base-100': 'hsl(225, 6%, 13%)', // near-black canvas
-			'base-content': 'hsl(226, 1%, 81%)', // light ink
-			info: 'hsl(197, 73%, 59%)',
-			success: 'hsl(176, 39%, 50%)',
-			warning: 'hsl(33, 59%, 55%)',
-			error: 'hsl(351, 66%, 74%)',
-			'--rounded-box': '0.75rem',
-			'--rounded-btn': '0.75rem',
-			'--rounded-badge': '1.9rem',
-			'--animation-btn': '0.25s',
-			'--animation-input': '0.2s',
-			'--btn-text-case': 'uppercase',
-			'--btn-focus-scale': '0.95',
-			'--border-btn': '1px',
-			'--tab-border': '1px',
-			'--tab-radius': '0.5rem'
+			primary: 'hsl(33, 90%, 55%)', // Kazwire orange
+			secondary: 'hsl(202, 70%, 40%)', // Kazwire blue
+			accent: 'hsl(202, 70%, 40%)', // Kazwire blue
+			neutral: '#191d24', // stock daisyUI dark neutral
+			'base-100': '#2a303c', // stock daisyUI dark canvas
+			info: '#3abff8',
+			success: '#36d399',
+			warning: '#fbbd23',
+			error: '#f87272'
 		}
 	},
 	fonts: {
-		headingFont: ['Inter', 'sans'],
-		bodyFont: ['Inter', 'sans'],
-		googleFont: 'Inter' // imports a single google font
+		headingFont: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+		bodyFont: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+		googleFont: '' // stock system font stack; no custom web font
 	}
 } as const;

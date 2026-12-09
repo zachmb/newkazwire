@@ -13,54 +13,35 @@
 
 	function toggleFavorite(e: MouseEvent) {
 		e.preventDefault();
-		e.stopPropagation();
 		if (gameId) userProfile.toggleFavorite(gameId);
 	}
 </script>
 
-<!--
-	Game card grounded in Netflix (mobbin.com/screens/651b69e1-68af-49a9-9b27-687559314100)
-	and YouTube Playables (mobbin.com/screens/51422fe7-611e-4ab3-a865-fa61050ff5ce) poster
-	tiles: crisp rounded-xl corners, a single 1px ring instead of a soft drop shadow, a
-	restrained bottom scrim for the title, and a subtle lift on hover.
--->
+<!-- Stock daisyUI image-full card used as a game thumbnail tile. -->
 <a
 	{href}
-	class="group relative block h-full w-full overflow-hidden rounded-xl bg-base-300 ring-1 ring-black/10 transition-all duration-200 hover:-translate-y-0.5 hover:ring-2 hover:ring-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+	class="card image-full h-full w-full bg-base-300 shadow-sm transition-shadow hover:shadow-lg"
 	aria-label={title}
 >
-	<!-- Image fills the parent cell (works in bento + aspect wrappers) -->
-	<img
-		src={image}
-		alt={title}
-		loading="lazy"
-		decoding="async"
-		class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-	/>
+	<figure>
+		<img src={image} alt={title} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+	</figure>
 
-	<!-- Favorite -->
-	<button
-		class="absolute right-2 top-2 z-20 grid h-8 w-8 place-items-center rounded-full bg-black/50 text-white transition-all hover:bg-black/70 {isFavorite
-			? 'opacity-100'
-			: 'opacity-0 group-hover:opacity-100'}"
-		on:click={toggleFavorite}
-		title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-		aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-	>
-		<Icon icon={isFavorite ? 'mdi:heart' : 'mdi:heart-outline'} class="text-lg {isFavorite ? 'text-red-500' : ''}" />
-	</button>
-
-	<!-- Play affordance on hover -->
-	<div class="pointer-events-none absolute inset-0 grid place-items-center transition-colors duration-200 group-hover:bg-black/20">
-		<div class="grid h-12 w-12 translate-y-1 place-items-center rounded-full bg-primary text-white opacity-0 shadow-sm ring-2 ring-white/30 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
-			<Icon icon="mdi:play" class="text-2xl" />
+	<div class="card-body justify-end p-2.5">
+		<!-- Favorite -->
+		<div class="card-actions absolute right-2 top-2 justify-end">
+			<button
+				class="btn btn-circle btn-sm {isFavorite ? '' : 'btn-ghost'}"
+				on:click={toggleFavorite}
+				title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+				aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+			>
+				<Icon icon={isFavorite ? 'mdi:heart' : 'mdi:heart-outline'} class="text-lg {isFavorite ? 'text-error' : ''}" />
+			</button>
 		</div>
+
+		{#if showTitle}
+			<h2 class="card-title truncate text-[13px] font-semibold leading-tight">{title}</h2>
+		{/if}
 	</div>
-
-	{#if showTitle}
-		<!-- Always-visible, high-contrast title bar -->
-		<div class="absolute inset-x-0 bottom-0 z-10 bg-black/60 px-2.5 pb-2 pt-2">
-			<span class="block truncate text-[13px] font-semibold leading-tight text-white">{title}</span>
-		</div>
-	{/if}
 </a>

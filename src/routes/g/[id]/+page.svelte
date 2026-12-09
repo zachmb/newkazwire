@@ -397,7 +397,7 @@
 			{#if !expanded && !isFakeFullscreen}
 				<a
 					href="#more-games"
-					class="group -mt-1 flex items-center justify-center gap-2 text-sm font-bold text-base-content/50 transition hover:text-primary"
+					class="link link-hover -mt-1 flex items-center justify-center gap-2 text-sm font-semibold text-base-content/60"
 				>
 					<Icon icon="mdi:gamepad-variant" class="text-lg" />
 					<span>{related.length}+ more games below</span>
@@ -430,14 +430,14 @@
 			<!-- Share Modal -->
 			{#if showShareModal}
 				<div
-					class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4"
+					class="modal modal-open z-[1000]"
 					on:click={closeShareModal}
 					on:keydown={(e) => e.key === 'Escape' && closeShareModal()}
 					role="button"
 					tabindex="0"
 				>
 					<div
-						class="w-full max-w-6xl rounded-box border border-base-content/10 bg-base-100 p-8 text-center shadow-md"
+						class="modal-box max-w-6xl text-center"
 						on:click|stopPropagation
 						on:keydown|stopPropagation
 						role="dialog"
@@ -445,54 +445,53 @@
 						aria-labelledby="share-title"
 						tabindex="-1"
 					>
-						<h3 id="share-title" class="mb-6 text-2xl font-black text-base-content">Share this game!</h3>
+						<h3 id="share-title" class="mb-6 text-2xl font-bold text-base-content">Share this game!</h3>
 
-						<div class="mb-8 rounded-xl bg-base-100 p-8 md:p-12">
+						<div class="mb-8 p-8 md:p-12">
 							<a
 								href="{$page.url.origin}/g/{data.game.id}"
-								class="break-all text-5xl font-black tracking-tight text-primary hover:underline md:text-7xl"
+								class="link link-primary break-all text-5xl font-bold md:text-7xl"
 								target="_blank"
 							>
 								{$page.url.hostname}/g/{data.game.id}
 							</a>
 						</div>
 
-						<button
-							class="btn btn-neutral btn-wide rounded-full font-bold"
-							on:click={closeShareModal}
-						>
-							Close
-						</button>
+						<div class="modal-action justify-center">
+							<button class="btn btn-neutral btn-wide" on:click={closeShareModal}>Close</button>
+						</div>
 					</div>
 				</div>
 			{/if}
 
 			<!-- Description / Extra Info -->
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
-				<div class="mb-2 flex items-center justify-between gap-3">
-					<h2 class="text-xl font-black">About {data.game.name}</h2>
-					<div class="flex flex-none items-center gap-2">
-						<button
-							class="hidden flex-none items-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-white lg:flex"
-							title="Open this game in a floating window. Snap it side-by-side with other games and apps"
-							on:click={openGameWindow}
-						>
-							<Icon icon="mdi:dock-window" /> Window
-						</button>
-						<a
-							href={`/market?asset=game:${data.game.id}&kind=game&title=${encodeURIComponent(data.game.name)}`}
-							class="flex flex-none items-center gap-1.5 rounded-full bg-primary/10 px-3 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-white"
-							title="Invest Kazcoins in this game on KazMarket"
-						>
-							<Icon icon="mdi:chart-line" /> Invest
-						</a>
+			<div class="card border border-base-300 bg-base-100 shadow-sm">
+				<div class="card-body">
+					<div class="flex items-center justify-between gap-3">
+						<h2 class="card-title text-xl">About {data.game.name}</h2>
+						<div class="card-actions flex-none items-center">
+							<button
+								class="btn btn-sm btn-primary btn-outline hidden lg:inline-flex"
+								title="Open this game in a floating window. Snap it side-by-side with other games and apps"
+								on:click={openGameWindow}
+							>
+								<Icon icon="mdi:dock-window" /> Window
+							</button>
+							<a
+								href={`/market?asset=game:${data.game.id}&kind=game&title=${encodeURIComponent(data.game.name)}`}
+								class="btn btn-sm btn-primary btn-outline"
+								title="Invest Kazcoins in this game on KazMarket"
+							>
+								<Icon icon="mdi:chart-line" /> Invest
+							</a>
+						</div>
 					</div>
-				</div>
-				<p class="whitespace-pre-line leading-relaxed text-base-content/80">{data.game.description}</p>
-				<div class="mt-4 flex flex-wrap gap-2">
-					{#each data.game.tags as tag}
-						<span class="badge badge-outline badge-lg font-bold text-base-content/60">{tag}</span>
-					{/each}
+					<p class="whitespace-pre-line leading-relaxed text-base-content/80">{data.game.description}</p>
+					<div class="mt-2 flex flex-wrap gap-2">
+						{#each data.game.tags as tag}
+							<span class="badge badge-outline badge-lg">{tag}</span>
+						{/each}
+					</div>
 				</div>
 			</div>
 
@@ -516,22 +515,21 @@
 			<a
 				href="https://joinkaz.com"
 				target="_blank"
-				class="group flex h-64 w-full flex-col items-center justify-center gap-4 rounded-box bg-primary text-center transition-all hover:-translate-y-0.5 hover:shadow-md"
+				class="card h-64 w-full bg-primary text-primary-content shadow-sm"
 			>
-				<Icon
-					icon="ic:baseline-discord"
-					class="text-7xl text-white"
-				/>
-				<div class="flex flex-col gap-1 px-4">
-					<span class="text-lg font-bold leading-snug text-white">Get more links in our Discord.</span>
-					<span class="text-base font-semibold text-white/90">Visit <span class="font-black text-white">joinkaz.com</span> to join.</span>
+				<div class="card-body items-center justify-center gap-4 text-center">
+					<Icon icon="ic:baseline-discord" class="text-7xl" />
+					<div class="flex flex-col gap-1 px-4">
+						<span class="text-lg font-bold leading-snug">Get more links in our Discord.</span>
+						<span class="text-base font-semibold opacity-90">Visit <span class="font-black">joinkaz.com</span> to join.</span>
+					</div>
 				</div>
 			</a>
 
 			<!-- Recommended Games: fills the rest of the column down to the page
 			     bottom; scrolls internally if there are more games than fit. -->
 			<div class="flex min-h-0 flex-1 flex-col gap-4">
-				<h3 class="flex items-center gap-2 px-1 text-lg font-black text-base-content">
+				<h3 class="flex items-center gap-2 px-1 text-lg font-bold text-base-content">
 					<Icon icon="mdi:thumb-up" class="text-xl text-primary" /> Recommended
 				</h3>
 				<div data-kz-recs class="no-scrollbar max-h-[70vh] min-h-0 flex-1 overflow-y-auto lg:max-h-none">

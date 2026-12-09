@@ -202,81 +202,87 @@
 		<!-- MAIN -->
 		<main class="flex min-h-[70vh] flex-col gap-4">
 			<!-- Header -->
-			<div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-base-content/10 bg-base-100 p-4">
-				<div class="flex items-center gap-3">
-					<a href="/rooms" class="grid h-9 w-9 place-items-center rounded-md bg-base-200 text-base-content hover:bg-base-300" aria-label="Leave"><Icon icon="mdi:arrow-left" /></a>
-					<div class="border-l border-base-content/10 pl-3">
-						<div class="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-base-content/40">Room</div>
-						<div class="font-mono text-2xl font-black tracking-[0.25em] text-base-content">{code}</div>
+			<div class="card border border-base-300 bg-base-100">
+				<div class="card-body flex-row flex-wrap items-center justify-between gap-3 p-4">
+					<div class="flex items-center gap-3">
+						<a href="/rooms" class="btn btn-ghost btn-square btn-sm" aria-label="Leave"><Icon icon="mdi:arrow-left" /></a>
+						<div class="border-l border-base-300 pl-3">
+							<div class="text-xs font-semibold text-base-content/50">Room</div>
+							<kbd class="kbd kbd-lg font-mono tracking-widest">{code}</kbd>
+						</div>
 					</div>
-				</div>
-				<div class="flex items-center gap-2">
-					<button class="flex items-center gap-1.5 rounded-md bg-base-200 px-3 py-2 text-sm font-bold text-base-content hover:bg-base-300" on:click={copyLink}>
-						<Icon icon={copied ? 'mdi:check' : 'mdi:link-variant'} /> {copied ? 'Copied' : 'Invite'}
-					</button>
-					<span class="flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-bold {connected ? 'bg-success/15 text-success' : 'bg-warning/15 text-warning'}">
-						<span class="h-2 w-2 rounded-full {connected ? 'bg-success' : 'bg-warning'} {connected ? 'animate-pulse' : ''}"></span> {connected ? 'Live' : 'Connecting…'}
-					</span>
+					<div class="flex items-center gap-2">
+						<button class="btn btn-ghost btn-sm" on:click={copyLink}>
+							<Icon icon={copied ? 'mdi:check' : 'mdi:link-variant'} /> {copied ? 'Copied' : 'Invite'}
+						</button>
+						<span class="badge gap-1.5 {connected ? 'badge-success' : 'badge-warning'}">
+							<span class="h-2 w-2 rounded-full bg-current {connected ? 'animate-pulse' : ''}"></span> {connected ? 'Live' : 'Connecting…'}
+						</span>
+					</div>
 				</div>
 			</div>
 
 			{#if errorMsg}
-				<div class="flex items-center gap-2 rounded-md border-l-4 border-error bg-error/10 px-4 py-3 text-sm font-bold text-error"><Icon icon="mdi:alert-circle" /> {errorMsg}</div>
+				<div class="alert alert-error"><Icon icon="mdi:alert-circle" /> <span>{errorMsg}</span></div>
 			{/if}
 
 			<!-- Leader controls -->
 			{#if me.isLeader && room.mode !== 'bomb'}
-				<div class="flex flex-wrap items-center gap-2 rounded-md border border-base-content/10 bg-base-100 p-3">
-					<span class="mr-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-base-content/50"><Icon icon="mdi:crown" class="text-warning" /> Leader</span>
-					<button class="flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-bold text-white hover:brightness-110" on:click={() => (showPicker = !showPicker)}>
-						<Icon icon="mdi:gamepad-variant" /> Pick a game
-					</button>
-					<button
-						class="flex items-center gap-1.5 rounded-md bg-secondary px-4 py-2 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-						disabled={!canStartBomb}
-						title={canStartBomb ? 'Start BombParty' : 'Need at least 2 players'}
-						on:click={() => send({ t: 'startBomb' })}
-					>
-						<Icon icon="mdi:bomb" /> Start BombParty
-					</button>
-					{#if !canStartBomb}
-						<span class="px-1 text-xs font-semibold text-base-content/50">Grab one more player to start</span>
-					{/if}
-					{#if room.currentGame}
-						<button class="flex items-center gap-1.5 rounded-md bg-base-200 px-4 py-2 text-sm font-bold text-base-content hover:bg-base-300" on:click={() => send({ t: 'backToLobby' })}>
-							<Icon icon="mdi:home" /> Lobby
+				<div class="card border border-base-300 bg-base-100">
+					<div class="card-body flex-row flex-wrap items-center gap-2 p-3">
+						<span class="badge badge-warning gap-1.5"><Icon icon="mdi:crown" /> Leader</span>
+						<button class="btn btn-primary btn-sm" on:click={() => (showPicker = !showPicker)}>
+							<Icon icon="mdi:gamepad-variant" /> Pick a game
 						</button>
-					{/if}
+						<button
+							class="btn btn-secondary btn-sm"
+							disabled={!canStartBomb}
+							title={canStartBomb ? 'Start BombParty' : 'Need at least 2 players'}
+							on:click={() => send({ t: 'startBomb' })}
+						>
+							<Icon icon="mdi:bomb" /> Start BombParty
+						</button>
+						{#if !canStartBomb}
+							<span class="text-xs text-base-content/50">Grab one more player to start</span>
+						{/if}
+						{#if room.currentGame}
+							<button class="btn btn-ghost btn-sm" on:click={() => send({ t: 'backToLobby' })}>
+								<Icon icon="mdi:home" /> Lobby
+							</button>
+						{/if}
+					</div>
 				</div>
 			{/if}
 
 			<!-- Game picker -->
 			{#if showPicker}
-				<div class="flex flex-col gap-2 rounded-md border border-base-content/10 bg-base-100 p-3">
-					<input class="input input-bordered w-full rounded-md" placeholder="Search games…" bind:value={pickerQuery} />
-					<div class="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 md:grid-cols-4">
-						{#each pickerResults as g (g.id)}
-							<button class="flex items-center gap-2 rounded-md border border-base-content/10 bg-base-200 p-2 text-left transition hover:border-primary hover:bg-base-300" on:click={() => pushGame(g)}>
-								<Icon icon={g.ai ? 'mdi:robot-happy' : 'mdi:gamepad-variant'} class="flex-none text-lg text-primary" />
-								<span class="truncate text-sm font-semibold text-base-content">{g.title}</span>
-							</button>
-						{/each}
+				<div class="card border border-base-300 bg-base-100">
+					<div class="card-body gap-2 p-3">
+						<input class="input input-bordered w-full" placeholder="Search games…" bind:value={pickerQuery} />
+						<div class="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 md:grid-cols-4">
+							{#each pickerResults as g (g.id)}
+								<button class="btn btn-ghost justify-start gap-2 border border-base-300 bg-base-200" on:click={() => pushGame(g)}>
+									<Icon icon={g.ai ? 'mdi:robot-happy' : 'mdi:gamepad-variant'} class="flex-none text-lg text-primary" />
+									<span class="truncate text-sm font-semibold">{g.title}</span>
+								</button>
+							{/each}
+						</div>
 					</div>
 				</div>
 			{/if}
 
 			<!-- STAGE -->
-			<div class="flex flex-1 flex-col overflow-hidden rounded-md border border-base-content/10 bg-base-100">
+			<div class="card flex flex-1 flex-col overflow-hidden border border-base-300 bg-base-100">
 				{#if room.mode === 'bomb' && bomb}
 					<!-- BombParty: round strip -> players -> bomb -> input -->
-					<div class="flex items-center justify-between border-b border-base-content/10 bg-base-200 px-4 py-2">
-						<span class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-base-content/60">
+					<div class="flex items-center justify-between border-b border-base-300 bg-base-200 px-4 py-2">
+						<span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-base-content/60">
 							<Icon icon="mdi:bomb" class="text-primary" /> BombParty
 						</span>
 						<div class="flex items-center gap-2">
-							<span class="rounded bg-base-content/10 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-base-content/70">Round {bomb.round}</span>
+							<span class="badge badge-ghost">Round {bomb.round}</span>
 							{#if (bomb.minLen || 3) > 3}
-								<span class="rounded bg-primary/15 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-primary">{bomb.minLen}+ letters</span>
+								<span class="badge badge-primary">{bomb.minLen}+ letters</span>
 							{/if}
 						</div>
 					</div>
@@ -285,10 +291,12 @@
 						<div class="flex flex-wrap justify-center gap-2.5">
 							{#each bomb.players as p (p.id)}
 								<div
-									class="flex flex-col items-center gap-1 rounded-md px-4 py-3 transition-all duration-200 {p.id === bomb.currentPlayerId ? 'scale-105 shadow-md' : ''} {p.lives <= 0 ? 'opacity-40 grayscale' : ''}"
-									style="background:{p.id === bomb.currentPlayerId ? pbg(p.id) : 'var(--fallback-b2,#f2f2f2)'};box-shadow:{p.id === bomb.currentPlayerId ? `inset 0 0 0 2px ${pring(p.id)}` : 'inset 0 0 0 1px rgba(0,0,0,0.06)'}"
+									class="card items-center gap-1 bg-base-200 px-4 py-3 transition-all duration-200 {p.id === bomb.currentPlayerId ? 'scale-105 shadow-md' : ''} {p.lives <= 0 ? 'opacity-40 grayscale' : ''}"
+									style="background:{p.id === bomb.currentPlayerId ? pbg(p.id) : ''};box-shadow:{p.id === bomb.currentPlayerId ? `inset 0 0 0 2px ${pring(p.id)}` : ''}"
 								>
-									<span class="grid h-8 w-8 place-items-center rounded-md text-sm font-black" style="background:{pbg(p.id)};color:{pfg(p.id)}">{p.name?.[0]?.toUpperCase() || '?'}</span>
+									<div class="avatar placeholder">
+										<div class="w-8 rounded-full text-sm font-bold" style="background:{pbg(p.id)};color:{pfg(p.id)}">{p.name?.[0]?.toUpperCase() || '?'}</div>
+									</div>
 									<span class="text-sm font-bold text-base-content">{p.name}</span>
 									<span class="flex gap-0.5 text-error">
 										{#each Array(Math.max(0, p.lives)) as _}<Icon icon="mdi:heart" />{/each}
@@ -318,17 +326,17 @@
 
 						{#if myTurn}
 							<div class="flex w-full max-w-md flex-col items-center gap-2">
-								<span class="rounded bg-primary px-3 py-1 text-xs font-black uppercase tracking-widest text-white animate-pulse">Your turn</span>
+								<span class="badge badge-primary animate-pulse uppercase tracking-widest">Your turn</span>
 								<div class="flex w-full gap-2">
 									<input
-										class="input input-bordered flex-1 rounded-md text-center text-lg font-bold uppercase"
+										class="input input-bordered flex-1 text-center text-lg font-bold uppercase"
 										placeholder="word with {bomb.prompt.toUpperCase()}{(bomb.minLen || 3) > 3 ? ` (${bomb.minLen}+)` : ''}"
 										bind:value={wordInput}
 										on:input={onWordType}
 										on:keydown={(e) => e.key === 'Enter' && submitWord()}
 										autofocus
 									/>
-									<button class="rounded-md bg-primary px-5 font-bold text-white hover:brightness-110" on:click={submitWord}>Go</button>
+									<button class="btn btn-primary" on:click={submitWord}>Go</button>
 								</div>
 								{#if wordError}<span class="text-center text-sm font-bold text-error">{wordError}</span>{/if}
 							</div>
@@ -341,7 +349,7 @@
 					</div>
 				{:else if room.mode === 'push' && room.currentGame}
 					<!-- Pushed game -->
-					<div class="flex items-center justify-between border-b border-base-content/10 bg-base-200 px-4 py-2">
+					<div class="flex items-center justify-between border-b border-base-300 bg-base-200 px-4 py-2">
 						<span class="flex items-center gap-2 font-bold text-base-content"><Icon icon="mdi:gamepad-variant" class="text-primary" /> {room.currentGame.title}</span>
 					</div>
 					<iframe title={room.currentGame.title} src={room.currentGame.url} class="h-[70vh] w-full bg-black" allow="accelerometer; gyroscope; gamepad; autoplay; clipboard-write; fullscreen" />
@@ -349,12 +357,12 @@
 					<!-- Lobby idle -->
 					<div class="flex flex-1 flex-col items-center justify-center gap-4 p-10 text-center">
 						<Icon icon="mdi:bomb" class="text-6xl text-primary/30" />
-						<p class="text-xl font-black text-base-content">Everyone's here. Let's play</p>
+						<p class="text-xl font-bold text-base-content">Everyone's here. Let's play</p>
 						<!-- Who's in the room, at a glance (colored avatar stack). -->
 						<div class="flex flex-wrap items-center justify-center gap-2">
 							{#each room.players as p (p.id)}
-								<span class="flex items-center gap-1.5 rounded-md py-1 pl-1 pr-3" style="background:{pbg(p.id)}">
-									<span class="grid h-6 w-6 place-items-center rounded text-[11px] font-black" style="background:{pfg(p.id)};color:#fff">{p.name?.[0]?.toUpperCase() || '?'}</span>
+								<span class="badge h-auto gap-1.5 py-1 pl-1 pr-3" style="background:{pbg(p.id)};border-color:transparent">
+									<span class="grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold" style="background:{pfg(p.id)};color:#fff">{p.name?.[0]?.toUpperCase() || '?'}</span>
 									<span class="text-xs font-bold" style="color:{pfg(p.id)}">{p.name}</span>
 								</span>
 							{/each}
@@ -369,38 +377,47 @@
 
 		<!-- SIDEBAR: players + chat -->
 		<aside class="flex max-h-[86vh] flex-col gap-4">
-			<div class="rounded-md border border-base-content/10 bg-base-100 p-4">
-				<h2 class="mb-2 flex items-center gap-2 text-sm font-black uppercase tracking-wider text-base-content/60">
-					<Icon icon="mdi:account-multiple" /> Players ({room.players.length})
-				</h2>
-				<div class="flex flex-col gap-1">
-					{#each room.players as p (p.id)}
-						<div class="flex items-center gap-2 rounded-md px-2 py-1.5 {p.id === me.id ? 'bg-primary/5' : ''}">
-							<span class="grid h-7 w-7 flex-none place-items-center rounded-md text-xs font-black" style="background:{pbg(p.id)};color:{pfg(p.id)}">{p.name?.[0]?.toUpperCase() || '?'}</span>
-							<span class="flex-1 truncate text-sm font-semibold text-base-content">{p.name}{#if p.id === me.id}<span class="text-base-content/40"> (you)</span>{/if}</span>
-							{#if p.isLeader}<Icon icon="mdi:crown" class="text-warning" title="Leader" />{/if}
-							{#if p.score > 0}<span class="text-xs font-bold text-base-content/50">{p.score}</span>{/if}
-						</div>
-					{/each}
+			<div class="card border border-base-300 bg-base-100">
+				<div class="card-body p-4">
+					<h2 class="flex items-center gap-2 text-sm font-bold text-base-content/60">
+						<Icon icon="mdi:account-multiple" /> Players ({room.players.length})
+					</h2>
+					<ul class="menu menu-sm w-full p-0">
+						{#each room.players as p (p.id)}
+							<li>
+								<div class="flex items-center gap-2 {p.id === me.id ? 'active' : ''}">
+									<div class="avatar placeholder flex-none">
+										<div class="w-7 rounded-full text-xs font-bold" style="background:{pbg(p.id)};color:{pfg(p.id)}">{p.name?.[0]?.toUpperCase() || '?'}</div>
+									</div>
+									<span class="flex-1 truncate text-sm font-semibold text-base-content">{p.name}{#if p.id === me.id}<span class="text-base-content/40"> (you)</span>{/if}</span>
+									{#if p.isLeader}<Icon icon="mdi:crown" class="text-warning" title="Leader" />{/if}
+									{#if p.score > 0}<span class="badge badge-ghost badge-sm">{p.score}</span>{/if}
+								</div>
+							</li>
+						{/each}
+					</ul>
 				</div>
 			</div>
 
-			<div class="flex min-h-0 flex-1 flex-col rounded-md border border-base-content/10 bg-base-100">
-				<h2 class="flex items-center gap-2 border-b border-base-content/10 px-4 py-3 text-sm font-black uppercase tracking-wider text-base-content/60">
+			<div class="card flex min-h-0 flex-1 flex-col border border-base-300 bg-base-100">
+				<h2 class="flex items-center gap-2 border-b border-base-300 px-4 py-3 text-sm font-bold text-base-content/60">
 					<Icon icon="mdi:chat" /> Chat
 				</h2>
-				<div bind:this={chatBox} class="flex-1 space-y-1.5 overflow-y-auto p-3 text-sm">
+				<div bind:this={chatBox} class="flex-1 overflow-y-auto p-3 text-sm">
 					{#each chat as c}
 						{#if c.kind === 'system'}
 							<div class="text-center text-xs italic text-base-content/40">{c.text}</div>
 						{:else}
-							<div><span class="font-bold text-primary">{c.name}</span> <span class="text-base-content/80">{c.text}</span></div>
+							<div class="chat chat-start">
+								<div class="chat-header text-xs text-primary">{c.name}</div>
+								<div class="chat-bubble text-sm">{c.text}</div>
+							</div>
 						{/if}
 					{/each}
 				</div>
-				<div class="flex gap-2 border-t border-base-content/10 p-2">
-					<input class="input input-sm input-bordered flex-1 rounded-md" placeholder="Say something…" maxlength="300" bind:value={chatText} on:keydown={(e) => e.key === 'Enter' && sendChat()} />
-					<button class="btn btn-sm btn-primary rounded-md text-white" on:click={sendChat} aria-label="Send"><Icon icon="mdi:send" /></button>
+				<div class="flex gap-2 border-t border-base-300 p-2">
+					<input class="input input-sm input-bordered flex-1" placeholder="Say something…" maxlength="300" bind:value={chatText} on:keydown={(e) => e.key === 'Enter' && sendChat()} />
+					<button class="btn btn-sm btn-primary" on:click={sendChat} aria-label="Send"><Icon icon="mdi:send" /></button>
 				</div>
 			</div>
 		</aside>
@@ -408,12 +425,12 @@
 
 	<!-- Winner overlay -->
 	{#if winner}
-		<div class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4" on:click={() => (winner = null)} on:keydown role="button" tabindex="0">
-			<div class="flex flex-col items-center gap-3 rounded-md border border-base-content/10 bg-base-100 p-8 text-center shadow-md">
+		<div class="modal modal-open" on:click={() => (winner = null)} on:keydown role="button" tabindex="0">
+			<div class="modal-box flex flex-col items-center gap-3 text-center">
 				<Icon icon="mdi:trophy" class="text-6xl text-warning" />
-				<h3 class="text-2xl font-black text-base-content">{winner.name} wins!</h3>
+				<h3 class="text-2xl font-bold text-base-content">{winner.name} wins!</h3>
 				<p class="text-sm text-base-content/60">BombParty champion 🎉</p>
-				<button class="rounded-md bg-primary px-6 py-2 font-bold text-white" on:click={() => (winner = null)}>Nice</button>
+				<button class="btn btn-primary" on:click={() => (winner = null)}>Nice</button>
 			</div>
 		</div>
 	{/if}

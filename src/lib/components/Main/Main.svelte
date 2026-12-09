@@ -23,12 +23,7 @@
 					Loved Apps
 					<Icon icon="mdi:heart" class="my-auto ml-2 text-xl text-red-500" />
 					<!-- center the text vertically -->
-					<a
-						href="/profile"
-						class="my-auto ml-2 rounded-full bg-accent px-2 py-1 text-sm text-accent-content transition-colors hover:bg-accent-focus"
-					>
-						View more
-					</a>
+					<a href="/profile" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
 				<Carousel SCROLL_AMOUNT={640}>
 					{#each $page.data.apps as app}
@@ -54,12 +49,7 @@
 			<h1 class="mb-1 flex text-2xl font-bold capitalize">
 				Apps
 				<!-- center the text vertically -->
-				<a
-					href="/apps"
-					class="my-auto ml-2 rounded-full bg-accent px-2 py-1 text-sm text-accent-content transition-colors hover:bg-accent-focus"
-				>
-					View more
-				</a>
+				<a href="/apps" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 			</h1>
 			<Carousel SCROLL_AMOUNT={640}>
 				{#each $page.data.apps as app}
@@ -86,12 +76,7 @@
 					Loved Games
 					<Icon icon="mdi:heart" class="my-auto ml-2 text-xl text-red-500" />
 					<!-- center the text vertically -->
-					<a
-						href="/profile"
-						class="my-auto ml-2 rounded-full bg-accent px-2 py-1 text-sm text-accent-content transition-colors hover:bg-accent-focus"
-					>
-						View more
-					</a>
+					<a href="/profile" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
 				<Carousel SCROLL_AMOUNT={640}>
 					{#each $page.data.games as game}
@@ -120,12 +105,7 @@
 					Suggested Games
 					<Icon icon="material-symbols:recommend" class="my-auto ml-2 text-xl text-blue-500" />
 					<!-- center the text vertically -->
-					<a
-						href="/profile"
-						class="my-auto ml-2 rounded-full bg-accent px-2 py-1 text-sm text-accent-content transition-colors hover:bg-accent-focus"
-					>
-						View more
-					</a>
+					<a href="/profile" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
 				<Carousel SCROLL_AMOUNT={640}>
 					{#each $page.data.suggested_games as game}
@@ -150,12 +130,7 @@
 					Suggested Games
 					<Icon icon="material-symbols:recommend" class="my-auto ml-2 text-xl text-blue-500" />
 					<!-- center the text vertically -->
-					<a
-						href="/signup"
-						class="my-auto ml-2 rounded-full bg-accent px-2 py-1 text-sm text-accent-content transition-colors hover:bg-accent-focus"
-					>
-						View more
-					</a>
+					<a href="/signup" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
 
 				<div class="relative">
@@ -163,7 +138,7 @@
 					<div
 						class="absolute left-0 top-0 z-[1000] flex h-full w-full items-center justify-center"
 					>
-						<div class="max-w-md rounded-lg bg-accent bg-opacity-50 p-4">
+						<div class="card max-w-md bg-base-200 p-4 shadow">
 							<h1 class="mb-1 text-2xl font-bold">Sign up to see suggested games</h1>
 							<p class="mb-2 text-sm">
 								Sign up to see games that we think you will like based on your favorite games and
@@ -203,12 +178,7 @@
 						{tag.toUpperCase()}
 					{/if}
 					<!-- center the text vertically -->
-					<a
-						href="/games?tag={tag}"
-						class="my-auto ml-2 rounded-full bg-accent px-2 py-1 text-sm text-accent-content transition-colors hover:bg-accent-focus"
-					>
-						View more
-					</a>
+					<a href="/games?tag={tag}" class="btn btn-accent btn-sm my-auto ml-2"> View more </a>
 				</h1>
 				<Carousel SCROLL_AMOUNT={640}>
 					{#each $page.data.games as game}

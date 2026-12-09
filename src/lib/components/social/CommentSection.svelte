@@ -244,45 +244,41 @@
 	$: totalCount = comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0);
 </script>
 
-<section class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm sm:p-8">
-	<div class="mb-5 flex items-center gap-2">
-		<Icon icon="mdi:comment-multiple-outline" class="text-2xl text-primary" />
-		<h3 class="text-2xl font-black text-base-content">
-			Comments{#if !loading && !failed}<span class="ml-1 text-base-content/40">{totalCount}</span
-				>{/if}
+<section class="card bg-base-100 shadow">
+	<div class="card-body">
+		<h3 class="card-title text-2xl">
+			<Icon icon="mdi:comment-multiple-outline" class="text-2xl text-primary" />
+			Comments{#if !loading && !failed}<span class="badge badge-neutral">{totalCount}</span>{/if}
 		</h3>
-	</div>
 
 	<!-- Composer -->
-	<div class="mb-6 rounded-2xl bg-base-200 p-4">
+	<div class="mb-6 rounded-box bg-base-200 p-4">
 		{#if !hasName}
-			<label class="mb-2 block text-sm font-bold text-base-content/70" for="cs-name">
+			<label class="mb-2 block text-sm font-semibold text-base-content/70" for="cs-name">
 				Pick a name to comment
 			</label>
-			<div class="flex gap-2">
+			<div class="join w-full">
 				<input
 					id="cs-name"
-					class="input input-bordered w-full flex-1"
+					class="input input-bordered join-item w-full flex-1"
 					placeholder="Your name"
 					maxlength="24"
 					bind:value={nameInput}
 					on:keydown={(e) => e.key === 'Enter' && saveName()}
 				/>
-				<button class="btn btn-primary font-bold text-white" on:click={saveName} disabled={!nameInput.trim()}>
+				<button class="btn btn-primary join-item" on:click={saveName} disabled={!nameInput.trim()}>
 					Save
 				</button>
 			</div>
 		{:else}
 			<div class="mb-2 flex items-center gap-2 text-sm text-base-content/60">
-				<span
-					class="grid h-7 w-7 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary"
-					aria-hidden="true">{initial(getPlayerName())}</span
-				>
+				<div class="avatar avatar-placeholder">
+					<div class="w-7 rounded-full bg-primary/15 text-primary">
+						<span class="text-xs font-bold">{initial(getPlayerName())}</span>
+					</div>
+				</div>
 				<span>Commenting as <span class="font-bold text-base-content">{getPlayerName()}</span></span>
-				<button
-					class="ml-auto text-xs font-semibold text-primary hover:underline"
-					on:click={() => (hasName = false)}>Change</button
-				>
+				<button class="btn btn-ghost btn-xs ml-auto" on:click={() => (hasName = false)}>Change</button>
 			</div>
 			<textarea
 				class="textarea textarea-bordered w-full"
@@ -292,17 +288,13 @@
 				bind:value={draft}
 			></textarea>
 			{#if composerError}
-				<p class="mt-2 flex items-center gap-1 text-sm font-semibold text-error">
-					<Icon icon="mdi:alert-circle-outline" /> {composerError}
-				</p>
+				<div role="alert" class="alert alert-error mt-2 py-2">
+					<Icon icon="mdi:alert-circle-outline" /> <span>{composerError}</span>
+				</div>
 			{/if}
 			<div class="mt-2 flex justify-end">
-				<button
-					class="btn btn-primary font-bold text-white"
-					on:click={postComment}
-					disabled={posting || !draft.trim()}
-				>
-					{#if posting}<Icon icon="line-md:loading-alt-loop" />{:else}Post{/if}
+				<button class="btn btn-primary" on:click={postComment} disabled={posting || !draft.trim()}>
+					{#if posting}<span class="loading loading-spinner loading-sm"></span>{:else}Post{/if}
 				</button>
 			</div>
 		{/if}
@@ -313,146 +305,124 @@
 		<ul class="space-y-4">
 			{#each Array(3) as _}
 				<li class="flex gap-3">
-					<div class="h-9 w-9 shrink-0 animate-pulse rounded-full bg-base-200"></div>
+					<div class="skeleton h-9 w-9 shrink-0 rounded-full"></div>
 					<div class="flex-1 space-y-2">
-						<div class="h-3 w-32 animate-pulse rounded bg-base-200"></div>
-						<div class="h-3 w-full animate-pulse rounded bg-base-200"></div>
+						<div class="skeleton h-3 w-32"></div>
+						<div class="skeleton h-3 w-full"></div>
 					</div>
 				</li>
 			{/each}
 		</ul>
 	{:else if failed}
-		<p class="rounded-xl bg-base-200 p-4 text-sm text-base-content/60">
-			Couldn’t load comments right now. Try again in a bit.
-		</p>
+		<div role="alert" class="alert">
+			<Icon icon="mdi:alert-circle-outline" />
+			<span>Couldn’t load comments right now. Try again in a bit.</span>
+		</div>
 	{:else if comments.length === 0}
-		<div class="flex flex-col items-center gap-2 rounded-xl bg-base-200 p-8 text-center">
-			<Icon icon="mdi:comment-outline" class="text-3xl text-base-content/30" />
+		<div class="flex flex-col items-center gap-2 rounded-box bg-base-200 p-8 text-center">
+			<Icon icon="mdi:comment-outline" class="text-3xl opacity-30" />
 			<p class="text-sm font-semibold text-base-content/60">No comments yet.</p>
 			<p class="text-xs text-base-content/40">Be the first to share a tip.</p>
 		</div>
 	{:else}
-		<ul class="space-y-5">
+		<ul class="space-y-2">
 			{#each comments as c (c.id)}
 				<li>
 					<!-- Top-level comment -->
-					<div class="flex gap-3">
-						<span
-							class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary"
-							aria-hidden="true">{initial(c.author)}</span
-						>
-						<div class="min-w-0 flex-1">
-							<div class="flex flex-wrap items-center gap-x-2 text-sm">
-								<a href="/u/{c.uid}" class="font-bold text-base-content hover:text-primary hover:underline"
-									>{c.author}</a
-								>
-								{#if c.location}<span class="text-xs text-base-content/40">{c.location}</span>{/if}
-								<span class="text-xs text-base-content/40">· {timeAgo(c.createdAt)}</span>
+					<div class="chat chat-start">
+						<div class="avatar avatar-placeholder chat-image">
+							<div class="w-9 rounded-full bg-primary/15 text-primary">
+								<span class="text-sm font-bold">{initial(c.author)}</span>
 							</div>
-							<p class="mt-0.5 whitespace-pre-wrap break-words text-sm text-base-content/90">{c.text}</p>
-							<div class="mt-1.5 flex items-center gap-4">
-								<button
-									class="flex items-center gap-1 text-xs font-semibold transition-colors {liked[c.id]
-										? 'text-primary'
-										: 'text-base-content/50 hover:text-primary'}"
-									on:click={() => like(c.id)}
-									aria-label="Like comment"
-								>
-									<Icon icon={liked[c.id] ? 'mdi:heart' : 'mdi:heart-outline'} class="text-sm" />
-									<span class="tabular-nums">{c.likes}</span>
-								</button>
-								<button
-									class="text-xs font-semibold text-base-content/50 hover:text-primary"
-									on:click={() => toggleReply(c.id)}
-								>
-									Reply
-								</button>
-							</div>
-
-							<!-- Reply composer -->
-							{#if openReply[c.id]}
-								<div class="mt-3 rounded-xl bg-base-200 p-3">
-									{#if !hasName}
-										<p class="mb-2 text-xs font-semibold text-base-content/60">
-											Pick a name above to reply.
-										</p>
-									{:else}
-										<textarea
-											class="textarea textarea-bordered textarea-sm w-full"
-											rows="2"
-											maxlength="1000"
-											placeholder="Write a reply…"
-											bind:value={replyDraft[c.id]}
-										></textarea>
-										{#if replyError[c.id]}
-											<p class="mt-1 flex items-center gap-1 text-xs font-semibold text-error">
-												<Icon icon="mdi:alert-circle-outline" /> {replyError[c.id]}
-											</p>
-										{/if}
-										<div class="mt-2 flex justify-end gap-2">
-											<button
-												class="btn btn-ghost btn-sm"
-												on:click={() => toggleReply(c.id)}>Cancel</button
-											>
-											<button
-												class="btn btn-primary btn-sm font-bold text-white"
-												on:click={() => postReply(c.id)}
-												disabled={replyPosting[c.id] || !(replyDraft[c.id] || '').trim()}
-											>
-												{#if replyPosting[c.id]}<Icon icon="line-md:loading-alt-loop" />{:else}Reply{/if}
-											</button>
-										</div>
-									{/if}
-								</div>
-							{/if}
-
-							<!-- Replies (one level, left rule) -->
-							{#if c.replies?.length}
-								<ul class="mt-3 space-y-3 border-l-2 border-base-200 pl-4">
-									{#each c.replies as r (r.id)}
-										<li class="flex gap-2.5">
-											<span
-												class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary"
-												aria-hidden="true">{initial(r.author)}</span
-											>
-											<div class="min-w-0 flex-1">
-												<div class="flex flex-wrap items-center gap-x-2 text-sm">
-													<a
-														href="/u/{r.uid}"
-														class="font-bold text-base-content hover:text-primary hover:underline"
-														>{r.author}</a
-													>
-													{#if r.location}<span class="text-xs text-base-content/40">{r.location}</span
-														>{/if}
-													<span class="text-xs text-base-content/40">· {timeAgo(r.createdAt)}</span>
-												</div>
-												<p class="mt-0.5 whitespace-pre-wrap break-words text-sm text-base-content/90">
-													{r.text}
-												</p>
-												<button
-													class="mt-1 flex items-center gap-1 text-xs font-semibold transition-colors {liked[
-														`${c.id}:${r.id}`
-													]
-														? 'text-primary'
-														: 'text-base-content/50 hover:text-primary'}"
-													on:click={() => like(c.id, r.id)}
-													aria-label="Like reply"
-												>
-													<Icon
-														icon={liked[`${c.id}:${r.id}`] ? 'mdi:heart' : 'mdi:heart-outline'}
-														class="text-sm"
-													/>
-													<span class="tabular-nums">{r.likes}</span>
-												</button>
-											</div>
-										</li>
-									{/each}
-								</ul>
-							{/if}
+						</div>
+						<div class="chat-header flex flex-wrap items-center gap-x-2">
+							<a href="/u/{c.uid}" class="font-bold text-base-content hover:text-primary hover:underline">{c.author}</a>
+							{#if c.location}<span class="text-xs opacity-50">{c.location}</span>{/if}
+							<time class="text-xs opacity-50">{timeAgo(c.createdAt)}</time>
+						</div>
+						<div class="chat-bubble chat-bubble-neutral whitespace-pre-wrap break-words">{c.text}</div>
+						<div class="chat-footer mt-1 flex items-center gap-2">
+							<button
+								class="btn btn-ghost btn-xs gap-1 {liked[c.id] ? 'text-primary' : ''}"
+								on:click={() => like(c.id)}
+								aria-label="Like comment"
+							>
+								<Icon icon={liked[c.id] ? 'mdi:heart' : 'mdi:heart-outline'} class="text-sm" />
+								<span class="tabular-nums">{c.likes}</span>
+							</button>
+							<button class="btn btn-ghost btn-xs" on:click={() => toggleReply(c.id)}>
+								Reply
+							</button>
 						</div>
 					</div>
+
+					<!-- Reply composer -->
+					{#if openReply[c.id]}
+						<div class="ml-12 mt-1 rounded-box bg-base-200 p-3">
+							{#if !hasName}
+								<p class="text-xs font-semibold text-base-content/60">
+									Pick a name above to reply.
+								</p>
+							{:else}
+								<textarea
+									class="textarea textarea-bordered textarea-sm w-full"
+									rows="2"
+									maxlength="1000"
+									placeholder="Write a reply…"
+									bind:value={replyDraft[c.id]}
+								></textarea>
+								{#if replyError[c.id]}
+									<div role="alert" class="alert alert-error mt-1 py-1 text-xs">
+										<Icon icon="mdi:alert-circle-outline" /> <span>{replyError[c.id]}</span>
+									</div>
+								{/if}
+								<div class="mt-2 flex justify-end gap-2">
+									<button class="btn btn-ghost btn-sm" on:click={() => toggleReply(c.id)}>Cancel</button>
+									<button
+										class="btn btn-primary btn-sm"
+										on:click={() => postReply(c.id)}
+										disabled={replyPosting[c.id] || !(replyDraft[c.id] || '').trim()}
+									>
+										{#if replyPosting[c.id]}<span class="loading loading-spinner loading-sm"></span>{:else}Reply{/if}
+									</button>
+								</div>
+							{/if}
+						</div>
+					{/if}
+
+					<!-- Replies (one level) -->
+					{#if c.replies?.length}
+						<ul class="ml-8">
+							{#each c.replies as r (r.id)}
+								<li class="chat chat-start">
+									<div class="avatar avatar-placeholder chat-image">
+										<div class="w-7 rounded-full bg-primary/10 text-primary">
+											<span class="text-xs font-bold">{initial(r.author)}</span>
+										</div>
+									</div>
+									<div class="chat-header flex flex-wrap items-center gap-x-2">
+										<a href="/u/{r.uid}" class="font-bold text-base-content hover:text-primary hover:underline">{r.author}</a>
+										{#if r.location}<span class="text-xs opacity-50">{r.location}</span>{/if}
+										<time class="text-xs opacity-50">{timeAgo(r.createdAt)}</time>
+									</div>
+									<div class="chat-bubble chat-bubble-neutral whitespace-pre-wrap break-words">{r.text}</div>
+									<div class="chat-footer mt-1">
+										<button
+											class="btn btn-ghost btn-xs gap-1 {liked[`${c.id}:${r.id}`] ? 'text-primary' : ''}"
+											on:click={() => like(c.id, r.id)}
+											aria-label="Like reply"
+										>
+											<Icon icon={liked[`${c.id}:${r.id}`] ? 'mdi:heart' : 'mdi:heart-outline'} class="text-sm" />
+											<span class="tabular-nums">{r.likes}</span>
+										</button>
+									</div>
+								</li>
+							{/each}
+						</ul>
+					{/if}
 				</li>
 			{/each}
 		</ul>
 	{/if}
+	</div>
 </section>

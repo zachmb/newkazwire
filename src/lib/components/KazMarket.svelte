@@ -148,11 +148,11 @@
 			<p class="mt-1 text-sm text-base-content/60">Invest Kazcoins in games, creations & posts. Get in early. If they take off, so does your stake.</p>
 		</div>
 		<div class="flex items-center gap-2">
-			<div class="flex items-center gap-2 rounded-full bg-warning/15 px-4 py-2 font-black text-warning"><Icon icon="mdi:hand-coin" /> {coins.toLocaleString()}</div>
-			<button class="flex items-center gap-1.5 rounded-full bg-success/15 px-3 py-2 text-sm font-bold text-success transition hover:bg-success hover:text-white disabled:opacity-50" on:click={claimDaily} disabled={dailyClaimed} title="Claim your daily bonus">
+			<span class="badge badge-warning badge-lg gap-1 font-black"><Icon icon="mdi:hand-coin" /> {coins.toLocaleString()}</span>
+			<button class="btn btn-success btn-outline btn-sm gap-1.5" on:click={claimDaily} disabled={dailyClaimed} title="Claim your daily bonus">
 				<Icon icon="mdi:gift" /> <span class="hidden sm:inline">Daily</span>
 			</button>
-			<button class="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition hover:brightness-110" on:click={() => (showPicker = !showPicker)}>
+			<button class="btn btn-primary btn-sm gap-1.5" on:click={() => (showPicker = !showPicker)}>
 				<Icon icon="mdi:plus" /> Invest
 			</button>
 		</div>
@@ -160,33 +160,36 @@
 
 	<!-- Invest picker -->
 	{#if showPicker}
-		<div class="flex flex-col gap-2 rounded-box border border-base-content/10 bg-base-200 p-3">
-			<input class="input input-bordered w-full" placeholder="Search games & creations to invest in…" bind:value={pickerQuery} />
-			<div class="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
-				{#each pickerResults as a (a.assetId)}
-					<button class="flex items-center gap-2 rounded-xl border border-base-content/10 bg-base-100 p-2 text-left transition hover:border-primary" on:click={() => { showPicker = false; openTrade({ ...a, price: 10 }, 'buy'); }}>
-						<Icon icon={a.kind === 'ai' ? 'mdi:robot-happy' : 'mdi:gamepad-variant'} class="flex-none text-lg text-primary" />
-						<span class="truncate text-sm font-semibold text-base-content">{a.title}</span>
-					</button>
-				{/each}
+		<div class="card bg-base-200">
+			<div class="card-body gap-2 p-3">
+				<input class="input input-bordered w-full" placeholder="Search games & creations to invest in…" bind:value={pickerQuery} />
+				<div class="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+					{#each pickerResults as a (a.assetId)}
+						<button class="btn btn-ghost justify-start gap-2 bg-base-100" on:click={() => { showPicker = false; openTrade({ ...a, price: 10 }, 'buy'); }}>
+							<Icon icon={a.kind === 'ai' ? 'mdi:robot-happy' : 'mdi:gamepad-variant'} class="flex-none text-lg text-primary" />
+							<span class="truncate text-sm font-semibold text-base-content">{a.title}</span>
+						</button>
+					{/each}
+				</div>
 			</div>
 		</div>
 	{/if}
 
 	<!-- KazMarket Index: S&P-style composite chart -->
 	{#if indexValues.length >= 2}
-		<div class="rounded-box border border-base-content/10 bg-base-200 p-4">
-			<div class="mb-2 flex items-end justify-between">
-				<div>
-					<div class="text-xs font-bold uppercase tracking-wider text-base-content/50">KazMarket Index</div>
-					<div class="text-2xl font-black text-base-content">{indexValues[indexValues.length - 1].toFixed(1)}</div>
+		<div class="card bg-base-200">
+			<div class="card-body p-4">
+				<div class="stats bg-transparent">
+					<div class="stat px-0">
+						<div class="stat-title">KazMarket Index</div>
+						<div class="stat-value text-2xl">{indexValues[indexValues.length - 1].toFixed(1)}</div>
+						<div class="stat-desc {indexChange >= 0 ? 'text-success' : 'text-error'}">
+							{indexChange >= 0 ? '▲' : '▼'} {Math.abs(indexChange).toFixed(1)} ({(indexChange).toFixed(1)}%) · since inception (base 100)
+						</div>
+					</div>
 				</div>
-				<div class="text-right text-sm font-bold {indexChange >= 0 ? 'text-success' : 'text-error'}">
-					{indexChange >= 0 ? '▲' : '▼'} {Math.abs(indexChange).toFixed(1)} ({(indexChange).toFixed(1)}%)
-					<div class="text-xs font-medium text-base-content/40">since inception (base 100)</div>
-				</div>
+				<StockChart values={indexValues} height={200} />
 			</div>
-			<StockChart values={indexValues} height={200} />
 		</div>
 	{/if}
 
@@ -195,24 +198,30 @@
 		{@const val = portfolioValue()}
 		{@const cost = portfolioCost()}
 		{@const pl = val - cost}
-		<div class="rounded-box border border-base-content/10 bg-base-200 p-4">
-			<div class="mb-3 flex items-center justify-between">
-				<h2 class="flex items-center gap-2 font-black text-base-content"><Icon icon="mdi:briefcase" class="text-primary" /> Your portfolio</h2>
-				<div class="text-right">
-					<div class="font-black text-base-content">{val.toLocaleString()} <span class="text-xs font-bold text-base-content/50">value</span></div>
-					<div class="text-xs font-bold {pl >= 0 ? 'text-success' : 'text-error'}">{pl >= 0 ? '▲' : '▼'} {Math.abs(pl).toLocaleString()} ({cost > 0 ? Math.round((pl / cost) * 100) : 0}%)</div>
-				</div>
-			</div>
-			<div class="flex flex-col divide-y divide-base-300">
-				{#each positions as p (p.assetId)}
-					{@const ppl = p.value - p.cost}
-					<div class="flex items-center gap-3 py-2">
-						<Icon icon={p.kind === 'ai' ? 'mdi:robot-happy' : p.kind === 'post' ? 'mdi:message-text' : 'mdi:gamepad-variant'} class="flex-none text-lg text-primary" />
-						<div class="min-w-0 flex-1"><div class="truncate font-bold text-base-content">{p.title}</div><div class="text-xs text-base-content/50">{p.shares} shares · avg {p.cost > 0 && p.shares > 0 ? Math.round((p.cost / p.shares) * 100) / 100 : 0}</div></div>
-						<div class="text-right"><div class="font-bold text-base-content">{p.value.toLocaleString()}</div><div class="text-xs font-bold {ppl >= 0 ? 'text-success' : 'text-error'}">{ppl >= 0 ? '+' : ''}{ppl.toLocaleString()}</div></div>
-						<button class="rounded-full bg-base-300 px-3 py-1.5 text-xs font-bold text-base-content hover:bg-error hover:text-white" on:click={() => openTrade({ id: p.assetId, kind: p.kind, title: p.title, price: p.price }, 'sell')}>Sell</button>
+		<div class="card bg-base-200">
+			<div class="card-body p-4">
+				<div class="flex items-center justify-between">
+					<h2 class="card-title gap-2"><Icon icon="mdi:briefcase" class="text-primary" /> Your portfolio</h2>
+					<div class="text-right">
+						<div class="font-black text-base-content">{val.toLocaleString()} <span class="text-xs font-bold text-base-content/50">value</span></div>
+						<span class="badge {pl >= 0 ? 'badge-success' : 'badge-error'} badge-sm gap-1 font-bold">{pl >= 0 ? '▲' : '▼'} {Math.abs(pl).toLocaleString()} ({cost > 0 ? Math.round((pl / cost) * 100) : 0}%)</span>
 					</div>
-				{/each}
+				</div>
+				<div class="overflow-x-auto">
+					<table class="table">
+						<tbody>
+							{#each positions as p (p.assetId)}
+								{@const ppl = p.value - p.cost}
+								<tr>
+									<td class="w-6"><Icon icon={p.kind === 'ai' ? 'mdi:robot-happy' : p.kind === 'post' ? 'mdi:message-text' : 'mdi:gamepad-variant'} class="text-lg text-primary" /></td>
+									<td class="min-w-0"><div class="truncate font-bold text-base-content">{p.title}</div><div class="text-xs text-base-content/50">{p.shares} shares · avg {p.cost > 0 && p.shares > 0 ? Math.round((p.cost / p.shares) * 100) / 100 : 0}</div></td>
+									<td class="text-right"><div class="font-bold text-base-content">{p.value.toLocaleString()}</div><span class="badge {ppl >= 0 ? 'badge-success' : 'badge-error'} badge-sm gap-1 font-bold">{ppl >= 0 ? '+' : ''}{ppl.toLocaleString()}</span></td>
+									<td class="text-right"><button class="btn btn-error btn-outline btn-xs" on:click={() => openTrade({ id: p.assetId, kind: p.kind, title: p.title, price: p.price }, 'sell')}>Sell</button></td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
 			</div>
 		</div>
 	{/if}
@@ -221,29 +230,33 @@
 	<div class="flex flex-col gap-2">
 		<h2 class="px-1 font-black text-base-content">Trending</h2>
 		{#if loading}
-			{#each Array(5) as _}<div class="h-16 animate-pulse rounded-box bg-base-200"></div>{/each}
+			{#each Array(5) as _}<div class="skeleton h-16 w-full"></div>{/each}
 		{:else if assets.length === 0}
-			<div class="flex flex-col items-center gap-2 rounded-box bg-base-200 p-10 text-center">
-				<Icon icon="mdi:chart-line-variant" class="text-5xl text-base-content/30" />
-				<p class="font-bold text-base-content">No assets yet</p>
-				<p class="text-sm text-base-content/60">Be the first to invest. Tap "Invest" and back a game you believe in.</p>
+			<div class="card bg-base-200">
+				<div class="card-body items-center text-center">
+					<Icon icon="mdi:chart-line-variant" class="text-5xl text-base-content/30" />
+					<p class="font-bold text-base-content">No assets yet</p>
+					<p class="text-sm text-base-content/60">Be the first to invest. Tap "Invest" and back a game you believe in.</p>
+				</div>
 			</div>
 		{:else}
 			{#each assets as a (a.id)}
-				<div class="flex items-center gap-3 rounded-box border border-base-content/10 bg-base-200 p-3">
-					<Icon icon={a.kind === 'ai' ? 'mdi:robot-happy' : a.kind === 'post' ? 'mdi:message-text' : 'mdi:gamepad-variant'} class="flex-none text-xl text-primary" />
-					<div class="min-w-0 flex-1">
-						<div class="truncate font-bold text-base-content">{a.title}</div>
-						<div class="text-xs text-base-content/50">{a.invested.toLocaleString()} invested</div>
+				<div class="card bg-base-200">
+					<div class="card-body flex-row items-center gap-3 p-3">
+						<Icon icon={a.kind === 'ai' ? 'mdi:robot-happy' : a.kind === 'post' ? 'mdi:message-text' : 'mdi:gamepad-variant'} class="flex-none text-xl text-primary" />
+						<div class="min-w-0 flex-1">
+							<div class="truncate font-bold text-base-content">{a.title}</div>
+							<div class="text-xs text-base-content/50">{a.invested.toLocaleString()} invested</div>
+						</div>
+						<div class="hidden w-32 flex-none sm:block">
+							<StockChart values={(a.history || []).map((h: any) => h.p)} height={40} showGrid={false} />
+						</div>
+						<div class="w-20 flex-none text-right">
+							<div class="font-black text-base-content">{a.price}</div>
+							<span class="badge {a.change >= 0 ? 'badge-success' : 'badge-error'} badge-sm gap-1 font-bold">{a.change >= 0 ? '▲' : '▼'} {Math.abs(a.change)}%</span>
+						</div>
+						<button class="btn btn-primary btn-sm flex-none" on:click={() => openTrade(a, 'buy')}>Invest</button>
 					</div>
-					<div class="hidden w-32 flex-none sm:block">
-						<StockChart values={(a.history || []).map((h: any) => h.p)} height={40} showGrid={false} />
-					</div>
-					<div class="w-20 flex-none text-right">
-						<div class="font-black text-base-content">{a.price}</div>
-						<div class="text-xs font-bold {a.change >= 0 ? 'text-success' : 'text-error'}">{a.change >= 0 ? '▲' : '▼'} {Math.abs(a.change)}%</div>
-					</div>
-					<button class="flex-none rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition hover:brightness-110" on:click={() => openTrade(a, 'buy')}>Invest</button>
 				</div>
 			{/each}
 		{/if}
@@ -252,31 +265,31 @@
 
 <!-- Trade modal -->
 {#if trade}
-	<div class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4" on:click={() => (trade = null)} on:keydown role="button" tabindex="0">
-		<div class="w-full max-w-sm rounded-box border border-base-content/10 bg-base-100 p-6 shadow-md" on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" tabindex="-1">
+	<div class="modal modal-open" on:click={() => (trade = null)} on:keydown role="button" tabindex="0">
+		<div class="modal-box max-w-sm" on:click|stopPropagation on:keydown|stopPropagation role="dialog" aria-modal="true" tabindex="-1">
 			<h3 class="mb-1 text-xl font-black text-base-content">{trade.action === 'buy' ? 'Invest in' : 'Sell'} {trade.title}</h3>
 			{#if (assets.find((a) => a.id === trade.assetId)?.history || []).length >= 2}
-				<div class="mb-3 rounded-xl bg-base-200 p-2">
+				<div class="mb-3 rounded-box bg-base-200 p-2">
 					<StockChart values={(assets.find((a) => a.id === trade.assetId)?.history || []).map((h: any) => h.p)} height={120} />
 				</div>
 			{/if}
 			<p class="mb-4 text-sm text-base-content/60">Current price <span class="font-bold text-base-content">{trade.price}</span> / share · you have <span class="font-bold text-warning">{coins.toLocaleString()}</span> coins</p>
-			<label class="mb-4 flex flex-col gap-1">
-				<span class="text-xs font-bold uppercase tracking-wider text-base-content/50">{trade.action === 'buy' ? 'Kazcoins to invest' : 'Shares to sell'}</span>
+			<label class="form-control mb-4 w-full">
+				<div class="label"><span class="label-text font-bold">{trade.action === 'buy' ? 'Kazcoins to invest' : 'Shares to sell'}</span></div>
 				<input class="input input-bordered w-full" type="number" min="1" bind:value={tradeAmount} placeholder={trade.action === 'buy' ? 'e.g. 50' : 'e.g. 3'} />
 			</label>
-			<div class="flex gap-2">
-				<button class="flex-1 rounded-xl bg-base-200 py-3 font-bold text-base-content hover:bg-base-300" on:click={() => (trade = null)}>Cancel</button>
-				<button class="flex-1 rounded-xl bg-primary py-3 font-bold text-white transition hover:brightness-110 disabled:opacity-50" on:click={confirmTrade} disabled={trading || !tradeAmount}>{trading ? '…' : trade.action === 'buy' ? 'Invest' : 'Sell'}</button>
+			<div class="modal-action mt-0 flex gap-2">
+				<button class="btn flex-1" on:click={() => (trade = null)}>Cancel</button>
+				<button class="btn btn-primary flex-1" on:click={confirmTrade} disabled={trading || !tradeAmount}>{trading ? '…' : trade.action === 'buy' ? 'Invest' : 'Sell'}</button>
 			</div>
 		</div>
 	</div>
 {/if}
 
 {#if toast}
-	<div class="pointer-events-none fixed inset-x-0 bottom-6 z-[2000] flex justify-center px-4">
-		<div class="pointer-events-auto flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white shadow-md {toastKind === 'success' ? 'bg-primary' : 'bg-error'}" role="status">
-			<Icon icon={toastKind === 'success' ? 'mdi:check-circle' : 'mdi:alert-circle'} class="text-lg" /> {toast}
+	<div class="toast toast-center toast-bottom z-[2000]">
+		<div class="alert {toastKind === 'success' ? 'alert-success' : 'alert-error'}" role="status">
+			<Icon icon={toastKind === 'success' ? 'mdi:check-circle' : 'mdi:alert-circle'} class="text-lg" /> <span>{toast}</span>
 		</div>
 	</div>
 {/if}

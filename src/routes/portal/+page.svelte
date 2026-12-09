@@ -116,170 +116,180 @@
 
 <div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
 	<!-- Hero -->
-	<div class="relative overflow-hidden rounded-box border border-base-content/10 bg-neutral p-8 text-center text-white sm:p-14">
-		<div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-xl bg-white/10 ring-1 ring-white/20">
-			<Icon icon="mdi:web-plus" class="text-3xl" />
-		</div>
-		<h1 class="text-4xl font-black tracking-tight sm:text-5xl">Add your own link</h1>
-		<p class="mx-auto mt-4 max-w-xl text-lg font-medium text-white/80">
-			Put the whole site on <em>your</em> domain. Point it at us and it goes live in about a
-			minute. HTTPS included, free.
-		</p>
-		{#if count > 0}
-			<div class="mx-auto mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold">
-				<Icon icon="mdi:earth" class="text-lg text-primary" />
-				{count.toLocaleString()} community {count === 1 ? 'mirror' : 'mirrors'} online
+	<div class="hero rounded-box bg-neutral text-neutral-content">
+		<div class="hero-content py-12 text-center sm:py-16">
+			<div class="max-w-xl">
+				<div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-xl bg-base-content/10">
+					<Icon icon="mdi:web-plus" class="text-3xl" />
+				</div>
+				<h1 class="text-4xl font-bold sm:text-5xl">Add your own link</h1>
+				<p class="mx-auto mt-4 max-w-xl text-lg opacity-80">
+					Put the whole site on <em>your</em> domain. Point it at us and it goes live in about a
+					minute. HTTPS included, free.
+				</p>
+				{#if count > 0}
+					<div class="badge badge-lg mt-6 gap-2">
+						<Icon icon="mdi:earth" class="text-lg text-primary" />
+						{count.toLocaleString()} community {count === 1 ? 'mirror' : 'mirrors'} online
+					</div>
+				{/if}
 			</div>
-		{/if}
+		</div>
 	</div>
 
 	<!-- Steps -->
 	<div class="mt-10 grid gap-5 sm:grid-cols-3">
 		{#each steps as s, i}
-			<div class="relative rounded-2xl bg-base-200 p-6">
-				<div class="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-primary/15 text-primary">
-					<Icon icon={s.icon} class="text-2xl" />
+			<div class="card bg-base-200">
+				<div class="card-body">
+					<div class="flex items-center justify-between">
+						<div class="grid h-12 w-12 place-items-center rounded-xl bg-primary/15 text-primary">
+							<Icon icon={s.icon} class="text-2xl" />
+						</div>
+						<span class="badge badge-neutral badge-lg">{i + 1}</span>
+					</div>
+					<h3 class="card-title text-lg">{s.title}</h3>
+					<p class="text-sm leading-relaxed text-base-content/70">{s.body}</p>
 				</div>
-				<div class="absolute right-5 top-5 text-3xl font-black text-base-content/10">{i + 1}</div>
-				<h3 class="text-lg font-black text-base-content">{s.title}</h3>
-				<p class="mt-1 text-sm leading-relaxed text-base-content/70">{s.body}</p>
 			</div>
 		{/each}
 	</div>
 
 	<!-- DNS record helper -->
-	<div class="mt-6 rounded-2xl border border-base-300 bg-base-100 p-5">
-		<div class="mb-3 flex items-center gap-2 text-sm font-black uppercase tracking-widest text-base-content/50">
-			<Icon icon="mdi:table" /> The DNS record to add
-		</div>
-		<div class="overflow-x-auto">
-			<table class="w-full text-left text-sm">
-				<thead class="text-xs uppercase tracking-wider text-base-content/50">
-					<tr>
-						<th class="pb-2 pr-6 font-bold">Type</th>
-						<th class="pb-2 pr-6 font-bold">Host</th>
-						<th class="pb-2 font-bold">Value</th>
-					</tr>
-				</thead>
-				<tbody class="font-mono font-semibold text-base-content">
-					<tr>
-						<td class="py-1 pr-6">A</td>
-						<td class="py-1 pr-6">@</td>
-						<td class="py-1">
-							<span class="inline-flex items-center gap-2">
-								{#if mounted}<span>{serverIp}</span>{:else}<span class="text-base-content/40">…</span>{/if}
-								<button
-									type="button"
-									on:click={copyIp}
-									disabled={!mounted}
-									aria-label="Copy address"
-									title="Copy address"
-									class="grid h-7 w-7 place-items-center rounded-lg text-base-content/50 transition hover:bg-base-200 hover:text-base-content disabled:opacity-40"
-								>
-									<Icon icon={copied ? 'mdi:check' : 'mdi:content-copy'} class="text-base {copied ? 'text-success' : ''}" />
-								</button>
-							</span>
-						</td>
-					</tr>
-					<tr>
-						<td class="py-1 pr-6">A</td>
-						<td class="py-1 pr-6">www</td>
-						<td class="py-1">
-							<span class="inline-flex items-center gap-2">
-								{#if mounted}<span>{serverIp}</span>{:else}<span class="text-base-content/40">…</span>{/if}
-								<button
-									type="button"
-									on:click={copyIp}
-									disabled={!mounted}
-									aria-label="Copy address"
-									title="Copy address"
-									class="grid h-7 w-7 place-items-center rounded-lg text-base-content/50 transition hover:bg-base-200 hover:text-base-content disabled:opacity-40"
-								>
-									<Icon icon={copied ? 'mdi:check' : 'mdi:content-copy'} class="text-base {copied ? 'text-success' : ''}" />
-								</button>
-							</span>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+	<div class="card mt-6 bg-base-100 shadow-xl">
+		<div class="card-body">
+			<div class="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-base-content/50">
+				<Icon icon="mdi:table" /> The DNS record to add
+			</div>
+			<div class="overflow-x-auto">
+				<table class="table">
+					<thead>
+						<tr>
+							<th>Type</th>
+							<th>Host</th>
+							<th>Value</th>
+						</tr>
+					</thead>
+					<tbody class="font-mono font-semibold">
+						<tr>
+							<td>A</td>
+							<td>@</td>
+							<td>
+								<span class="inline-flex items-center gap-2">
+									{#if mounted}<span>{serverIp}</span>{:else}<span class="text-base-content/40">…</span>{/if}
+									<button
+										type="button"
+										on:click={copyIp}
+										disabled={!mounted}
+										aria-label="Copy address"
+										title="Copy address"
+										class="btn btn-ghost btn-xs btn-square"
+									>
+										<Icon icon={copied ? 'mdi:check' : 'mdi:content-copy'} class="text-base {copied ? 'text-success' : ''}" />
+									</button>
+								</span>
+							</td>
+						</tr>
+						<tr>
+							<td>A</td>
+							<td>www</td>
+							<td>
+								<span class="inline-flex items-center gap-2">
+									{#if mounted}<span>{serverIp}</span>{:else}<span class="text-base-content/40">…</span>{/if}
+									<button
+										type="button"
+										on:click={copyIp}
+										disabled={!mounted}
+										aria-label="Copy address"
+										title="Copy address"
+										class="btn btn-ghost btn-xs btn-square"
+									>
+										<Icon icon={copied ? 'mdi:check' : 'mdi:content-copy'} class="text-base {copied ? 'text-success' : ''}" />
+									</button>
+								</span>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 		</div>
 	</div>
 
 	<!-- Add form -->
-	<form class="mt-8 rounded-2xl bg-base-200 p-6" on:submit|preventDefault={submit}>
-		<label class="mb-2 block text-lg font-black text-base-content" for="domain-input">Your domain</label>
-		<div class="flex flex-col gap-3 sm:flex-row">
-			<input
-				id="domain-input"
-				bind:value={domain}
-				placeholder="myfavgames.com"
-				autocomplete="off"
-				autocapitalize="off"
-				spellcheck="false"
-				class="flex-1 rounded-xl border border-base-300 bg-base-100 px-4 py-3 font-mono text-base-content outline-none focus:border-primary"
-			/>
-			<button
-				type="submit"
-				disabled={submitting || !/^\S+\.\S{2,}$/.test(domain.trim().replace(/^[a-z]+:\/\//i, '').replace(/[/?#].*$/, ''))}
-				class="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 font-black text-white transition hover:brightness-110 disabled:opacity-50"
-			>
-				{#if submitting}
-					<Icon icon="mdi:loading" class="animate-spin text-xl" /> Adding…
-				{:else}
-					<Icon icon="mdi:plus" class="text-xl" /> Add it
-				{/if}
-			</button>
-		</div>
-
-		{#if result}
-			<div
-				class="mt-4 flex items-start gap-3 rounded-xl p-4 text-sm font-semibold {result.ok
-					? 'bg-success/15 text-success'
-					: 'bg-error/15 text-error'}"
-			>
-				<Icon icon={result.ok ? 'mdi:check-circle' : 'mdi:alert-circle'} class="mt-0.5 shrink-0 text-lg" />
-				<div>
-					<p>{result.message}</p>
-					{#if result.ok && result.domain}
-						<button
-							type="button"
-							class="mt-2 inline-flex items-center gap-1 rounded-lg bg-base-100 px-3 py-1.5 text-xs font-bold text-base-content hover:bg-base-300"
-							on:click={() => checkStatus(result?.domain || '')}
-						>
-							<Icon icon="mdi:radar" /> Check if it’s live
-						</button>
+	<form class="card mt-8 bg-base-200" on:submit|preventDefault={submit}>
+		<div class="card-body">
+			<label class="label" for="domain-input"><span class="label-text text-lg font-bold">Your domain</span></label>
+			<div class="flex flex-col gap-3 sm:flex-row">
+				<input
+					id="domain-input"
+					bind:value={domain}
+					placeholder="myfavgames.com"
+					autocomplete="off"
+					autocapitalize="off"
+					spellcheck="false"
+					class="input input-bordered flex-1 font-mono"
+				/>
+				<button
+					type="submit"
+					disabled={submitting || !/^\S+\.\S{2,}$/.test(domain.trim().replace(/^[a-z]+:\/\//i, '').replace(/[/?#].*$/, ''))}
+					class="btn btn-primary"
+				>
+					{#if submitting}
+						<span class="loading loading-spinner loading-sm"></span> Adding…
+					{:else}
+						<Icon icon="mdi:plus" class="text-xl" /> Add it
 					{/if}
-				</div>
+				</button>
 			</div>
-		{/if}
 
-		{#if checking || checkResult}
-			<div class="mt-3 rounded-xl border border-base-300 bg-base-100 p-4 text-sm">
-				{#if checking}
-					<span class="flex items-center gap-2 text-base-content/60"><Icon icon="mdi:loading" class="animate-spin" /> Checking {checkTarget}…</span>
-				{:else if checkResult}
-					<div class="space-y-1.5">
-						<div class="flex items-center gap-2">
-							<Icon icon={checkResult.registered ? 'mdi:check-circle' : 'mdi:circle-outline'} class="{checkResult.registered ? 'text-success' : 'text-base-content/40'}" />
-							<span class="font-semibold">Registered with us</span>
-						</div>
-						<div class="flex items-center gap-2">
-							<Icon icon={checkResult.pointsAtUs ? 'mdi:check-circle' : 'mdi:circle-outline'} class="{checkResult.pointsAtUs ? 'text-success' : 'text-base-content/40'}" />
-							<span class="font-semibold">DNS points at our server</span>
-							{#if !checkResult.pointsAtUs}<span class="text-base-content/50">: add the A record above (can take a few minutes)</span>{/if}
-						</div>
-						{#if checkResult.live}
-							<p class="mt-2 flex items-center gap-2 font-black text-success"><Icon icon="mdi:party-popper" /> It’s live! Open it in a new tab.</p>
+			{#if result}
+				<div class="alert {result.ok ? 'alert-success' : 'alert-error'} mt-4">
+					<Icon icon={result.ok ? 'mdi:check-circle' : 'mdi:alert-circle'} class="shrink-0 text-lg" />
+					<div>
+						<p>{result.message}</p>
+						{#if result.ok && result.domain}
+							<button
+								type="button"
+								class="btn btn-sm mt-2"
+								on:click={() => checkStatus(result?.domain || '')}
+							>
+								<Icon icon="mdi:radar" /> Check if it’s live
+							</button>
 						{/if}
 					</div>
-				{/if}
-			</div>
-		{/if}
+				</div>
+			{/if}
 
-		<p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-base-content/50">
-			<Icon icon="mdi:information-outline" class="mt-0.5 shrink-0" />
-			Only add domains you own. HTTPS is issued automatically the first time someone visits. DNS changes can take a
-			few minutes to spread. Keep it legal: no illegal or abusive content.
-		</p>
+			{#if checking || checkResult}
+				<div class="card mt-3 border border-base-300 bg-base-100">
+					<div class="card-body p-4 text-sm">
+						{#if checking}
+							<span class="flex items-center gap-2 text-base-content/60"><span class="loading loading-spinner loading-sm"></span> Checking {checkTarget}…</span>
+						{:else if checkResult}
+							<div class="space-y-1.5">
+								<div class="flex items-center gap-2">
+									<Icon icon={checkResult.registered ? 'mdi:check-circle' : 'mdi:circle-outline'} class="{checkResult.registered ? 'text-success' : 'text-base-content/40'}" />
+									<span class="font-semibold">Registered with us</span>
+								</div>
+								<div class="flex items-center gap-2">
+									<Icon icon={checkResult.pointsAtUs ? 'mdi:check-circle' : 'mdi:circle-outline'} class="{checkResult.pointsAtUs ? 'text-success' : 'text-base-content/40'}" />
+									<span class="font-semibold">DNS points at our server</span>
+									{#if !checkResult.pointsAtUs}<span class="text-base-content/50">: add the A record above (can take a few minutes)</span>{/if}
+								</div>
+								{#if checkResult.live}
+									<p class="mt-2 flex items-center gap-2 font-bold text-success"><Icon icon="mdi:party-popper" /> It’s live! Open it in a new tab.</p>
+								{/if}
+							</div>
+						{/if}
+					</div>
+				</div>
+			{/if}
+
+			<p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-base-content/50">
+				<Icon icon="mdi:information-outline" class="mt-0.5 shrink-0" />
+				Only add domains you own. HTTPS is issued automatically the first time someone visits. DNS changes can take a
+				few minutes to spread. Keep it legal: no illegal or abusive content.
+			</p>
+		</div>
 	</form>
 </div>

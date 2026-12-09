@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
-	import Icon from '@iconify/svelte';
 	import { setPlayerName } from '$lib/utils/streak';
 
 	const dispatch = createEventDispatcher<{ saved: string }>();
@@ -25,32 +24,26 @@
 	}
 </script>
 
-<div class="rounded-box border border-primary/20 bg-primary/5 p-6 sm:p-8">
-	<div class="flex flex-col items-center gap-4 text-center">
-		<div class="flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-primary-content">
-			<Icon icon="mdi:account-star" class="text-3xl" />
-		</div>
-		<div>
-			<h3 class="text-xl font-black text-base-content">{heading}</h3>
-			<p class="mt-1 text-sm text-base-content/60">{sub}</p>
-		</div>
+<div class="card bg-base-100 border border-base-300">
+	<div class="card-body items-center text-center">
+		<h3 class="card-title">{heading}</h3>
+		<p class="text-base-content/70">{sub}</p>
 		<form class="flex w-full max-w-md flex-col gap-3 sm:flex-row" on:submit|preventDefault={save}>
 			<input
 				type="text"
 				maxlength="24"
 				placeholder="Your name"
 				aria-label="Your display name"
-				class="input input-bordered input-lg w-full rounded-2xl bg-base-100"
+				class="input input-bordered w-full"
 				bind:value
 				on:keydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } }}
 			/>
 			<button
 				type="submit"
-				class="btn btn-primary btn-lg rounded-2xl font-black"
+				class="btn btn-primary"
 				disabled={!value.trim()}
 			>
 				Continue
-				<Icon icon="mdi:arrow-right" class="text-xl" />
 			</button>
 		</form>
 	</div>

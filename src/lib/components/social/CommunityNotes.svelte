@@ -190,54 +190,55 @@
 	}
 </script>
 
-<section class="rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm sm:p-8">
-	<div class="mb-1 flex items-center gap-2">
-		<Icon icon="mdi:note-text-outline" class="text-2xl text-primary" />
-		<h3 class="text-2xl font-black text-base-content">Community Notes</h3>
-	</div>
-	<p class="mb-5 text-sm text-base-content/60">
-		Readers add context: quirks, fixes, and things to know before you play.
-	</p>
+<section class="card bg-base-100 shadow">
+	<div class="card-body">
+		<h3 class="card-title text-2xl">
+			<Icon icon="mdi:note-text-outline" class="text-2xl text-primary" />
+			Community Notes
+		</h3>
+		<p class="mb-5 text-sm text-base-content/60">
+			Readers add context: quirks, fixes, and things to know before you play.
+		</p>
 
 	<!-- Highlighted top note -->
 	{#if topNote}
-		<div class="mb-6 rounded-2xl border border-primary/30 bg-primary/5 p-5">
-			<div class="mb-2 flex items-center gap-2">
-				<Icon icon="mdi:account-group" class="text-lg text-primary" />
-				<span class="text-xs font-black uppercase tracking-wider text-primary">
-					Readers added context
-				</span>
-			</div>
-			<p class="whitespace-pre-wrap break-words text-sm leading-relaxed text-base-content/90">
-				{topNote.text}
-			</p>
-			<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/50">
-				<a href="/u/{topNote.uid}" class="font-bold text-base-content/70 hover:text-primary hover:underline"
-					>{topNote.author}</a
-				>
-				<span>· {timeAgo(topNote.createdAt)}</span>
-				<span class="flex items-center gap-1 font-semibold text-primary">
-					<Icon icon="mdi:thumb-up" class="text-sm" />
-					{topNote.helpful} found this helpful
-				</span>
-			</div>
-			<div class="mt-3 flex items-center gap-2">
-				<button
-					class="btn btn-sm gap-1 {voted[topNote.id] ? 'btn-primary text-white' : 'btn-outline'}"
-					on:click={() => topNote && vote(topNote.id, 'helpful')}
-					disabled={voted[topNote.id]}
-				>
-					<Icon icon="mdi:thumb-up-outline" /> Helpful
-					<span class="tabular-nums">{topNote.helpful}</span>
-				</button>
-				<button
-					class="btn btn-sm btn-ghost gap-1 text-base-content/60"
-					on:click={() => topNote && vote(topNote.id, 'notHelpful')}
-					disabled={voted[topNote.id]}
-				>
-					<Icon icon="mdi:thumb-down-outline" /> Not helpful
-					<span class="tabular-nums">{topNote.notHelpful}</span>
-				</button>
+		<div class="card mb-6 border border-primary/30 bg-primary/5">
+			<div class="card-body">
+				<div class="flex items-center gap-2">
+					<Icon icon="mdi:account-group" class="text-lg text-primary" />
+					<span class="badge badge-primary badge-sm uppercase tracking-wider">
+						Readers added context
+					</span>
+				</div>
+				<p class="whitespace-pre-wrap break-words text-sm leading-relaxed text-base-content/90">
+					{topNote.text}
+				</p>
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/50">
+					<a href="/u/{topNote.uid}" class="font-bold text-base-content/70 hover:text-primary hover:underline">{topNote.author}</a>
+					<span>· {timeAgo(topNote.createdAt)}</span>
+					<span class="badge badge-ghost badge-sm gap-1 text-primary">
+						<Icon icon="mdi:thumb-up" class="text-sm" />
+						{topNote.helpful} found this helpful
+					</span>
+				</div>
+				<div class="card-actions mt-1">
+					<button
+						class="btn btn-sm gap-1 {voted[topNote.id] ? 'btn-primary' : 'btn-outline'}"
+						on:click={() => topNote && vote(topNote.id, 'helpful')}
+						disabled={voted[topNote.id]}
+					>
+						<Icon icon="mdi:thumb-up-outline" /> Helpful
+						<span class="badge badge-sm">{topNote.helpful}</span>
+					</button>
+					<button
+						class="btn btn-sm btn-ghost gap-1"
+						on:click={() => topNote && vote(topNote.id, 'notHelpful')}
+						disabled={voted[topNote.id]}
+					>
+						<Icon icon="mdi:thumb-down-outline" /> Not helpful
+						<span class="badge badge-sm">{topNote.notHelpful}</span>
+					</button>
+				</div>
 			</div>
 		</div>
 	{/if}
@@ -249,25 +250,21 @@
 				<Icon icon="mdi:plus" /> Add a note
 			</button>
 		{:else}
-			<div class="rounded-2xl bg-base-200 p-4">
+			<div class="rounded-box bg-base-200 p-4">
 				{#if !hasName}
-					<label class="mb-2 block text-sm font-bold text-base-content/70" for="cn-name">
+					<label class="mb-2 block text-sm font-semibold text-base-content/70" for="cn-name">
 						Pick a name to add a note
 					</label>
-					<div class="flex gap-2">
+					<div class="join w-full">
 						<input
 							id="cn-name"
-							class="input input-bordered w-full flex-1"
+							class="input input-bordered join-item w-full flex-1"
 							placeholder="Your name"
 							maxlength="24"
 							bind:value={nameInput}
 							on:keydown={(e) => e.key === 'Enter' && saveName()}
 						/>
-						<button
-							class="btn btn-primary font-bold text-white"
-							on:click={saveName}
-							disabled={!nameInput.trim()}>Save</button
-						>
+						<button class="btn btn-primary join-item" on:click={saveName} disabled={!nameInput.trim()}>Save</button>
 					</div>
 				{:else}
 					<div class="mb-2 text-sm text-base-content/60">
@@ -281,18 +278,14 @@
 						bind:value={draft}
 					></textarea>
 					{#if composerError}
-						<p class="mt-2 flex items-center gap-1 text-sm font-semibold text-error">
-							<Icon icon="mdi:alert-circle-outline" /> {composerError}
-						</p>
+						<div role="alert" class="alert alert-error mt-2 py-2">
+							<Icon icon="mdi:alert-circle-outline" /> <span>{composerError}</span>
+						</div>
 					{/if}
 					<div class="mt-2 flex justify-end gap-2">
 						<button class="btn btn-ghost btn-sm" on:click={() => (showComposer = false)}>Cancel</button>
-						<button
-							class="btn btn-primary btn-sm font-bold text-white"
-							on:click={postNote}
-							disabled={posting || !draft.trim()}
-						>
-							{#if posting}<Icon icon="line-md:loading-alt-loop" />{:else}Add note{/if}
+						<button class="btn btn-primary btn-sm" on:click={postNote} disabled={posting || !draft.trim()}>
+							{#if posting}<span class="loading loading-spinner loading-sm"></span>{:else}Add note{/if}
 						</button>
 					</div>
 				{/if}
@@ -304,63 +297,59 @@
 	{#if loading}
 		<ul class="space-y-3">
 			{#each Array(2) as _}
-				<li class="rounded-xl bg-base-200 p-4">
-					<div class="mb-2 h-3 w-24 animate-pulse rounded bg-base-300"></div>
-					<div class="h-3 w-full animate-pulse rounded bg-base-300"></div>
+				<li class="card card-compact bg-base-200">
+					<div class="card-body space-y-2">
+						<div class="skeleton h-3 w-24"></div>
+						<div class="skeleton h-3 w-full"></div>
+					</div>
 				</li>
 			{/each}
 		</ul>
 	{:else if failed}
-		<p class="rounded-xl bg-base-200 p-4 text-sm text-base-content/60">
-			Couldn’t load notes right now. Try again in a bit.
-		</p>
+		<div role="alert" class="alert">
+			<Icon icon="mdi:alert-circle-outline" />
+			<span>Couldn’t load notes right now. Try again in a bit.</span>
+		</div>
 	{:else if notes.length === 0}
-		<div class="flex flex-col items-center gap-2 rounded-xl bg-base-200 p-8 text-center">
-			<Icon icon="mdi:note-plus-outline" class="text-3xl text-base-content/30" />
+		<div class="flex flex-col items-center gap-2 rounded-box bg-base-200 p-8 text-center">
+			<Icon icon="mdi:note-plus-outline" class="text-3xl opacity-30" />
 			<p class="text-sm font-semibold text-base-content/60">No notes yet.</p>
 			<p class="text-xs text-base-content/40">Know something others should? Add the first note.</p>
 		</div>
 	{:else if restNotes.length}
 		<ul class="space-y-3">
 			{#each restNotes as n (n.id)}
-				<li class="rounded-xl border border-base-200 p-4">
-					<p class="whitespace-pre-wrap break-words text-sm leading-relaxed text-base-content/90">
-						{n.text}
-					</p>
-					<div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-base-content/50">
-						<a href="/u/{n.uid}" class="font-bold text-base-content/70 hover:text-primary hover:underline"
-							>{n.author}</a
-						>
-						<span>· {timeAgo(n.createdAt)}</span>
-						<div class="ml-auto flex items-center gap-1.5">
-							<button
-								class="flex items-center gap-1 rounded-full px-2 py-1 font-semibold transition-colors {voted[
-									n.id
-								]
-									? 'text-primary'
-									: 'text-base-content/60 hover:bg-primary/10 hover:text-primary'}"
-								on:click={() => vote(n.id, 'helpful')}
-								disabled={voted[n.id]}
-								aria-label="Mark helpful"
-							>
-								<Icon icon="mdi:thumb-up-outline" /> <span class="tabular-nums">{n.helpful}</span>
-							</button>
-							<button
-								class="flex items-center gap-1 rounded-full px-2 py-1 font-semibold transition-colors {voted[
-									n.id
-								]
-									? 'text-base-content/60'
-									: 'text-base-content/60 hover:bg-base-300'}"
-								on:click={() => vote(n.id, 'notHelpful')}
-								disabled={voted[n.id]}
-								aria-label="Mark not helpful"
-							>
-								<Icon icon="mdi:thumb-down-outline" /> <span class="tabular-nums">{n.notHelpful}</span>
-							</button>
+				<li class="card card-compact border border-base-300 bg-base-100">
+					<div class="card-body">
+						<p class="whitespace-pre-wrap break-words text-sm leading-relaxed text-base-content/90">
+							{n.text}
+						</p>
+						<div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-base-content/50">
+							<a href="/u/{n.uid}" class="font-bold text-base-content/70 hover:text-primary hover:underline">{n.author}</a>
+							<span>· {timeAgo(n.createdAt)}</span>
+							<div class="ml-auto flex items-center gap-1">
+								<button
+									class="btn btn-ghost btn-xs gap-1 {voted[n.id] ? 'text-primary' : ''}"
+									on:click={() => vote(n.id, 'helpful')}
+									disabled={voted[n.id]}
+									aria-label="Mark helpful"
+								>
+									<Icon icon="mdi:thumb-up-outline" /> <span class="tabular-nums">{n.helpful}</span>
+								</button>
+								<button
+									class="btn btn-ghost btn-xs gap-1"
+									on:click={() => vote(n.id, 'notHelpful')}
+									disabled={voted[n.id]}
+									aria-label="Mark not helpful"
+								>
+									<Icon icon="mdi:thumb-down-outline" /> <span class="tabular-nums">{n.notHelpful}</span>
+								</button>
+							</div>
 						</div>
 					</div>
 				</li>
 			{/each}
 		</ul>
 	{/if}
+	</div>
 </section>

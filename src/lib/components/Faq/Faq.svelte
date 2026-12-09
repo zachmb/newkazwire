@@ -2,19 +2,18 @@
 	import { config } from '$lib/config';
 </script>
 
-<!-- fake faq with one question and answer-->
-<div class="my-6 bg-base-200 p-6 box-{config.styling.contentBoxStyleType}">
-	<h2 class="text-3xl font-bold">Frequently Asked Questions</h2>
-	<div class="divider" ></div>
+<div class="my-6">
+	<h2 class="mb-4 text-3xl font-bold">Frequently Asked Questions</h2>
 	<div class="flex flex-col gap-2">
 		{#each config.faq as question}
-			<div>
-				<label for={question.answer} class="text-xl">
+			<div class="collapse collapse-arrow border border-base-300 bg-base-200">
+				<input type="checkbox" />
+				<div class="collapse-title text-xl font-medium">
 					{question.question}
-				</label>
-				<p>
-					{question.answer}
-				</p>
+				</div>
+				<div class="collapse-content">
+					<p>{question.answer}</p>
+				</div>
 			</div>
 		{/each}
 	</div>

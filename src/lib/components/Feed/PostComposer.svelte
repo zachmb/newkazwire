@@ -183,11 +183,10 @@
 			<span>Anyone can post to the feed. Write a message, attach a game, and/or paste any link (https://…). Your post shows up in the scroll feed for everyone.</span>
 		</p>
 		<div class="flex gap-3">
-			<div
-				class="mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"
-				aria-hidden="true"
-			>
-				<Icon icon="lucide:user" class="h-5 w-5" />
+			<div class="avatar placeholder mt-1" aria-hidden="true">
+				<div class="w-11 rounded-full bg-primary/15 text-primary">
+					<Icon icon="lucide:user" class="h-5 w-5" />
+				</div>
 			</div>
 
 			<div class="min-w-0 flex-1">
@@ -198,7 +197,7 @@
 					rows="4"
 					autofocus
 					placeholder="What's happening?"
-					class="w-full resize-none rounded-xl border border-base-300 bg-base-200 p-3 text-base leading-relaxed text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+					class="textarea textarea-bordered w-full resize-none text-base leading-relaxed"
 					onkeydown={(e) => {
 						if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submit();
 					}}
@@ -206,15 +205,13 @@
 
 				<!-- Attached game chip -->
 				{#if attached}
-					<div
-						class="mt-2 inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pl-3 pr-1 text-sm font-semibold text-primary"
-					>
+					<div class="badge badge-primary badge-outline mt-2 h-auto gap-2 py-1 pl-3 pr-1">
 						<Icon icon="lucide:gamepad-2" class="h-4 w-4" />
 						<span class="max-w-[12rem] truncate">{attached.title}</span>
 						<button
 							type="button"
 							onclick={detach}
-							class="grid h-6 w-6 place-items-center rounded-full hover:bg-primary/20"
+							class="btn btn-ghost btn-xs btn-circle"
 							aria-label="Remove attached game"
 						>
 							<Icon icon="lucide:x" class="h-4 w-4" />
@@ -223,42 +220,40 @@
 				{/if}
 
 				<!-- Optional link: anyone can attach their own URL to a post -->
-				<label class="mt-2 flex items-center gap-2 rounded-xl bg-base-200 px-3 py-2 ring-1 ring-base-300 focus-within:ring-2 focus-within:ring-primary">
+				<label class="input input-bordered mt-2 flex items-center gap-2">
 						<Icon icon="lucide:link" class="h-4 w-4 shrink-0 text-base-content/50" />
 						<input
 							type="url"
 							inputmode="url"
 							bind:value={link}
 							placeholder="Add a link (optional): https://…"
-							class="w-full bg-transparent text-sm text-base-content placeholder:text-base-content/40 focus:outline-none"
+							class="grow text-sm"
 						/>
 					</label>
 
 					<!-- Game picker panel -->
 				{#if showPicker}
-					<div class="mt-2 max-h-56 overflow-y-auto rounded-2xl border border-base-300 bg-base-200">
+					<ul class="menu menu-sm mt-2 max-h-56 w-full flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-200">
 						{#if !gamesLoaded}
-							<div class="flex items-center gap-2 px-4 py-3 text-sm text-base-content/50">
+							<li class="flex flex-row items-center gap-2 px-4 py-3 text-sm text-base-content/50">
 								<span class="loading loading-spinner loading-xs"></span>
 								Loading your games…
-							</div>
+							</li>
 						{:else if games.length === 0}
-							<div class="px-4 py-3 text-sm text-base-content/50">
+							<li class="px-4 py-3 text-sm text-base-content/50">
 								No games of yours yet. Make one in the AI game maker.
-							</div>
+							</li>
 						{:else}
 							{#each games as g (g.id)}
-								<button
-									type="button"
-									onclick={() => attach(g)}
-									class="flex w-full items-center gap-3 border-b border-base-300 px-4 py-2.5 text-left last:border-b-0 hover:bg-base-300"
-								>
-									<Icon icon="lucide:gamepad-2" class="h-4 w-4 shrink-0 text-primary" />
-									<span class="truncate text-sm text-base-content">{g.title}</span>
-								</button>
+								<li>
+									<button type="button" onclick={() => attach(g)} class="gap-3">
+										<Icon icon="lucide:gamepad-2" class="h-4 w-4 shrink-0 text-primary" />
+										<span class="truncate text-sm text-base-content">{g.title}</span>
+									</button>
+								</li>
 							{/each}
 						{/if}
-					</div>
+					</ul>
 				{/if}
 
 				{#if error}
@@ -273,7 +268,7 @@
 					<button
 						type="button"
 						onclick={loadGames}
-						class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+						class="btn btn-ghost btn-sm gap-1.5 text-primary"
 						aria-expanded={showPicker}
 					>
 						<Icon icon="lucide:gamepad-2" class="h-4 w-4" />
@@ -294,7 +289,7 @@
 							type="button"
 							onclick={submit}
 							disabled={!canPost}
-							class="btn btn-primary btn-sm rounded-full px-6 text-primary-content"
+							class="btn btn-primary btn-sm px-6"
 						>
 							{#if posting}
 								<span class="loading loading-spinner loading-xs"></span>

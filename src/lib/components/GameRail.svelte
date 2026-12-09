@@ -71,7 +71,7 @@
 >
 	<!-- Brand Tile (merged into the nav above it) -->
 	<div
-		class="h-[148px] w-full flex-shrink-0 overflow-hidden rounded-bl-[var(--rounded-box,1rem)] rounded-br-[var(--rounded-box,1rem)] border border-t-0 border-base-content/10 bg-base-100 shadow-sm transition-all duration-200 hover:shadow-md"
+		class="card h-[148px] w-full flex-shrink-0 overflow-hidden rounded-bl-box rounded-br-box rounded-tl-none rounded-tr-none border border-t-0 border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-md"
 	>
 		<BrandNavTile />
 	</div>
@@ -79,10 +79,12 @@
 	{#each sortedGames as game}
 		<a
 			href={game.href}
-			class="block h-[140px] w-full flex-shrink-0 overflow-hidden rounded-box border border-base-content/10 bg-base-100 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+			class="card image-full h-[140px] w-full flex-shrink-0 bg-base-100 shadow-sm transition-shadow hover:shadow-md"
 			title={game.title}
 		>
-			<img src={game.image} alt={game.title} class="h-full w-full object-cover" loading="lazy" />
+			<figure>
+				<img src={game.image} alt={game.title} class="h-full w-full object-cover" loading="lazy" />
+			</figure>
 		</a>
 	{/each}
 </div>

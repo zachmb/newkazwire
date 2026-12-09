@@ -37,12 +37,12 @@
 <!-- Capped, centered player so EVERY game shows up at a consistent size (some games
      otherwise sprawled to the full column width on wide screens). aspect-video keeps a
      uniform 16:9 frame; max-w standardizes the footprint across all games. -->
-<div class="mx-auto flex w-full flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-100 shadow-sm {playing ? 'max-w-7xl' : 'max-w-5xl'}">
+<div class="card mx-auto w-full overflow-hidden border border-base-300 bg-base-100 shadow-sm {playing ? 'max-w-7xl' : 'max-w-5xl'}">
 	<!-- Game Preview / Hero Area.
 	     While PLAYING we swap the fixed 16:9 aspect box for a tall viewport-height frame:
 	     many games (e.g. Retro Bowl) render their play field taller than 16:9 and were
 	     getting clipped off the bottom of the aspect-video frame (iframe has no scroll). -->
-	<div class="group relative w-full bg-black {playing ? 'h-[82vh] max-h-[1000px] min-h-[540px]' : 'aspect-video'}">
+	<div class="relative w-full bg-black {playing ? 'h-[82vh] max-h-[1000px] min-h-[540px]' : 'aspect-video'}">
 		{#if playing}
 			<div class="h-full w-full">
 				<slot />
@@ -59,7 +59,7 @@
 				<img
 					src={game.image ? game.image : '/logo.png'}
 					alt={game.name}
-					class="max-h-[72%] max-w-[68%] rounded-xl object-contain shadow-sm ring-1 ring-white/10 transition duration-300 group-hover:scale-[1.03]"
+					class="max-h-[72%] max-w-[68%] rounded-box object-contain shadow-sm"
 				/>
 			</div>
 			<div class="pointer-events-none absolute inset-0 bg-black/40"></div>
@@ -67,7 +67,7 @@
 			<!-- Play button -->
 			<div class="absolute inset-0 flex flex-col items-center justify-center gap-4">
 				<button
-					class="pointer-events-auto grid h-20 w-20 place-items-center rounded-full bg-primary text-white shadow-sm transition-transform duration-300 hover:scale-[1.05]"
+					class="btn btn-circle btn-primary btn-lg h-20 w-20"
 					on:click={startGame}
 					aria-label="Play {game.name}"
 				>
@@ -84,9 +84,9 @@
 	</div>
 
 	<!-- Metadata Bar -->
-	<div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+	<div class="card-body flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
 		<div class="flex min-w-0 flex-col gap-2">
-			<h2 class="truncate text-2xl font-black tracking-tight text-base-content">{game.name}</h2>
+			<h2 class="card-title truncate text-2xl font-black tracking-tight">{game.name}</h2>
 			<div class="flex flex-wrap items-center gap-2">
 				<span class="text-xs font-bold uppercase tracking-wider text-base-content/50">{#if game.developer}{game.developer}{:else}<Cloak text={host} />{/if}</span>
 				{#if rating > 0}
@@ -95,14 +95,14 @@
 					</span>
 				{/if}
 				{#each tags.slice(0, 3) as t}
-					<span class="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">{t}</span>
+					<span class="badge badge-primary badge-outline">{t}</span>
 				{/each}
 			</div>
 		</div>
 
-		<div class="flex flex-none items-center gap-2">
+		<div class="card-actions flex flex-none items-center gap-2">
 			<button
-				class="flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition {isFavorite ? 'bg-red-500/10 text-red-500' : 'bg-base-200 text-base-content hover:bg-base-300'}"
+				class="btn btn-sm {isFavorite ? 'btn-error' : 'btn-ghost'}"
 				aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
 				on:click={() => { if (id) userProfile.toggleFavorite(id); }}
 			>
@@ -110,14 +110,14 @@
 				<span class="hidden sm:inline">{isFavorite ? 'Favorited' : 'Favorite'}</span>
 			</button>
 			<button
-				class="grid h-11 w-11 place-items-center rounded-full bg-base-200 text-base-content transition hover:bg-base-300"
+				class="btn btn-circle btn-sm btn-ghost"
 				aria-label="Share" title="Share this game"
 				on:click={() => dispatch('share')}
 			>
 				<Icon icon="material-symbols:ios-share" class="text-xl" />
 			</button>
 			<button
-				class="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
+				class="btn btn-sm btn-primary"
 				aria-label="Fullscreen" title="Fullscreen"
 				on:click={() => dispatch('fullscreen')}
 			>

@@ -178,7 +178,7 @@
 		<!-- Snap preview ghost -->
 		{#if previewZone}
 			<div
-				class="absolute rounded-xl border-2 border-primary bg-primary/10 transition-all duration-75"
+				class="absolute rounded-box border-2 border-primary bg-primary/10 transition-all duration-75"
 				style={previewStyle(previewZone)}
 			/>
 		{/if}
@@ -188,58 +188,60 @@
 			{#if !win.minimized}
 				<section
 					data-kz-window={win.id}
-					class="pointer-events-auto absolute flex flex-col overflow-hidden rounded-xl border border-base-content/10 bg-base-100 shadow-md"
+					class="card pointer-events-auto absolute flex flex-col overflow-hidden border border-base-300 bg-base-100 shadow-md"
 					style="left:{r.x}px;top:{r.y}px;width:{r.w}px;height:{r.h}px;z-index:{win.z};"
 					on:pointerdown={() => focusWindow(win.id)}
 				>
 					<!-- Title bar -->
 					<header
-						class="flex h-9 flex-none cursor-grab select-none items-center gap-2 border-b border-base-content/10 bg-base-200 px-2 active:cursor-grabbing"
+						class="flex h-9 flex-none cursor-grab select-none items-center gap-2 border-b border-base-300 bg-base-200 px-2 active:cursor-grabbing"
 						on:pointerdown={(e) => startDrag(e, win, 'move')}
 						on:dblclick={() => toggleMaximize(win.id)}
 					>
-						<!-- Traffic lights -->
+						<!-- Window controls -->
 						<div class="flex items-center gap-1.5" on:pointerdown|stopPropagation>
 							<button
-								class="grid h-4 w-4 place-items-center rounded-full bg-error text-error-content/0 transition hover:text-error-content"
+								class="btn btn-xs btn-circle btn-error"
 								aria-label="Close window"
 								on:click={() => closeWindow(win.id)}
 							>
-								<Icon icon="mdi:close" class="text-[10px]" />
+								<Icon icon="mdi:close" class="text-xs" />
 							</button>
 							<button
-								class="grid h-4 w-4 place-items-center rounded-full bg-warning text-warning-content/0 transition hover:text-warning-content"
+								class="btn btn-xs btn-circle btn-warning"
 								aria-label="Minimize window"
 								on:click={() => toggleMinimize(win.id)}
 							>
-								<Icon icon="mdi:minus" class="text-[10px]" />
+								<Icon icon="mdi:minus" class="text-xs" />
 							</button>
 							<div class="relative">
 								<button
-									class="grid h-4 w-4 place-items-center rounded-full bg-primary text-white/0 transition hover:text-white"
+									class="btn btn-xs btn-circle btn-primary"
 									aria-label="Snap window"
 									on:click={() => (tileMenuFor = tileMenuFor === win.id ? null : win.id)}
 								>
-									<Icon icon="mdi:arrow-expand" class="text-[10px]" />
+									<Icon icon="mdi:arrow-expand" class="text-xs" />
 								</button>
 								{#if tileMenuFor === win.id}
 									<!-- macOS-style tile menu -->
-									<div
-										class="absolute left-0 top-6 z-10 grid w-44 grid-cols-2 gap-1 rounded-xl border border-base-content/10 bg-base-100 p-2 shadow-md"
+									<ul
+										class="menu menu-sm absolute left-0 top-6 z-10 grid w-44 grid-cols-2 gap-1 rounded-box border border-base-300 bg-base-100 p-2 shadow-md"
 									>
 										{#each tiles as t}
-											<button
-												class="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs font-bold text-base-content/70 transition hover:bg-base-200 hover:text-base-content"
-												on:click={() => {
-													snapWindow(win.id, t.zone);
-													tileMenuFor = null;
-												}}
-											>
-												<Icon icon={t.icon} class="text-sm text-primary" />
-												{t.label}
-											</button>
+											<li>
+												<button
+													class="flex items-center gap-1.5 text-xs font-bold"
+													on:click={() => {
+														snapWindow(win.id, t.zone);
+														tileMenuFor = null;
+													}}
+												>
+													<Icon icon={t.icon} class="text-sm text-primary" />
+													{t.label}
+												</button>
+											</li>
 										{/each}
-									</div>
+									</ul>
 								{/if}
 							</div>
 						</div>
@@ -282,13 +284,11 @@
 <!-- Dock -->
 {#if anyWindows}
 	<div
-		class="fixed bottom-3 left-1/2 z-[650] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-base-content/10 bg-base-100 px-2 py-1.5 shadow-md lg:flex"
+		class="fixed bottom-3 left-1/2 z-[650] hidden -translate-x-1/2 items-center gap-1 rounded-full border border-base-300 bg-base-100 px-2 py-1.5 shadow-md lg:flex"
 	>
 		{#each $windows as win (win.id)}
 			<button
-				class="flex max-w-40 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition {win.minimized
-					? 'text-base-content/40 hover:bg-base-200 hover:text-base-content'
-					: 'bg-base-200 text-base-content hover:bg-primary/10'}"
+				class="btn btn-sm max-w-40 gap-1.5 rounded-full {win.minimized ? 'btn-ghost' : 'btn-neutral'}"
 				title={win.minimized ? 'Restore' : 'Minimize'}
 				on:click={() => toggleMinimize(win.id)}
 			>
@@ -296,36 +296,38 @@
 				<span class="truncate">{win.title}</span>
 			</button>
 		{/each}
-		<div class="mx-1 h-5 w-px bg-base-content/10" />
+		<div class="mx-1 h-5 w-px bg-base-300" />
 		<div class="relative">
 			<button
-				class="grid h-8 w-8 place-items-center rounded-full text-base-content/60 transition hover:bg-base-200 hover:text-primary"
+				class="btn btn-ghost btn-sm btn-circle"
 				aria-label="Open a new window"
 				on:click={() => (launcherOpen = !launcherOpen)}
 			>
 				<Icon icon="mdi:plus" class="text-lg" />
 			</button>
 			{#if launcherOpen}
-				<div
-					class="absolute bottom-11 left-1/2 w-40 -translate-x-1/2 rounded-xl border border-base-content/10 bg-base-100 p-2 shadow-md"
+				<ul
+					class="menu menu-sm absolute bottom-11 left-1/2 w-40 -translate-x-1/2 rounded-box border border-base-300 bg-base-100 p-2 shadow-md"
 				>
 					{#each launchers as l}
-						<button
-							class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-base-content/70 transition hover:bg-base-200 hover:text-base-content"
-							on:click={() => {
-								openWindow(l);
-								launcherOpen = false;
-							}}
-						>
-							<Icon icon={l.icon} class="text-sm text-primary" />
-							{l.title}
-						</button>
+						<li>
+							<button
+								class="flex w-full items-center gap-2 text-xs font-bold"
+								on:click={() => {
+									openWindow(l);
+									launcherOpen = false;
+								}}
+							>
+								<Icon icon={l.icon} class="text-sm text-primary" />
+								{l.title}
+							</button>
+						</li>
 					{/each}
-				</div>
+				</ul>
 			{/if}
 		</div>
 		<button
-			class="grid h-8 w-8 place-items-center rounded-full text-base-content/60 transition hover:bg-base-200 hover:text-error"
+			class="btn btn-ghost btn-sm btn-circle hover:text-error"
 			aria-label="Close all windows"
 			title="Close all windows"
 			on:click={closeAll}

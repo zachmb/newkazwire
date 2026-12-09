@@ -80,7 +80,7 @@
 	<!-- Static Header Tiles (tile corners/border live on this wrapper: the tile
 	     itself inherits its radius from here) -->
 	<div
-		class="relative z-10 col-span-1 row-span-1 overflow-hidden rounded-box border border-base-content/10 shadow-sm"
+		class="relative z-10 col-span-1 row-span-1 overflow-hidden rounded-box border border-base-300 shadow-sm"
 	>
 		<BrandNavTile />
 	</div>

@@ -162,48 +162,37 @@
 </svelte:head>
 
 <div class="min-h-screen w-full bg-base-100">
-	<!-- HERO: flat editorial: wordmark + tagline, then the 4 things you can do, then
-	     a clear cue to scroll into the games library below. -->
+	<!-- HERO: stock daisyUI hero with the wordmark + tagline. -->
 	<section class="kz-wide pb-8 pt-8 md:pt-12">
-		<div class="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
-			<img
-				src="/logo.png"
-				alt=""
-				class="h-24 w-24 flex-none rounded-box object-contain sm:h-28 sm:w-28"
-			/>
-			<div class="max-w-2xl">
-				<h1 class="text-4xl font-black tracking-tight sm:text-6xl"><Cloak text={host} /></h1>
-				<p class="mt-3 text-lg leading-relaxed text-base-content/60 sm:text-xl">
-					Enjoy free, fast, and safe gaming and browsing.
-				</p>
+		<div class="hero rounded-box bg-base-200">
+			<div class="hero-content flex-col items-start gap-6 py-10 sm:flex-row sm:items-center sm:gap-8">
+				<img src="/logo.png" alt="" class="h-24 w-24 flex-none rounded-box object-contain sm:h-28 sm:w-28" />
+				<div class="max-w-2xl">
+					<h1 class="text-4xl font-bold tracking-tight sm:text-6xl"><Cloak text={host} /></h1>
+					<p class="py-4 text-lg leading-relaxed opacity-70 sm:text-xl">
+						Enjoy free, fast, and safe gaming and browsing.
+					</p>
+					<a href="#games" class="btn btn-primary">
+						<Icon icon="mdi:gamepad-variant" class="text-lg" />
+						Browse {games.length}+ games
+					</a>
+				</div>
 			</div>
 		</div>
 
-		<!-- Quick access to the four core destinations -->
-		<div class="mt-7 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 lg:grid-cols-5">
+		<!-- Quick access to the core destinations -->
+		<div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
 			{#each quickActions as q}
-				<a href={q.href} class="kz-card kz-card-hover flex items-center gap-3 p-4">
-					<span class="grid h-10 w-10 flex-none place-items-center rounded-xl bg-primary/10 text-primary">
-						<Icon icon={q.icon} class="text-xl" />
-					</span>
-					<span class="min-w-0">
-						<span class="block text-sm font-black leading-tight text-base-content">{q.label}</span>
-						<span class="block truncate text-xs text-base-content/60">{q.sub}</span>
-					</span>
+				<a href={q.href} class="card bg-base-200 transition-colors hover:bg-base-300">
+					<div class="card-body flex-row items-center gap-3 p-4">
+						<Icon icon={q.icon} class="text-2xl text-primary" />
+						<span class="min-w-0">
+							<span class="block text-sm font-semibold leading-tight">{q.label}</span>
+							<span class="block truncate text-xs opacity-60">{q.sub}</span>
+						</span>
+					</div>
 				</a>
 			{/each}
-		</div>
-
-		<!-- Scroll cue into the library: a real, tappable pill so it reads actionable. -->
-		<div class="mt-7 flex justify-center sm:mt-8">
-			<a
-				href="#games"
-				class="inline-flex items-center gap-2 rounded-full border border-base-content/10 bg-base-200 px-5 py-2.5 text-sm font-bold text-base-content transition hover:border-primary hover:text-primary"
-			>
-				<Icon icon="mdi:gamepad-variant" class="text-lg text-primary" />
-				Browse {games.length}+ games
-				<Icon icon="mdi:chevron-down" class="animate-bounce text-lg" />
-			</a>
 		</div>
 	</section>
 
@@ -229,15 +218,10 @@
 		     bottom and reach every game. Filter box narrows the 400+ tiles. -->
 		<section id="all-games" class="scroll-mt-24">
 			<div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<h2 class="text-2xl font-bold capitalize">All games <span class="text-base font-semibold text-base-content/50">({allGames.length})</span></h2>
-				<label class="relative w-full sm:w-72">
-					<Icon icon="mdi:magnify" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-base-content/40" />
-					<input
-						type="text"
-						bind:value={allQuery}
-						placeholder="Filter all games…"
-						class="w-full rounded-full border border-base-content/10 bg-base-200 py-2 pl-10 pr-4 text-sm font-medium text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none"
-					/>
+				<h2 class="text-2xl font-bold capitalize">All games <span class="text-base font-semibold opacity-50">({allGames.length})</span></h2>
+				<label class="input input-bordered flex w-full items-center gap-2 sm:w-72">
+					<Icon icon="mdi:magnify" class="text-lg opacity-50" />
+					<input type="text" bind:value={allQuery} placeholder="Filter all games…" class="grow" />
 				</label>
 			</div>
 

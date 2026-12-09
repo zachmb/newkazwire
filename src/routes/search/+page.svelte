@@ -21,16 +21,18 @@
 </svelte:head>
 
 <div class="mx-auto max-w-[1800px] px-3 py-6 sm:px-5">
-	<h1 class="mb-1 flex items-center gap-2 text-2xl font-black text-base-content">
+	<h1 class="mb-1 flex items-center gap-2 text-2xl font-bold">
 		<Icon icon="mdi:magnify" class="text-2xl text-primary" />
 		{#if q}Results for “{q}”{:else}Search games{/if}
 	</h1>
-	<p class="mb-6 text-sm font-medium text-base-content/60">{results.length} game{results.length === 1 ? '' : 's'}</p>
+	<p class="mb-6 text-sm text-base-content/60">{results.length} game{results.length === 1 ? '' : 's'}</p>
 
 	{#if q && results.length === 0}
-		<div class="rounded-2xl bg-base-200 p-10 text-center">
-			<p class="text-lg font-bold text-base-content">No games found for “{q}”.</p>
-			<a href="/" class="mt-3 inline-block font-bold text-primary hover:underline">Browse all games</a>
+		<div class="card bg-base-200">
+			<div class="card-body items-center text-center">
+				<p class="text-lg font-bold">No games found for “{q}”.</p>
+				<a href="/" class="link link-primary font-bold">Browse all games</a>
+			</div>
 		</div>
 	{:else}
 		<div class="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">

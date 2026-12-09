@@ -57,10 +57,10 @@
 
 	<!-- Buttons overlaid on the carousel -->
 	<div
-		class="pointer-events-none absolute bottom-0 left-0 right-0 top-0 flex items-center justify-between"
+		class="pointer-events-none absolute bottom-0 left-0 right-0 top-0 flex items-center justify-between px-2"
 	>
 		<button
-			class="pointer-events-auto block h-full opacity-0 transition-opacity"
+			class="btn btn-circle btn-sm opacity-0 transition-opacity"
 			class:hover:opacity-100={scrollX > 0 && scrollWidth > 0 && clientWidth > 0}
 			class:pointer-events-auto={scrollX > 0 && scrollWidth > 0 && clientWidth > 0}
 			class:pointer-events-none={scrollX == 0 && scrollWidth > 0 && clientWidth > 0}
@@ -68,11 +68,11 @@
 			aria-label="Scroll left"
 			on:click={() => scrollableDiv.scrollBy(-SCROLL_AMOUNT, 0)}
 		>
-			<Icon icon="akar-icons:chevron-left" class="mr-2 h-8 w-8 text-white" />
+			<Icon icon="akar-icons:chevron-left" class="h-5 w-5" />
 		</button>
 
 		<button
-			class="block h-full opacity-0 transition-all"
+			class="btn btn-circle btn-sm opacity-0 transition-all"
 			class:hover:opacity-100={scrollX < scrollWidth - clientWidth &&
 				scrollWidth > 0 &&
 				clientWidth > 0}
@@ -86,7 +86,7 @@
 			aria-label="Scroll right"
 			on:click={() => scrollableDiv.scrollBy(SCROLL_AMOUNT, 0)}
 		>
-			<Icon icon="akar-icons:chevron-right" class="ml-2 h-8 w-8 text-white" />
+			<Icon icon="akar-icons:chevron-right" class="h-5 w-5" />
 		</button>
 	</div>
 </div>

@@ -26,22 +26,22 @@
 </svelte:head>
 
 <div class="kz-page">
-	<div class="overflow-hidden rounded-box border border-base-content/10 bg-base-200 shadow-sm">
+	<div class="card overflow-hidden border border-base-300 bg-base-200">
 		<div class="grid grid-cols-1 md:grid-cols-2">
 			<!-- Info -->
-			<div class="bg-neutral p-8 text-white md:p-12">
-				<h1 class="text-4xl font-black tracking-tight">Get in touch</h1>
-				<p class="mt-4 text-lg text-white/70">
+			<div class="bg-neutral p-8 text-neutral-content md:p-12">
+				<h1 class="text-4xl font-bold">Get in touch</h1>
+				<p class="mt-4 text-lg opacity-80">
 					Questions, feedback, or a game to request? We'd love to hear from you.
 				</p>
 				<div class="mt-10 space-y-6">
 					{#each channels as c}
 						<a href={c.href} class="flex items-center gap-4 transition hover:opacity-90" target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
-							<div class="grid h-12 w-12 place-items-center rounded-xl bg-white/10 text-primary">
+							<div class="grid h-12 w-12 place-items-center rounded-xl bg-base-100/10 text-primary">
 								<Icon icon={c.icon} class="text-2xl" />
 							</div>
 							<div>
-								<p class="text-xs font-bold uppercase tracking-wider text-white/50">{c.label}</p>
+								<p class="text-xs font-semibold uppercase tracking-wider opacity-50">{c.label}</p>
 								<p class="text-lg font-bold">{c.value}</p>
 							</div>
 						</a>
@@ -50,21 +50,27 @@
 			</div>
 
 			<!-- Form -->
-			<div class="bg-base-100 p-8 md:p-12">
-				<form on:submit={send} class="flex flex-col gap-5">
-					<div>
-						<label for="name" class="mb-2 block text-xs font-black uppercase tracking-widest text-base-content/50">Your name</label>
-						<input id="name" bind:value={name} type="text" placeholder="Alex Player" class="w-full rounded-xl border border-base-content/10 bg-base-200 p-4 font-semibold text-base-content outline-none transition focus:border-primary focus:bg-base-100" />
-					</div>
-					<div>
-						<label for="email" class="mb-2 block text-xs font-black uppercase tracking-widest text-base-content/50">Email</label>
-						<input id="email" bind:value={email} type="email" placeholder="you@example.com" class="w-full rounded-xl border border-base-content/10 bg-base-200 p-4 font-semibold text-base-content outline-none transition focus:border-primary focus:bg-base-100" />
-					</div>
-					<div>
-						<label for="message" class="mb-2 block text-xs font-black uppercase tracking-widest text-base-content/50">Message</label>
-						<textarea id="message" bind:value={message} rows="5" placeholder="What's on your mind?" class="w-full rounded-xl border border-base-content/10 bg-base-200 p-4 font-semibold text-base-content outline-none transition focus:border-primary focus:bg-base-100"></textarea>
-					</div>
-					<button type="submit" class="mt-2 flex items-center justify-center gap-2 rounded-xl bg-primary py-4 text-lg font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+			<div class="card-body bg-base-100 p-8 md:p-12">
+				<form on:submit={send} class="flex flex-col gap-4">
+					<label class="form-control w-full">
+						<div class="label">
+							<span class="label-text">Your name</span>
+						</div>
+						<input id="name" bind:value={name} type="text" placeholder="Alex Player" class="input input-bordered w-full" />
+					</label>
+					<label class="form-control w-full">
+						<div class="label">
+							<span class="label-text">Email</span>
+						</div>
+						<input id="email" bind:value={email} type="email" placeholder="you@example.com" class="input input-bordered w-full" />
+					</label>
+					<label class="form-control w-full">
+						<div class="label">
+							<span class="label-text">Message</span>
+						</div>
+						<textarea id="message" bind:value={message} rows="5" placeholder="What's on your mind?" class="textarea textarea-bordered w-full"></textarea>
+					</label>
+					<button type="submit" class="btn btn-primary mt-2">
 						<Icon icon="mdi:send" class="text-xl" /> Send message
 					</button>
 				</form>

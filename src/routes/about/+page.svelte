@@ -25,28 +25,29 @@
 
 <div class="kz-page">
 	<!-- Hero -->
-	<div class="relative overflow-hidden rounded-box border border-base-content/10 bg-neutral p-8 text-center text-white shadow-sm sm:p-14">
-		<img src="/logo.png" alt="" class="mx-auto mb-5 h-20 w-20 rounded-xl object-contain ring-1 ring-white/20" />
-		<p class="kz-eyebrow text-white/50">Company</p>
-		<h1 class="mt-2 text-4xl font-black tracking-tight sm:text-5xl">About <Cloak text={host} /></h1>
-		<p class="mx-auto mt-4 max-w-xl text-lg font-medium text-white/70">
-			{config.branding.slogan} A comprehensive gaming platform, free to play, right in your browser.
-		</p>
-		<div class="mx-auto mt-8 grid max-w-md grid-cols-3 gap-4">
-			{#each stats as s}
-				<div class="rounded-xl border border-white/10 bg-white/10 p-4">
-					<div class="text-2xl font-black text-primary">{s.value}</div>
-					<div class="text-xs font-bold uppercase tracking-wider text-white/70">{s.label}</div>
+	<div class="hero rounded-box bg-neutral text-neutral-content">
+		<div class="hero-content py-14 text-center">
+			<div class="max-w-xl">
+				<img src="/logo.png" alt="" class="mx-auto mb-5 h-20 w-20 rounded-xl object-contain" />
+				<h1 class="text-4xl font-bold sm:text-5xl">About <Cloak text={host} /></h1>
+				<p class="py-4 text-lg opacity-80">
+					{config.branding.slogan} A comprehensive gaming platform, free to play, right in your browser.
+				</p>
+				<div class="stats bg-base-100 text-base-content shadow">
+					{#each stats as s}
+						<div class="stat place-items-center">
+							<div class="stat-value text-primary">{s.value}</div>
+							<div class="stat-title">{s.label}</div>
+						</div>
+					{/each}
 				</div>
-			{/each}
+			</div>
 		</div>
 	</div>
 
 	<!-- Body -->
-	<div class="mt-10 space-y-5 text-lg leading-relaxed text-base-content/60">
-		<h2 class="text-2xl font-black tracking-tight text-base-content">
-			<Cloak text={host} />, a comprehensive gaming platform
-		</h2>
+	<article class="prose mt-10 max-w-none">
+		<h2><Cloak text={host} />, a comprehensive gaming platform</h2>
 		<p>
 			<Cloak text={host} /> is a comprehensive gaming platform that offers a wide variety of exciting
 			games for players of all ages. The site aims to provide every visitor with a fun and
@@ -55,11 +56,11 @@
 		</p>
 		<p>
 			One of the strengths of the platform is that it caters to a broad range of interests and
-			preferences. Whether you enjoy fast-paced action games, brain-teasing puzzles, classic
-			arcade titles, or engaging simulations, you are sure to find something that will keep you
-			entertained for hours. The library is regularly updated with new games (including games
-			created by the community itself with our built-in AI game creator) so there is always
-			something fresh and exciting to try.
+			preferences. Whether you enjoy fast-paced action games, brain-teasing puzzles, classic arcade
+			titles, or engaging simulations, you are sure to find something that will keep you entertained
+			for hours. The library is regularly updated with new games (including games created by the
+			community itself with our built-in AI game creator) so there is always something fresh and
+			exciting to try.
 		</p>
 		<p>
 			The site features a clean, user-friendly interface that makes it easy to browse and navigate
@@ -74,42 +75,45 @@
 			alone. Overall, it is a fantastic destination for anyone looking for an entertaining and
 			engaging gaming experience.
 		</p>
-	</div>
+	</article>
 
 	<!-- About / founded -->
-	<div class="kz-card mt-10 p-6 sm:p-8">
-		<h2 class="text-xl font-black tracking-tight text-base-content">About <Cloak text={host} /></h2>
-		<p class="mt-3 leading-relaxed text-base-content/60">
-			<Cloak text={host} />, founded in 2026, is a comprehensive gaming platform whose goal is to
-			bring more interesting gaming experiences to more players. For more information about
-			<Cloak text={host} />, you can
-			<a href="/contact" class="font-semibold text-primary hover:underline">contact us</a>, or read
-			our
-			<a href="/legal/privacy-policy" class="font-semibold text-primary hover:underline">Privacy Policy</a>
-			and
-			<a href="/legal/terms-of-service" class="font-semibold text-primary hover:underline">Terms of Use</a>.
-		</p>
+	<div class="card mt-10 border border-base-300 bg-base-200">
+		<div class="card-body">
+			<h2 class="card-title">About <Cloak text={host} /></h2>
+			<p class="text-base-content/70">
+				<Cloak text={host} />, founded in 2026, is a comprehensive gaming platform whose goal is to
+				bring more interesting gaming experiences to more players. For more information about
+				<Cloak text={host} />, you can
+				<a href="/contact" class="link link-primary">contact us</a>, or read our
+				<a href="/legal/privacy-policy" class="link link-primary">Privacy Policy</a>
+				and
+				<a href="/legal/terms-of-service" class="link link-primary">Terms of Use</a>.
+			</p>
+		</div>
 	</div>
 
 	<!-- Values -->
 	<div class="mt-10 grid gap-5 sm:grid-cols-3">
 		{#each values as v}
-			<div class="rounded-box border border-base-content/10 bg-base-200 p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-				<div class="mb-3 grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
-					<Icon icon={v.icon} class="text-2xl" />
+			<div class="card border border-base-300 bg-base-200">
+				<div class="card-body">
+					<div class="mb-1 grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary">
+						<Icon icon={v.icon} class="text-2xl" />
+					</div>
+					<h3 class="card-title text-lg">{v.title}</h3>
+					<p class="text-sm text-base-content/70">{v.body}</p>
 				</div>
-				<h3 class="text-lg font-black text-base-content">{v.title}</h3>
-				<p class="mt-1 text-sm leading-relaxed text-base-content/60">{v.body}</p>
 			</div>
 		{/each}
 	</div>
 
 	<!-- CTA -->
 	<div class="mt-10 flex flex-wrap justify-center gap-3">
-		<a href="/" class="flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+		<a href="/" class="btn btn-primary">
 			<Icon icon="mdi:play" class="text-xl" /> Start playing
 		</a>
-		<a href="/ai" class="flex items-center gap-2 rounded-full border border-base-content/10 bg-base-200 px-6 py-3 font-bold text-base-content transition hover:-translate-y-0.5 hover:shadow-md">
+		<a href="/ai" class="btn btn-outline">
 			<Icon icon="mdi:sparkles" class="text-xl text-primary" /> Make a game
 		</a>
 	</div>

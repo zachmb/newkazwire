@@ -370,7 +370,7 @@
      Labeled + reachable on mobile and desktop; clearly the primary action. -->
 <button
 	onclick={() => (composing = true)}
-	class="fixed bottom-16 right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-black text-primary-content shadow-md transition-transform hover:-translate-y-0.5 active:scale-95 mb-[env(safe-area-inset-bottom)] sm:bottom-6"
+	class="btn btn-primary fixed bottom-16 right-4 z-40 gap-2 rounded-full shadow-md mb-[env(safe-area-inset-bottom)] sm:bottom-6"
 	aria-label="Create a post"
 >
 	<Icon icon="lucide:pencil" class="h-4 w-4" />
@@ -380,21 +380,21 @@
 <!-- Compose overlay -->
 {#if composing}
 	<div
-		class="fixed inset-0 z-[1000] flex items-start justify-center bg-black/60 p-4 pt-24"
+		class="modal modal-open z-[1000]"
 		role="button"
 		tabindex="0"
 		onclick={(e) => { if (e.target === e.currentTarget) composing = false; }}
 		onkeydown={(e) => { if (e.key === 'Escape') composing = false; }}
 	>
-		<div class="w-full max-w-xl overflow-hidden rounded-box border border-base-content/10 bg-base-100 shadow-md">
+		<div class="modal-box w-full max-w-xl p-0">
 			<div class="flex items-center justify-between border-b border-base-300 px-4 py-3">
-				<h2 class="flex items-center gap-2 text-sm font-black text-base-content">
+				<h2 class="flex items-center gap-2 text-sm font-bold text-base-content">
 					<Icon icon="lucide:pencil" class="h-4 w-4 text-primary" />
 					New post
 				</h2>
 				<button
 					onclick={() => (composing = false)}
-					class="grid h-8 w-8 place-items-center rounded-full text-base-content/60 hover:bg-base-200"
+					class="btn btn-ghost btn-sm btn-circle"
 					aria-label="Close"
 				>
 					<Icon icon="lucide:x" class="h-5 w-5" />
@@ -407,10 +407,11 @@
 
 <!-- Loading pill while AI gallery + posts resolve -->
 {#if loadingExtras}
-	<div
-		class="pointer-events-none fixed left-1/2 top-4 z-20 -translate-x-1/2 rounded-full bg-black/60 px-4 py-1.5 text-xs font-semibold text-white"
-	>
-		Loading feed…
+	<div class="pointer-events-none fixed left-1/2 top-4 z-20 -translate-x-1/2">
+		<span class="badge badge-neutral gap-2">
+			<span class="loading loading-spinner loading-xs"></span>
+			Loading feed…
+		</span>
 	</div>
 {/if}
 
@@ -418,7 +419,7 @@
 <div class="fixed right-6 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 md:flex">
 	<button
 		onclick={() => go(-1)}
-		class="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25 disabled:opacity-30"
+		class="btn btn-circle btn-ghost bg-base-100/70"
 		disabled={current === 0}
 		aria-label="Previous"
 	>
@@ -426,7 +427,7 @@
 	</button>
 	<button
 		onclick={() => go(1)}
-		class="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/25 disabled:opacity-30"
+		class="btn btn-circle btn-ghost bg-base-100/70"
 		disabled={current === items.length - 1}
 		aria-label="Next"
 	>
@@ -435,8 +436,6 @@
 </div>
 
 <!-- Progress counter -->
-<div
-	class="fixed bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white pb-[env(safe-area-inset-bottom)]"
->
-	{current + 1} / {items.length}
+<div class="fixed bottom-4 left-1/2 z-20 -translate-x-1/2 pb-[env(safe-area-inset-bottom)]">
+	<span class="badge badge-neutral tabular-nums">{current + 1} / {items.length}</span>
 </div>

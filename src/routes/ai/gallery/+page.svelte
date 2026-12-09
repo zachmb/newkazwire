@@ -83,11 +83,12 @@
 
 		<!-- Main Content -->
 		<main class="flex flex-col gap-6">
-			<!-- Header: matches the standard page register (title + subtitle + bare accent icon) -->
-			<div class="rounded-box border border-base-content/10 bg-base-100 p-8 shadow-sm">
+			<!-- Header -->
+			<div class="card bg-base-100 border border-base-300">
+				<div class="card-body">
 				<div class="flex items-start justify-between gap-6">
 					<div>
-						<h1 class="text-4xl font-black tracking-tight">Community Gallery</h1>
+						<h1 class="card-title text-4xl">Community Gallery</h1>
 						<p class="mt-2 text-lg text-base-content/60">
 							Play and review games built by the community.
 						</p>
@@ -96,97 +97,87 @@
 				</div>
 
 				<!-- Controls: search left, sort + create right -->
-				<div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<label
-						class="flex items-center gap-2 rounded-full border border-base-content/10 bg-base-200 px-4 py-2.5 transition focus-within:border-primary/40 sm:w-72"
-					>
-						<Icon icon="mdi:magnify" class="text-lg text-base-content/40" />
-						<input
-							type="search"
-							bind:value={query}
-							placeholder="Search games…"
-							aria-label="Search community games"
-							class="w-full bg-transparent text-sm font-semibold placeholder:text-base-content/40 focus:outline-none"
-						/>
-					</label>
+				<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+					<input
+						type="search"
+						bind:value={query}
+						placeholder="Search games…"
+						aria-label="Search community games"
+						class="input input-bordered sm:w-72"
+					/>
 					<div class="flex items-center gap-3">
 						<!-- Sort / recommendation toggle -->
-						<div class="inline-flex rounded-full border border-base-content/10 bg-base-200 p-1">
+						<div class="join">
 							<button
 								on:click={() => setSort('top')}
-								class="flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold transition {sort === 'top' ? 'bg-primary text-white shadow-sm' : 'text-base-content/70 hover:text-primary'}"
+								class="btn join-item {sort === 'top' ? 'btn-primary' : ''}"
 							>
 								<Icon icon="mdi:fire" /> Top
 							</button>
 							<button
 								on:click={() => setSort('new')}
-								class="flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold transition {sort === 'new' ? 'bg-primary text-white shadow-sm' : 'text-base-content/70 hover:text-primary'}"
+								class="btn join-item {sort === 'new' ? 'btn-primary' : ''}"
 							>
 								<Icon icon="mdi:clock-outline" /> Newest
 							</button>
 						</div>
-						<a href="/ai" class="btn btn-primary rounded-full font-black text-white">
+						<a href="/ai" class="btn btn-primary">
 							<Icon icon="mdi:creation" />
 							Create
 						</a>
 					</div>
 				</div>
+				</div>
 			</div>
 
-			<div class="min-h-[400px] rounded-box border border-base-content/10 bg-base-100 p-6 shadow-sm">
+			<div class="card min-h-[400px] bg-base-100 border border-base-300">
+				<div class="card-body">
 				{#if isLoading}
-					<div class="flex h-64 flex-col items-center justify-center gap-4 opacity-50">
-						<Icon icon="line-md:loading-alt-loop" class="text-6xl" />
+					<div class="flex h-64 flex-col items-center justify-center gap-4">
+						<span class="loading loading-spinner loading-lg text-primary"></span>
 						<p class="font-bold">Loading community magic...</p>
 					</div>
 				{:else if error}
-					<div class="alert alert-error rounded-xl">
+					<div class="alert alert-error">
 						<Icon icon="mdi:alert-circle" />
 						<span>{error}</span>
 					</div>
 				{:else if userGames.length === 0}
-					<div class="flex h-64 flex-col items-center justify-center gap-4 text-center opacity-30">
+					<div class="flex h-64 flex-col items-center justify-center gap-4 text-center text-base-content/40">
 						<Icon icon="mdi:controller-off" class="text-8xl" />
-						<h3 class="text-2xl font-black">No AI games yet!</h3>
+						<h3 class="text-2xl font-bold">No AI games yet!</h3>
 						<p>Be the first to create one in the Lab.</p>
 					</div>
 				{:else if shownGames.length === 0}
 					<div class="flex h-64 flex-col items-center justify-center gap-3 text-center">
 						<Icon icon="mdi:magnify" class="text-6xl opacity-20" />
-						<h3 class="text-xl font-black opacity-60">Nothing matches “{query}”</h3>
-						<button class="btn btn-sm rounded-full" on:click={() => (query = '')}>Clear search</button>
+						<h3 class="text-xl font-bold opacity-60">Nothing matches “{query}”</h3>
+						<button class="btn btn-sm" on:click={() => (query = '')}>Clear search</button>
 					</div>
 				{:else}
 					<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
 						{#each shownGames as game}
-							<a
-								href="/ai/user-g/{game.id}"
-								class="group flex flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-200 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
-							>
-								<div class="relative aspect-video w-full bg-black">
+							<a href="/ai/user-g/{game.id}" class="card bg-base-200 border border-base-300">
+								<figure class="relative aspect-video bg-black">
 									<img
 										src={coverFor(game)}
 										alt={game.title}
 										loading="lazy"
-										class="absolute inset-0 h-full w-full object-cover"
+										class="h-full w-full object-cover"
 									/>
 									{#if game.sourceGameId}
-										<div class="badge badge-accent absolute right-2 top-2 font-bold shadow-md">
-											REMIX
-										</div>
+										<div class="badge badge-accent absolute right-2 top-2">REMIX</div>
 									{/if}
-								</div>
-								<div class="flex flex-col p-4">
-									<h3 class="truncate text-xl font-black">{game.title}</h3>
+								</figure>
+								<div class="card-body p-4">
+									<h3 class="card-title truncate">{game.title}</h3>
 									<!-- Creator attribution: name + coarse location for every public game. -->
-									<div class="mt-1 flex items-center gap-1 text-xs font-semibold opacity-60">
+									<div class="flex items-center gap-1 text-xs font-semibold opacity-60">
 										<Icon icon="mdi:account-circle" class="text-sm" />
 										<span class="truncate">{game.creatorName || 'Anonymous'}{#if game.creatorLocation} · {game.creatorLocation}{/if}</span>
 									</div>
-									<p class="mt-1 line-clamp-2 h-10 text-sm opacity-60">{game.description}</p>
-									<div
-										class="mt-4 flex items-center justify-between border-t border-neutral/5 pt-4"
-									>
+									<p class="line-clamp-2 h-10 text-sm opacity-60">{game.description}</p>
+									<div class="card-actions mt-2 items-center justify-between border-t border-base-300 pt-4">
 										<div class="flex items-center gap-3">
 											<div class="flex items-center gap-1 text-primary">
 												<Icon icon="mdi:star" />
@@ -200,15 +191,14 @@
 												</div>
 											{/if}
 										</div>
-										<span class="text-xs opacity-40"
-											>{new Date(game.createdAt).toLocaleDateString()}</span
-										>
+										<span class="text-xs opacity-40">{new Date(game.createdAt).toLocaleDateString()}</span>
 									</div>
 								</div>
 							</a>
 						{/each}
 					</div>
 				{/if}
+				</div>
 			</div>
 		</main>
 	</div>
