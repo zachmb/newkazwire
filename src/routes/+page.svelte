@@ -199,7 +199,7 @@
 <div class="min-h-screen w-full bg-base-100">
 	<!-- HERO: stock daisyUI hero with the wordmark + tagline. -->
 	<section class="kz-wide pb-8 pt-8 md:pt-12">
-		<div class="hero rounded-box bg-base-200">
+		<div class="hero">
 			<div class="hero-content w-full flex-col gap-8 py-10 lg:flex-row lg:items-stretch lg:justify-between">
 				<!-- Left: wordmark + tagline + primary CTA -->
 				<div class="flex items-center gap-6">
