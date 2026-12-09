@@ -31,7 +31,7 @@
 				<img src="/logo.png" alt="" class="mx-auto mb-5 h-20 w-20 rounded-xl object-contain" />
 				<h1 class="text-4xl font-bold sm:text-5xl">About <Cloak text={host} /></h1>
 				<p class="py-4 text-lg opacity-80">
-					{config.branding.slogan} A comprehensive gaming platform, free to play, right in your browser.
+					{config.branding.slogan} Hundreds of free games, right in your browser.
 				</p>
 				<div class="stats bg-base-100 text-base-content shadow">
 					{#each stats as s}
@@ -47,33 +47,23 @@
 
 	<!-- Body -->
 	<article class="prose mt-10 max-w-none">
-		<h2><Cloak text={host} />, a comprehensive gaming platform</h2>
+		<h2>What <Cloak text={host} /> is</h2>
 		<p>
-			<Cloak text={host} /> is a comprehensive gaming platform that offers a wide variety of exciting
-			games for players of all ages. The site aims to provide every visitor with a fun and
-			entertaining experience, whether they are looking for simple, easy-to-play games or more
-			challenging and complex titles.
+			<Cloak text={host} /> is a big collection of free browser games. Simple stuff, hard stuff, and
+			everything in between — whatever you're in the mood for, there's probably something here.
 		</p>
 		<p>
-			One of the strengths of the platform is that it caters to a broad range of interests and
-			preferences. Whether you enjoy fast-paced action games, brain-teasing puzzles, classic arcade
-			titles, or engaging simulations, you are sure to find something that will keep you entertained
-			for hours. The library is regularly updated with new games (including games created by the
-			community itself with our built-in AI game creator) so there is always something fresh and
-			exciting to try.
+			Action, puzzles, arcade classics, racing, io games, horror — the library covers a lot of
+			ground, and it keeps growing. You can even make your own game from a text prompt with the
+			built-in AI creator, and it shows up for everyone else to play too.
 		</p>
 		<p>
-			The site features a clean, user-friendly interface that makes it easy to browse and navigate
-			the full selection of games, and every game is free to play. There are no downloads, no
-			installs, and no accounts required. Every title runs directly in your browser and loads in
-			seconds. This makes the platform an accessible and convenient option for anyone who wants to
-			enjoy their favorite games without any hassle.
+			Everything is free. No downloads, no installs, no account. Every game runs right in your
+			browser and loads in a couple seconds. Find a game, click it, play.
 		</p>
 		<p>
-			Beyond the game library, the platform includes a community feed, multiplayer rooms, public
-			player profiles, and a play-money economy: everything you need to play together, not just
-			alone. Overall, it is a fantastic destination for anyone looking for an entertaining and
-			engaging gaming experience.
+			There's more than just games, too: a community feed, multiplayer rooms, player profiles, and a
+			play-money economy. It's built so you can play together, not just on your own.
 		</p>
 	</article>
 
@@ -82,9 +72,8 @@
 		<div class="card-body">
 			<h2 class="card-title">About <Cloak text={host} /></h2>
 			<p class="text-base-content/70">
-				<Cloak text={host} />, founded in 2026, is a comprehensive gaming platform whose goal is to
-				bring more interesting gaming experiences to more players. For more information about
-				<Cloak text={host} />, you can
+				<Cloak text={host} /> started in 2026 with a simple goal: more good games, in front of more
+				people, with nothing in the way. Got a question? You can
 				<a href="/contact" class="link link-primary">contact us</a>, or read our
 				<a href="/legal/privacy-policy" class="link link-primary">Privacy Policy</a>
 				and

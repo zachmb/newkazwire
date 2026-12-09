@@ -55,7 +55,7 @@
 			<span class="text-2xl font-black tracking-tight"><Cloak text={host} /></span>
 		</a>
 		<p class="mt-2 text-sm leading-relaxed opacity-60">
-			A comprehensive gaming platform offering a variety of exciting games for players of all ages. Jump in and play, free, no downloads.
+			Hundreds of free games that load fast and run right in your browser. No downloads, no account. Pick one and play.
 		</p>
 		<div class="mt-2 flex gap-2">
 			{#each socials as s}

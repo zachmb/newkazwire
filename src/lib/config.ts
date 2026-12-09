@@ -1,7 +1,7 @@
 export const config = {
 	branding: {
 		name: 'Kazwire',
-		description: 'Play free browser games anywhere. A big collection of fun games, no downloads, just click and play.',
+		description: 'Hundreds of free browser games. No downloads, no account, just click and play. Works anywhere.',
 		slogan: 'Play the internet.',
 		mainDomain: 'https://kazwire.com',
 		supportEmail: 'support@kazwire.com'
@@ -34,19 +34,19 @@ export const config = {
 	faq: [
 		{
 			question: 'What is Kazwire?',
-			answer: 'Kazwire is a free collection of browser games. Everything runs right in your browser. No downloads, no installs, no accounts required.'
+			answer: "It's a big pile of free browser games. They run right here — nothing to download or install, and you don't need an account."
 		},
 		{
 			question: 'Is Kazwire free?',
-			answer: 'Yes. Every game on Kazwire is completely free to play.'
+			answer: 'Yep, all of it. Every game is free, no catch.'
 		},
 		{
 			question: 'Do the games work at school?',
-			answer: 'Kazwire is built to load fast and play anywhere, including on school and work networks.'
+			answer: "That's the whole point. Everything loads fast and plays on school and work networks."
 		},
 		{
 			question: 'How do I request a game?',
-			answer: 'Use the Request a Game tile on the home page and let us know what you want to see next.'
+			answer: 'Hit the Request a Game tile on the home page and tell us what you want. We add new ones all the time.'
 		}
 	],
 	styling: {
