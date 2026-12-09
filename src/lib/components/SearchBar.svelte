@@ -12,7 +12,7 @@
 		<input
 			type="text"
 			placeholder="Type here"
-			class="grow"
+			class="grow bg-transparent"
 			bind:value={search}
 		/>
 		<span class="hidden min-w-fit items-center gap-1 sm:flex">

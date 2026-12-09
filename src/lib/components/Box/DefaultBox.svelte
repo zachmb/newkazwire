@@ -10,7 +10,7 @@
 
 <!-- box-rounded is a config-driven functional class kept so Tailwind emits it; the shell is a stock daisyUI card. -->
 <a
-	class="card image-full h-40 w-[18rem] shadow-md transition-transform duration-150 hover:scale-95"
+	class="card w-[18rem] overflow-hidden border border-base-300 bg-base-100 shadow-md transition-transform duration-150 hover:scale-95"
 	class:box-rounded={config.styling.contentBoxStyleType === 'rounded'}
 	href={link}
 	id={id}
@@ -18,14 +18,14 @@
 >
 	<figure>
 		<img
-			class="h-full w-full object-cover opacity-50"
+			class="h-40 w-full object-cover"
 			loading="lazy"
 			src={image}
 			alt={name}
 		/>
 	</figure>
-	<div class="card-body justify-end p-2">
-		<h2 class="card-title text-xl text-white">{name}</h2>
-		<p class="text-md text-white">{developer}</p>
+	<div class="card-body p-2">
+		<h2 class="card-title truncate text-base leading-tight">{name}</h2>
+		<p class="truncate text-sm opacity-70">{developer}</p>
 	</div>
 </a>

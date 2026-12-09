@@ -99,7 +99,7 @@
 						bind:value={$searchQuery}
 						on:focus={openSearch}
 						on:input={openSearch}
-						class="grow"
+						class="grow bg-transparent"
 						aria-label="Search games"
 					/>
 					<span class="hidden min-w-fit gap-1 2xl:flex">

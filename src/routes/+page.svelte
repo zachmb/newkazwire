@@ -3,7 +3,6 @@
 	import { getCDNImageUrl } from '$lib/utils/cdn';
 	import { userProfile } from '$lib/stores/userProfile';
 	import { recentlyPlayed } from '$lib/stores/recentlyPlayed';
-	import HomeRail from '$lib/components/HomeRail.svelte';
 	import GameCard from '$lib/components/GameCard.svelte';
 	import Cloak from '$lib/components/Cloak.svelte';
 	import Icon from '@iconify/svelte';
@@ -117,6 +116,21 @@
 		};
 	}).filter((r) => r.count >= 6).slice(0, MAX_CATEGORY_ROWS);
 
+	// Consolidated rails: instead of a vertical stack of titled rows, ONE tabbed row.
+	// Each tab is a category; selecting it shows that row's games below. Keyed by
+	// label (not index) so async-loaded rows (recent/favorites/community) can't shift
+	// the selection. Empty rows are dropped.
+	$: railTabs = [
+		{ label: 'Popular', href: '/g', items: popular },
+		...(recent.length ? [{ label: 'Continue Playing', href: undefined, items: recent }] : []),
+		...(favorites.length ? [{ label: 'Your Favorites', href: undefined, items: favorites }] : []),
+		{ label: 'Apps', href: '/apps', items: apps },
+		...(community.length ? [{ label: 'Community', href: '/ai/gallery', items: community }] : []),
+		...rails.map((r) => ({ label: r.label, href: `/g?tag=${encodeURIComponent(r.tag)}`, items: r.games }))
+	].filter((t) => t.items && t.items.length);
+	let activeLabel = 'Popular';
+	$: activeRail = railTabs.find((t) => t.label === activeLabel) || railTabs[0];
+
 	// The full library, pinned games first then the rest, so you can scroll to the
 	// bottom of the home page and reach EVERY game, not just the capped rails above.
 	$: allGames = (() => {
@@ -165,54 +179,73 @@
 	<!-- HERO: stock daisyUI hero with the wordmark + tagline. -->
 	<section class="kz-wide pb-8 pt-8 md:pt-12">
 		<div class="hero rounded-box bg-base-200">
-			<div class="hero-content flex-col items-start gap-6 py-10 sm:flex-row sm:items-center sm:gap-8">
-				<img src="/logo.png" alt="" class="h-24 w-24 flex-none rounded-box object-contain sm:h-28 sm:w-28" />
-				<div class="max-w-2xl">
-					<h1 class="text-4xl font-bold tracking-tight sm:text-6xl"><Cloak text={host} /></h1>
-					<p class="py-4 text-lg leading-relaxed opacity-70 sm:text-xl">
-						Enjoy free, fast, and safe gaming and browsing.
-					</p>
-					<a href="#games" class="btn btn-primary">
-						<Icon icon="mdi:gamepad-variant" class="text-lg" />
-						Browse {games.length}+ games
-					</a>
+			<div class="hero-content w-full flex-col gap-8 py-10 lg:flex-row lg:items-stretch lg:justify-between">
+				<!-- Left: wordmark + tagline + primary CTA -->
+				<div class="flex items-center gap-6">
+					<img src="/logo.png" alt="" class="h-24 w-24 flex-none rounded-box object-contain sm:h-28 sm:w-28" />
+					<div class="max-w-xl">
+						<h1 class="text-4xl font-bold tracking-tight sm:text-6xl"><Cloak text={host} /></h1>
+						<p class="py-4 text-lg leading-relaxed opacity-70 sm:text-xl">
+							Enjoy free, fast, and safe gaming and browsing.
+						</p>
+						<a href="#games" class="btn btn-primary">
+							<Icon icon="mdi:gamepad-variant" class="text-lg" />
+							Browse {games.length}+ games
+						</a>
+					</div>
+				</div>
+
+				<!-- Right: quick-access destinations as daisyUI buttons in a card -->
+				<div class="card w-full bg-base-100 shadow lg:max-w-sm">
+					<div class="card-body gap-1 p-3">
+						{#each quickActions as q}
+							<a href={q.href} class="btn btn-ghost h-auto min-h-0 justify-start gap-3 py-2 normal-case">
+								<Icon icon={q.icon} class="text-xl text-primary" />
+								<span class="flex flex-col items-start">
+									<span class="text-sm font-semibold leading-tight">{q.label}</span>
+									<span class="text-xs font-normal opacity-60">{q.sub}</span>
+								</span>
+							</a>
+						{/each}
+					</div>
 				</div>
 			</div>
 		</div>
-
-		<!-- Quick access to the core destinations -->
-		<div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-			{#each quickActions as q}
-				<a href={q.href} class="card bg-base-200 transition-colors hover:bg-base-300">
-					<div class="card-body flex-row items-center gap-3 p-4">
-						<Icon icon={q.icon} class="text-2xl text-primary" />
-						<span class="min-w-0">
-							<span class="block text-sm font-semibold leading-tight">{q.label}</span>
-							<span class="block truncate text-xs opacity-60">{q.sub}</span>
-						</span>
-					</div>
-				</a>
-			{/each}
-		</div>
 	</section>
 
-	<!-- RAILS: games lead (popular/continue/favorites), then apps, community, categories -->
+	<!-- RAILS: every category folded into ONE tabbed row — pick a tab to see that row. -->
 	<div class="kz-wide flex flex-col gap-9 scroll-mt-24 pb-16 md:gap-11" id="games">
-		<HomeRail title="Popular" viewMoreHref="/g" items={popular} />
+		<section>
+			<!-- Tab strip: one tab per category (daisyUI tabs). -->
+			<div role="tablist" class="tabs tabs-boxed mb-4 flex-wrap justify-start gap-1 bg-base-200 p-1">
+				{#each railTabs as t (t.label)}
+					<button
+						type="button"
+						role="tab"
+						class="tab {activeRail?.label === t.label ? 'tab-active' : ''}"
+						on:click={() => (activeLabel = t.label)}
+					>
+						{t.label}
+					</button>
+				{/each}
+			</div>
 
-		{#if recent.length}
-			<HomeRail title="Continue playing" items={recent} />
-		{/if}
-		{#if favorites.length}
-			<HomeRail title="Your favorites" items={favorites} />
-		{/if}
-
-		<HomeRail title="Apps" viewMoreHref="/apps" items={apps} />
-		<HomeRail title="Community creations" viewMoreHref="/ai/gallery" items={community} />
-
-		{#each rails as r (r.label)}
-			<HomeRail title={r.label} viewMoreHref={`/g?tag=${encodeURIComponent(r.tag)}`} items={r.games} />
-		{/each}
+			{#if activeRail}
+				<div class="mb-3 flex items-center justify-between">
+					<h2 class="text-2xl font-bold">{activeRail.label}</h2>
+					{#if activeRail.href}
+						<a href={activeRail.href} class="btn btn-ghost btn-sm">View more</a>
+					{/if}
+				</div>
+				<div class="no-scrollbar flex gap-3 overflow-x-auto pb-2">
+					{#each activeRail.items as g (g.href)}
+						<div class="w-36 flex-none sm:w-44">
+							<GameCard title={g.title} image={g.image} href={g.href} />
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</section>
 
 		<!-- ALL GAMES: the full library in one grid so you can scroll to the very
 		     bottom and reach every game. Filter box narrows the 400+ tiles. -->
@@ -221,7 +254,7 @@
 				<h2 class="text-2xl font-bold capitalize">All games <span class="text-base font-semibold opacity-50">({allGames.length})</span></h2>
 				<label class="input input-bordered flex w-full items-center gap-2 sm:w-72">
 					<Icon icon="mdi:magnify" class="text-lg opacity-50" />
-					<input type="text" bind:value={allQuery} placeholder="Filter all games…" class="grow" />
+					<input type="text" bind:value={allQuery} placeholder="Filter all games…" class="grow bg-transparent" />
 				</label>
 			</div>
 

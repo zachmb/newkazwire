@@ -17,17 +17,15 @@
 	}
 </script>
 
-<!-- Stock daisyUI image-full card used as a game thumbnail tile. -->
+<!-- Normal daisyUI card: full-brightness image with the title in a compact bar below. -->
 <a
 	{href}
-	class="card image-full h-full w-full bg-base-300 shadow-sm transition-shadow hover:shadow-lg"
+	class="card h-full w-full overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg"
 	aria-label={title}
 >
-	<figure>
-		<img src={image} alt={title} loading="lazy" decoding="async" class="h-full w-full object-cover" />
-	</figure>
+	<figure class="relative">
+		<img src={image} alt={title} loading="lazy" decoding="async" class="aspect-video w-full object-cover" />
 
-	<div class="card-body justify-end p-2.5">
 		<!-- Favorite -->
 		<div class="card-actions absolute right-2 top-2 justify-end">
 			<button
@@ -39,9 +37,11 @@
 				<Icon icon={isFavorite ? 'mdi:heart' : 'mdi:heart-outline'} class="text-lg {isFavorite ? 'text-error' : ''}" />
 			</button>
 		</div>
+	</figure>
 
-		{#if showTitle}
+	{#if showTitle}
+		<div class="card-body p-2.5">
 			<h2 class="card-title truncate text-[13px] font-semibold leading-tight">{title}</h2>
-		{/if}
-	</div>
+		</div>
+	{/if}
 </a>

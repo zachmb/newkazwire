@@ -116,51 +116,48 @@
 
 <div class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
 	<!-- Hero -->
-	<div class="hero rounded-box bg-neutral text-neutral-content">
-		<div class="hero-content py-12 text-center sm:py-16">
-			<div class="max-w-xl">
-				<div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-xl bg-base-content/10">
-					<Icon icon="mdi:web-plus" class="text-3xl" />
-				</div>
-				<h1 class="text-4xl font-bold sm:text-5xl">Add your own link</h1>
-				<p class="mx-auto mt-4 max-w-xl text-lg opacity-80">
-					Put the whole site on <em>your</em> domain. Point it at us and it goes live in about a
-					minute. HTTPS included, free.
-				</p>
-				{#if count > 0}
-					<div class="badge badge-lg mt-6 gap-2">
-						<Icon icon="mdi:earth" class="text-lg text-primary" />
-						{count.toLocaleString()} community {count === 1 ? 'mirror' : 'mirrors'} online
-					</div>
-				{/if}
-			</div>
+	<div class="text-center">
+		<div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-box bg-primary/10 text-primary">
+			<Icon icon="mdi:web-plus" class="text-3xl" />
 		</div>
+		<h1 class="text-4xl font-bold sm:text-5xl">Add your own link</h1>
+		<p class="mx-auto mt-4 max-w-xl text-lg text-base-content/70">
+			Put the whole site on <em>your</em> domain. Point it at us and it goes live in about a
+			minute. HTTPS included, free.
+		</p>
+		{#if count > 0}
+			<div class="badge badge-secondary badge-lg mt-6 gap-2">
+				<Icon icon="mdi:earth" class="text-lg" />
+				{count.toLocaleString()} community {count === 1 ? 'mirror' : 'mirrors'} online
+			</div>
+		{/if}
 	</div>
 
 	<!-- Steps -->
-	<div class="mt-10 grid gap-5 sm:grid-cols-3">
+	<ul class="steps steps-vertical mt-10 w-full">
 		{#each steps as s, i}
-			<div class="card bg-base-200">
-				<div class="card-body">
-					<div class="flex items-center justify-between">
-						<div class="grid h-12 w-12 place-items-center rounded-xl bg-primary/15 text-primary">
+			<li class="step" data-content={i + 1}>
+				<div class="card w-full bg-base-200 text-left">
+					<div class="card-body flex-row items-start gap-4">
+						<div class="grid h-12 w-12 shrink-0 place-items-center rounded-box bg-primary/10 text-primary">
 							<Icon icon={s.icon} class="text-2xl" />
 						</div>
-						<span class="badge badge-neutral badge-lg">{i + 1}</span>
+						<div>
+							<h3 class="card-title text-lg">{s.title}</h3>
+							<p class="text-sm leading-relaxed text-base-content/70">{s.body}</p>
+						</div>
 					</div>
-					<h3 class="card-title text-lg">{s.title}</h3>
-					<p class="text-sm leading-relaxed text-base-content/70">{s.body}</p>
 				</div>
-			</div>
+			</li>
 		{/each}
-	</div>
+	</ul>
 
 	<!-- DNS record helper -->
-	<div class="card mt-6 bg-base-100 shadow-xl">
+	<div class="card mt-6 bg-base-100 shadow">
 		<div class="card-body">
-			<div class="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-base-content/50">
+			<h2 class="card-title gap-2 text-base">
 				<Icon icon="mdi:table" /> The DNS record to add
-			</div>
+			</h2>
 			<div class="overflow-x-auto">
 				<table class="table">
 					<thead>
@@ -176,7 +173,7 @@
 							<td>@</td>
 							<td>
 								<span class="inline-flex items-center gap-2">
-									{#if mounted}<span>{serverIp}</span>{:else}<span class="text-base-content/40">…</span>{/if}
+									{#if mounted}<kbd class="kbd">{serverIp}</kbd>{:else}<kbd class="kbd text-base-content/40">…</kbd>{/if}
 									<button
 										type="button"
 										on:click={copyIp}
@@ -195,7 +192,7 @@
 							<td>www</td>
 							<td>
 								<span class="inline-flex items-center gap-2">
-									{#if mounted}<span>{serverIp}</span>{:else}<span class="text-base-content/40">…</span>{/if}
+									{#if mounted}<kbd class="kbd">{serverIp}</kbd>{:else}<kbd class="kbd text-base-content/40">…</kbd>{/if}
 									<button
 										type="button"
 										on:click={copyIp}
@@ -218,8 +215,8 @@
 	<!-- Add form -->
 	<form class="card mt-8 bg-base-200" on:submit|preventDefault={submit}>
 		<div class="card-body">
-			<label class="label" for="domain-input"><span class="label-text text-lg font-bold">Your domain</span></label>
-			<div class="flex flex-col gap-3 sm:flex-row">
+			<h2 class="card-title">Your domain</h2>
+			<div class="join w-full flex-col sm:flex-row">
 				<input
 					id="domain-input"
 					bind:value={domain}
@@ -227,12 +224,12 @@
 					autocomplete="off"
 					autocapitalize="off"
 					spellcheck="false"
-					class="input input-bordered flex-1 font-mono"
+					class="input input-bordered join-item flex-1 font-mono"
 				/>
 				<button
 					type="submit"
 					disabled={submitting || !/^\S+\.\S{2,}$/.test(domain.trim().replace(/^[a-z]+:\/\//i, '').replace(/[/?#].*$/, ''))}
-					class="btn btn-primary"
+					class="btn btn-primary join-item"
 				>
 					{#if submitting}
 						<span class="loading loading-spinner loading-sm"></span> Adding…
@@ -285,11 +282,13 @@
 				</div>
 			{/if}
 
-			<p class="mt-4 flex items-start gap-2 text-xs leading-relaxed text-base-content/50">
-				<Icon icon="mdi:information-outline" class="mt-0.5 shrink-0" />
-				Only add domains you own. HTTPS is issued automatically the first time someone visits. DNS changes can take a
-				few minutes to spread. Keep it legal: no illegal or abusive content.
-			</p>
+			<div class="alert mt-4 text-xs">
+				<Icon icon="mdi:information-outline" class="shrink-0 text-base" />
+				<span class="leading-relaxed">
+					Only add domains you own. HTTPS is issued automatically the first time someone visits. DNS changes can take a
+					few minutes to spread. Keep it legal: no illegal or abusive content.
+				</span>
+			</div>
 		</div>
 	</form>
 </div>

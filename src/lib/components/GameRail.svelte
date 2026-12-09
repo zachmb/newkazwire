@@ -79,12 +79,15 @@
 	{#each sortedGames as game}
 		<a
 			href={game.href}
-			class="card image-full h-[140px] w-full flex-shrink-0 bg-base-100 shadow-sm transition-shadow hover:shadow-md"
+			class="card w-full flex-shrink-0 overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-md"
 			title={game.title}
 		>
 			<figure>
-				<img src={game.image} alt={game.title} class="h-full w-full object-cover" loading="lazy" />
+				<img src={game.image} alt={game.title} class="h-[120px] w-full object-cover" loading="lazy" />
 			</figure>
+			<div class="card-body p-2">
+				<h3 class="card-title truncate text-[13px] font-semibold leading-tight">{game.title}</h3>
+			</div>
 		</a>
 	{/each}
 </div>

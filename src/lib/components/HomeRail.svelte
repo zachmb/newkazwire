@@ -30,24 +30,24 @@
 			<div class="no-scrollbar -mx-1 flex flex-row justify-start gap-x-4 overflow-x-auto scroll-smooth px-1 pb-6 pt-2">
 				{#each items as item (item.href)}
 					<a
-						class="card image-full h-40 w-[18rem] flex-none bg-base-300 shadow-sm transition-shadow hover:shadow-lg"
+						class="card w-[18rem] flex-none overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg"
 						href={item.href}
 						title={item.title}
 					>
 						<figure>
 							<img
-								class="h-full w-full object-cover"
+								class="h-40 w-full object-cover"
 								loading="lazy"
 								src={item.image}
 								alt={item.title}
 							/>
 						</figure>
-						<div class="card-body justify-end gap-0.5 p-3">
-							<h3 class="card-title text-lg leading-tight">
+						<div class="card-body gap-0.5 p-3">
+							<h3 class="card-title truncate text-base leading-tight">
 								{#if cloak}<Cloak text={item.title} />{:else}{item.title}{/if}
 							</h3>
 							{#if item.subtitle}
-								<p class="line-clamp-1 text-sm opacity-80">{item.subtitle}</p>
+								<p class="line-clamp-1 text-sm opacity-70">{item.subtitle}</p>
 							{/if}
 						</div>
 					</a>
