@@ -63,7 +63,11 @@
 				result = { ok: true, status: data.status, message: data.message, domain: data.domain };
 				if (data.status === 'added') count += 1;
 			} else {
-				result = { ok: false, status: 'error', message: data.error || 'Something went wrong.' };
+				result = {
+					ok: false,
+					status: 'error',
+					message: data.message || data.error || 'Couldn’t add that right now. Try again in a bit.'
+				};
 			}
 		} catch {
 			result = { ok: false, status: 'error', message: 'Network error. Try again.' };

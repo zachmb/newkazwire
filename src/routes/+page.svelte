@@ -205,7 +205,7 @@
 				<div class="flex items-center gap-6">
 					<img src="/logo.png" alt="" class="h-24 w-24 flex-none rounded-box object-contain sm:h-28 sm:w-28" />
 					<div class="max-w-xl">
-						<h1 class="text-4xl font-bold tracking-tight sm:text-6xl"><Cloak text={host} /></h1>
+						<h1 class="text-4xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-6xl"><Cloak text={host} /></h1>
 						<p class="py-4 text-lg leading-relaxed opacity-70 sm:text-xl">
 							Enjoy free, fast, and safe gaming and browsing.
 						</p>

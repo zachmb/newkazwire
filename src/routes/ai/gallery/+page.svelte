@@ -157,8 +157,8 @@
 				{:else}
 					<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
 						{#each shownGames as game}
-							<a href="/ai/user-g/{game.id}" class="card bg-base-200 border border-base-300">
-								<figure class="relative aspect-video bg-black">
+							<a href="/ai/user-g/{game.id}" class="card overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg">
+								<figure class="relative aspect-video bg-base-300">
 									<img
 										src={coverFor(game)}
 										alt={game.title}

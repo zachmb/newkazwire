@@ -3,7 +3,7 @@
 	import Icon from '@iconify/svelte';
 	import { page } from '$app/stores';
 	import { isSearchOpen, searchQuery } from '$lib/stores/search';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Cloak from '$lib/components/Cloak.svelte';
 	import { brandTileMerged } from '$lib/stores/brandTile';
 	import { siteName } from '$lib/utils/siteName';
@@ -48,6 +48,25 @@
 		if (href === '/' || href === '/ai') return pathname === href;
 		return pathname === href || pathname.startsWith(href + '/');
 	};
+
+	// Sliding orange selector behind the active nav link — same treatment as the home
+	// category-tab picker. Measures the active link and an absolute indicator glides to
+	// it (CSS transition) whenever the route changes.
+	let navEls: HTMLAnchorElement[] = [];
+	let navInd = { left: 0, width: 0, ready: false };
+	function updateNavInd() {
+		const i = links.findIndex((l) => isActive(l.href, $page.url.pathname));
+		const el = i >= 0 ? navEls[i] : null;
+		if (el) navInd = { left: el.offsetLeft, width: el.offsetWidth, ready: true };
+		else navInd = { ...navInd, ready: false }; // not on a nav page -> hide the pill
+	}
+	$: $page.url.pathname, tick().then(updateNavInd);
+	onMount(() => {
+		updateNavInd();
+		const onResize = () => updateNavInd();
+		window.addEventListener('resize', onResize);
+		return () => window.removeEventListener('resize', onResize);
+	});
 </script>
 
 <header class="sticky top-0 z-50 border-b border-base-300 bg-base-200">
@@ -67,6 +86,19 @@
 							</a>
 						</li>
 					{/each}
+					<div class="divider my-1"></div>
+					<li>
+						<a href="/account" class={isActive('/account', $page.url.pathname) ? 'active' : ''}>
+							<Icon icon="mdi:account-circle" class="text-lg" />
+							<Cloak text="Account" />
+						</a>
+					</li>
+					<li>
+						<a href="/settings" class={isActive('/settings', $page.url.pathname) ? 'active' : ''}>
+							<Icon icon="mdi:cog" class="text-lg" />
+							<Cloak text="Settings" />
+						</a>
+					</li>
 				</ul>
 			</div>
 
@@ -110,23 +142,27 @@
 		{/if}
 
 		<div class="navbar-end w-auto flex-none gap-1">
-			<!-- Desktop links -->
-			<ul class="menu menu-horizontal hidden gap-1 lg:flex lg:flex-row lg:flex-nowrap lg:items-center">
-				{#each links as l}
-					<li>
-						<a
-							href={l.href}
-							title={l.label}
-							class={isActive(l.href, $page.url.pathname) ? 'active' : ''}
-						>
-							<Icon icon={l.icon} class="text-lg" />
-							<!-- Labels only at 2xl+. Below that the row is tight and would overflow
-							     the search box, so the desktop links stay icon-only. -->
-							<span class="hidden 2xl:inline"><Cloak text={l.label} /></span>
-						</a>
-					</li>
+			<!-- Desktop links: relative row with an orange selector that slides to the
+			     active page (same animation as the home category tabs). -->
+			<div class="relative hidden items-center gap-1 lg:flex">
+				<div
+					class="pointer-events-none absolute bottom-1 top-1 rounded-btn bg-primary transition-all duration-300 ease-out {navInd.ready ? 'opacity-100' : 'opacity-0'}"
+					style="left: {navInd.left}px; width: {navInd.width}px;"
+				></div>
+				{#each links as l, i}
+					<a
+						href={l.href}
+						title={l.label}
+						bind:this={navEls[i]}
+						class="relative z-10 flex items-center gap-2 rounded-btn px-3 py-2 text-sm font-semibold transition-colors {isActive(l.href, $page.url.pathname) ? 'text-primary-content' : 'opacity-70 hover:opacity-100'}"
+					>
+						<Icon icon={l.icon} class="text-lg" />
+						<!-- Labels only at 2xl+. Below that the row is tight and would overflow
+						     the search box, so the desktop links stay icon-only. -->
+						<span class="hidden 2xl:inline"><Cloak text={l.label} /></span>
+					</a>
 				{/each}
-			</ul>
+			</div>
 
 			<!-- Create CTA (always visible, prominent): make your own game with AI -->
 			<a href="/ai" class="btn btn-secondary btn-sm sm:btn-md" title="Make your own game with AI">
