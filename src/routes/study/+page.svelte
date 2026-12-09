@@ -76,6 +76,21 @@
 		}
 	}
 
+	// A stale worker also leaves a stale CACHE STORAGE behind, and that cached copy of
+	// /baremux/index.mjs (or uv.*) is exactly what makes import() throw "Importing a
+	// module script failed". Purge every proxy cache so the next start re-fetches a
+	// matched, current asset set. Keep this separate from the versioned-SW check above
+	// so a hard-reset path can call it unconditionally.
+	async function purgeProxyCaches(): Promise<void> {
+		try {
+			if (!('caches' in window)) return;
+			const keys = await caches.keys();
+			await Promise.all(keys.map((k) => caches.delete(k).catch(() => false)));
+		} catch {
+			/* best-effort */
+		}
+	}
+
 	// One-time setup: pick the Wisp transport via bare-mux BEFORE the UV service
 	// worker is registered, then register the SW under the cloaked scope.
 	let started: Promise<void> | null = null;
@@ -86,6 +101,7 @@
 				throw new Error('service workers are not supported in this browser');
 			}
 			await cleanupStaleSW();
+			await purgeProxyCaches();
 			await loadUVConfig();
 			const cfg = (window as any).__uv$config;
 
@@ -127,9 +143,20 @@
 				});
 			}
 		})();
-		started = run.catch((e: any) => {
+		started = run.catch(async (e: any) => {
 			started = null; // allow a retry
-			error = 'Could not start the private browser: ' + (e?.message || e);
+			// A failed module import is almost always a stale service worker / cached
+			// module. Hard-reset EVERYTHING (unregister every worker, not just the
+			// version-mismatched ones, plus purge caches) so the user's NEXT click
+			// starts from a clean slate.
+			try {
+				const regs = await navigator.serviceWorker.getRegistrations();
+				await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
+			} catch {
+				/* best-effort */
+			}
+			await purgeProxyCaches();
+			error = 'Could not start the private browser: ' + (e?.message || e) + ' — tap again to retry.';
 			throw e;
 		});
 		return started;

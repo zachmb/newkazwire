@@ -47,11 +47,11 @@
 <svelte:window on:keydown={onKeydown} />
 
 {#if $isSearchOpen}
-	<div class="modal modal-open modal-top z-[9999]" transition:fade={{ duration: 150 }} role="dialog">
-		<div class="modal-box flex max-h-screen w-full max-w-5xl flex-col rounded-t-none p-0" transition:fly={{ y: -16, duration: 200 }}>
-			<!-- Search header -->
-			<div class="flex items-center gap-3 border-b border-base-300 px-4 py-4 sm:px-6">
-				<Icon icon="mdi:magnify" class="h-6 w-6 flex-none opacity-40" />
+	<div class="fixed inset-0 z-[9999] flex flex-col bg-black/70 backdrop-blur-sm" transition:fade={{ duration: 150 }}>
+		<!-- Search header -->
+		<div class="border-b border-white/10 bg-base-100" transition:fly={{ y: -16, duration: 200 }}>
+			<div class="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-4 sm:px-6">
+				<Icon icon="mdi:magnify" class="h-6 w-6 flex-none text-base-content/40" />
 				<!-- svelte-ignore a11y-autofocus -->
 				<input
 					type="text"
@@ -61,55 +61,59 @@
 					autofocus
 					autocomplete="off"
 					spellcheck="false"
-					class="input input-ghost min-w-0 flex-1 px-0 text-xl font-bold focus:outline-none sm:text-2xl"
+					class="min-w-0 flex-1 bg-transparent text-xl font-bold text-base-content placeholder:font-semibold placeholder:text-base-content/30 focus:outline-none sm:text-2xl"
 				/>
 				{#if q}
-					<span class="badge badge-ghost hidden flex-none sm:inline-flex">
+					<span class="hidden flex-none text-sm font-bold text-base-content/40 sm:inline">
 						{matches.length} result{matches.length === 1 ? '' : 's'}
 					</span>
 					<button
-						class="btn btn-ghost btn-circle btn-sm"
+						class="grid h-8 w-8 flex-none place-items-center rounded-full text-base-content/50 transition hover:bg-base-200 hover:text-base-content"
 						on:click={() => ($searchQuery = '')}
 						aria-label="Clear search"
 					>
 						<Icon icon="mdi:close" class="h-5 w-5" />
 					</button>
 				{/if}
-				<button class="btn btn-outline btn-sm" on:click={close}>Esc</button>
-			</div>
-
-			<!-- Results -->
-			<div class="min-h-0 flex-1 overflow-y-auto">
-				<div class="w-full px-4 py-6 sm:px-6">
-					{#if !q}
-						<div class="flex flex-col items-center justify-center gap-3 py-24 text-center opacity-40">
-							<Icon icon="mdi:gamepad-variant" class="h-10 w-10" />
-							<p class="text-lg font-bold">Start typing to search {games.length} games</p>
-							<p class="text-sm">Search by title or category. Press Enter to open the top match.</p>
-						</div>
-					{:else if shown.length}
-						<div class="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-							{#each shown as g (g.href)}
-								<div class="aspect-square" on:click={close} on:keydown role="none">
-									<GameCard title={g.title} image={g.image} href={g.href} />
-								</div>
-							{/each}
-						</div>
-						{#if matches.length > shown.length}
-							<p class="mt-6 text-center text-sm font-semibold opacity-40">
-								Showing {shown.length} of {matches.length}. Keep typing to narrow it down.
-							</p>
-						{/if}
-					{:else}
-						<div class="flex flex-col items-center justify-center gap-3 py-24 text-center opacity-60">
-							<Icon icon="mdi:magnify-close" class="h-10 w-10" />
-							<p class="text-lg font-bold">No games match “{$searchQuery}”</p>
-							<p class="text-sm">Try a different title or category.</p>
-						</div>
-					{/if}
-				</div>
+				<button
+					class="flex-none rounded-full border border-base-content/10 px-3 py-1.5 text-xs font-bold text-base-content/60 transition hover:bg-base-200 hover:text-base-content"
+					on:click={close}
+				>
+					Esc
+				</button>
 			</div>
 		</div>
-		<div class="modal-backdrop" on:click={close} role="none"></div>
+
+		<!-- Results -->
+		<div class="min-h-0 flex-1 overflow-y-auto">
+			<div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+				{#if !q}
+					<div class="flex flex-col items-center justify-center gap-3 py-24 text-center text-base-content/40">
+						<Icon icon="mdi:gamepad-variant" class="h-10 w-10" />
+						<p class="text-lg font-bold">Start typing to search {games.length} games</p>
+						<p class="text-sm">Search by title or category. Press Enter to open the top match.</p>
+					</div>
+				{:else if shown.length}
+					<div class="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+						{#each shown as g (g.href)}
+							<div class="aspect-square" on:click={close} on:keydown role="none">
+								<GameCard title={g.title} image={g.image} href={g.href} />
+							</div>
+						{/each}
+					</div>
+					{#if matches.length > shown.length}
+						<p class="mt-6 text-center text-sm font-semibold text-base-content/40">
+							Showing {shown.length} of {matches.length}. Keep typing to narrow it down.
+						</p>
+					{/if}
+				{:else}
+					<div class="flex flex-col items-center justify-center gap-3 py-24 text-center text-base-content/50">
+						<Icon icon="mdi:magnify-close" class="h-10 w-10" />
+						<p class="text-lg font-bold text-base-content/70">No games match “{$searchQuery}”</p>
+						<p class="text-sm">Try a different title or category.</p>
+					</div>
+				{/if}
+			</div>
+		</div>
 	</div>
 {/if}
