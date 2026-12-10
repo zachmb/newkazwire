@@ -200,14 +200,12 @@
 
 			<!-- Create CTA (always visible, prominent): make your own game with AI -->
 			<a href="/ai" class="tooltip tooltip-secondary tooltip-bottom btn btn-secondary btn-sm sm:btn-md" data-tip="Make a game with AI" aria-label="Create a game">
-				<Icon icon="mdi:sparkles" class="text-lg" />
-				<span class="hidden sm:inline"><Cloak text="Create" /></span>
+				<Cloak text="Create" />
 			</a>
 
 			<!-- Private-browser CTA (always visible, prominent) -->
 			<a href="/study" class="tooltip tooltip-secondary tooltip-bottom btn btn-primary btn-sm sm:btn-md" data-tip="Private browser" aria-label="Private browser">
-				<Icon icon="mdi:shield-lock" class="text-lg" />
-				<span class="hidden sm:inline"><Cloak text="Browse" /></span>
+				<Cloak text="Browse" />
 			</a>
 
 			<!-- Discord CTA (always visible), to the right of the Study CTA -->
