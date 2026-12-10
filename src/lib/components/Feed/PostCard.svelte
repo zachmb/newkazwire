@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
 	import Icon from '@iconify/svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 	import { getUid, getPlayerName, setPlayerName, hasPlayerName } from '$lib/utils/streak';
 
 	type Reply = { id: string; uid: string; author: string; location?: string; text: string; createdAt: number | string; likes: number };
@@ -166,12 +167,10 @@
 		<!-- Avatar -->
 		<a
 			href="/u/{src.uid}"
-			class="avatar placeholder mt-0.5 shrink-0"
+			class="mt-0.5 shrink-0"
 			aria-label="View {src.author}'s profile"
 		>
-			<div class="w-11 rounded-full bg-primary text-primary-content">
-				<span class="text-lg font-bold">{initial}</span>
-			</div>
+			<Identicon seed={src.uid || src.author} class="w-11" />
 		</a>
 
 		<div class="min-w-0 flex-1">

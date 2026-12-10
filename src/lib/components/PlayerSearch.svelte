@@ -2,6 +2,7 @@
 	// Reusable player search: used on the account "Players" tab (and /players).
 	// Search creators by name and open their public profile at /u/{uid}.
 	import Icon from '@iconify/svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 
 	type Player = { uid: string; name: string; location?: string; gamesCreated: number; postsCount: number; commentsCount: number };
 
@@ -11,11 +12,6 @@
 	let searched = $state(false);
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 	let reqId = 0;
-
-	function initial(name: string | undefined): string {
-		const n = (name || '').trim();
-		return n ? n[0].toUpperCase() : '?';
-	}
 
 	async function runSearch(q: string) {
 		const trimmed = q.trim();
@@ -80,11 +76,7 @@
 					<li>
 						<a href="/u/{player.uid}" class="card card-compact bg-base-200 transition-colors hover:bg-base-300">
 							<div class="card-body flex-row items-center gap-4">
-								<div class="avatar avatar-placeholder">
-									<div class="w-12 rounded-full bg-primary text-primary-content">
-										<span class="text-lg font-bold">{initial(player.name)}</span>
-									</div>
-								</div>
+								<Identicon seed={player.uid || player.name} class="w-12" />
 								<div class="min-w-0 flex-1">
 									<div class="truncate font-bold text-base-content">{player.name}</div>
 									<div class="mt-0.5 flex flex-wrap items-center gap-2">

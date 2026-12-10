@@ -10,6 +10,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import Icon from '@iconify/svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 	import { getUid, getPlayerName, setPlayerName, hasPlayerName } from '$lib/utils/streak';
 
 	type Reply = {
@@ -202,11 +203,7 @@
 				<div class="card-body gap-0 p-5 sm:p-6">
 				<!-- Header: avatar + author + time -->
 				<div class="flex items-center gap-3">
-					<div class="avatar placeholder">
-						<div class="w-10 rounded-full bg-primary text-primary-content">
-							<span class="text-lg font-bold">{initial}</span>
-						</div>
-					</div>
+					<Identicon seed={item.creatorName} class="w-10" />
 					<div class="min-w-0 flex-1">
 						<div class="flex items-center gap-1.5 truncate text-sm font-bold text-base-content">
 							{item.creatorName}
@@ -323,10 +320,8 @@
 					<div class="mt-3 flex flex-col border-t border-base-300">
 						{#each replies as r (r.id)}
 							<div class="flex gap-2.5 border-b border-base-300/70 py-3 last:border-b-0">
-								<a href="/u/{r.uid}" class="avatar placeholder mt-0.5 shrink-0">
-									<div class="w-8 rounded-full bg-base-300 text-base-content/70">
-										<span class="text-sm font-bold">{(r.author?.trim()?.[0] || '?').toUpperCase()}</span>
-									</div>
+								<a href="/u/{r.uid}" class="mt-0.5 shrink-0">
+									<Identicon seed={r.uid || r.author} class="w-8" />
 								</a>
 								<div class="min-w-0 flex-1">
 									<div class="flex items-baseline gap-1.5 text-sm">

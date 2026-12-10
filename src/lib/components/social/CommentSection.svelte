@@ -18,6 +18,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 	import { getUid, getPlayerName, setPlayerName } from '$lib/utils/streak';
 
 	/**
@@ -272,11 +273,7 @@
 			</div>
 		{:else}
 			<div class="mb-2 flex items-center gap-2 text-sm text-base-content/60">
-				<div class="avatar avatar-placeholder">
-					<div class="w-7 rounded-full bg-primary/15 text-primary">
-						<span class="text-xs font-bold">{initial(getPlayerName())}</span>
-					</div>
-				</div>
+				<Identicon seed={getPlayerName()} class="w-7" />
 				<span>Commenting as <span class="font-bold text-base-content">{getPlayerName()}</span></span>
 				<button class="btn btn-ghost btn-xs ml-auto" on:click={() => (hasName = false)}>Change</button>
 			</div>
@@ -330,11 +327,7 @@
 				<li>
 					<!-- Top-level comment -->
 					<div class="chat chat-start">
-						<div class="avatar avatar-placeholder chat-image">
-							<div class="w-9 rounded-full bg-primary/15 text-primary">
-								<span class="text-sm font-bold">{initial(c.author)}</span>
-							</div>
-						</div>
+						<Identicon seed={c.uid || c.author} class="w-9 chat-image" />
 						<div class="chat-header flex flex-wrap items-center gap-x-2">
 							<a href="/u/{c.uid}" class="font-bold text-base-content hover:text-primary hover:underline">{c.author}</a>
 							{#if c.location}<span class="text-xs opacity-50">{c.location}</span>{/if}
@@ -395,11 +388,7 @@
 						<ul class="ml-8">
 							{#each c.replies as r (r.id)}
 								<li class="chat chat-start">
-									<div class="avatar avatar-placeholder chat-image">
-										<div class="w-7 rounded-full bg-primary/10 text-primary">
-											<span class="text-xs font-bold">{initial(r.author)}</span>
-										</div>
-									</div>
+									<Identicon seed={r.uid || r.author} class="w-7 chat-image" />
 									<div class="chat-header flex flex-wrap items-center gap-x-2">
 										<a href="/u/{r.uid}" class="font-bold text-base-content hover:text-primary hover:underline">{r.author}</a>
 										{#if r.location}<span class="text-xs opacity-50">{r.location}</span>{/if}

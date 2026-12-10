@@ -13,6 +13,7 @@
 -->
 <script lang="ts">
 	import Icon from '@iconify/svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 
 	type Profile = {
 		uid: string;
@@ -53,11 +54,6 @@
 	const games = $derived<Game[]>(data?.games ?? []);
 	const posts = $derived<Post[]>(data?.posts ?? []);
 	const notFound = $derived(!profile);
-
-	function initial(name: string | undefined): string {
-		const n = (name || '').trim();
-		return n ? n[0].toUpperCase() : '?';
-	}
 
 	function fmtDate(v: string | number | undefined): string {
 		if (!v && v !== 0) return '';
@@ -113,11 +109,7 @@
 		<!-- Header -->
 		<div class="card bg-base-100 shadow">
 			<div class="card-body flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-				<div class="avatar avatar-placeholder">
-					<div class="w-24 rounded-full bg-primary text-primary-content">
-						<span class="text-4xl font-bold">{initial(profile.name)}</span>
-					</div>
-				</div>
+				<Identicon seed={profile.uid || profile.name} class="w-24" />
 				<div class="min-w-0">
 					<h1 class="card-title truncate text-3xl">{profile.name}</h1>
 					<div class="mt-1 flex flex-wrap items-center justify-center gap-2 sm:justify-start">

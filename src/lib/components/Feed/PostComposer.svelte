@@ -12,6 +12,7 @@
 -->
 <script lang="ts">
 	import Icon from '@iconify/svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 	import { getUid, getPlayerName, setPlayerName } from '$lib/utils/streak';
 
 	type MyGame = { id: string; title: string };
@@ -183,10 +184,8 @@
 			<span>Anyone can post to the feed. Write a message, attach a game, and/or paste any link (https://…). Your post shows up in the scroll feed for everyone.</span>
 		</p>
 		<div class="flex gap-3">
-			<div class="avatar placeholder mt-1" aria-hidden="true">
-				<div class="w-11 rounded-full bg-primary/15 text-primary">
-					<Icon icon="lucide:user" class="h-5 w-5" />
-				</div>
+			<div class="mt-1" aria-hidden="true">
+				<Identicon seed={getPlayerName()} class="w-11" />
 			</div>
 
 			<div class="min-w-0 flex-1">

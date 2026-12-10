@@ -14,6 +14,7 @@
 	import ItemShop from '$lib/components/ItemShop.svelte';
 	import KazMarket from '$lib/components/KazMarket.svelte';
 	import PlayerSearch from '$lib/components/PlayerSearch.svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 
 	// ── Real identity (server-keyed, account-free) ──
 	let uid = '';
@@ -213,10 +214,8 @@
 					<div class="flex flex-col gap-6 sm:flex-row sm:items-center">
 
 						<!-- Avatar -->
-						<div class="avatar placeholder relative shrink-0">
-							<div class="w-24 rounded-full bg-neutral text-neutral-content ring ring-accent ring-offset-2 ring-offset-base-100">
-								<Icon icon="mdi:account-circle" class="h-full w-full" />
-							</div>
+						<div class="relative shrink-0">
+							<Identicon seed={uid || displayName} class="w-24 ring ring-accent ring-offset-2 ring-offset-base-100" />
 							<span class="badge badge-accent absolute -bottom-2 left-1/2 -translate-x-1/2 font-bold">
 								LVL {$userProfile.level}
 							</span>
@@ -564,11 +563,7 @@
 											</td>
 											<td>
 												<div class="flex items-center gap-3">
-													<div class="avatar placeholder">
-														<div class="w-9 rounded-full text-sm font-bold {isUser ? 'bg-primary text-primary-content' : 'bg-neutral/10 text-base-content/50'}">
-															<span>{(player.name || '??').substring(0, 2).toUpperCase()}</span>
-														</div>
-													</div>
+													<Identicon seed={player.name || 'Anonymous'} class="w-9" />
 													<span class="font-bold {isUser ? 'text-primary' : 'text-base-content'}">{player.name || 'Anonymous'}</span>
 													{#if isUser}<span class="badge badge-primary badge-sm">You</span>{/if}
 												</div>

@@ -207,7 +207,7 @@
 					<div class="max-w-xl">
 						<h1 class="text-4xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-6xl"><Cloak text={host} /></h1>
 						<p class="py-4 text-lg leading-relaxed opacity-70 sm:text-xl">
-							Enjoy free, fast, and safe gaming and browsing.
+							IYKYK ;)
 						</p>
 						<a href="#games" class="btn btn-primary">
 							<Icon icon="mdi:gamepad-variant" class="text-lg" />
@@ -218,11 +218,12 @@
 
 				<!-- Right: quick-access destinations grouped in a single card. The hero
 				     itself has no background now, so this is one box on the page bg. -->
-				<div class="card w-full bg-base-200 lg:max-w-sm">
+				<!-- Hidden in portrait (phones) but shown in landscape (chromebooks/tablets). -->
+				<div class="card w-full bg-base-200 portrait:hidden lg:max-w-sm">
 					<div class="card-body flex flex-col gap-1 p-3">
-						{#each quickActions as q}
+						{#each quickActions as q, i}
 							<a href={q.href} class="btn btn-ghost h-auto min-h-0 justify-start gap-3 py-2 normal-case">
-								<Icon icon={q.icon} class="text-xl text-primary" />
+								<Icon icon={q.icon} class="text-xl {i % 2 === 0 ? 'text-primary' : 'text-secondary'}" />
 								<span class="flex flex-col items-start">
 									<span class="text-sm font-semibold leading-tight">{q.label}</span>
 									<span class="text-xs font-normal opacity-60">{q.sub}</span>

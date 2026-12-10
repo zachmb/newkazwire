@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
+	import Identicon from '$lib/components/Identicon.svelte';
 
 	interface Entry {
 		name: string;
@@ -43,9 +44,6 @@
 		return '';
 	}
 
-	function initials(name: string): string {
-		return (name || '?').trim().charAt(0).toUpperCase() || '?';
-	}
 </script>
 
 <!--
@@ -104,11 +102,7 @@
 
 							<!-- Avatar (initial) -->
 							<td class="w-9">
-								<div class="avatar placeholder">
-									<div class="grid h-9 w-9 place-items-center rounded-full bg-primary/15 text-sm font-bold text-primary">
-										<span aria-hidden="true">{initials(entry.name)}</span>
-									</div>
-								</div>
+								<Identicon seed={entry.name} class="w-9" />
 							</td>
 
 							<!-- Name + subtitle -->
