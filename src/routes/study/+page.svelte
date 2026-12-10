@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
+	import { browser } from '$app/environment';
 	import Icon from '@iconify/svelte';
 	import Cloak from '$lib/components/Cloak.svelte';
 
@@ -9,6 +10,36 @@
 	let loading = false;
 	let browsing = false;
 	let error = '';
+
+	// Transport engine: 'curl' (libcurl.js, default — best for YouTube & most sites) or
+	// 'epoxy' (cloud-gaming mode — the transport GeForce NOW ran on). Persisted so it
+	// survives reloads; changing it tears down and re-inits the proxy with the new one.
+	let transportMode: 'curl' | 'epoxy' = 'curl';
+	if (browser) {
+		const saved = localStorage.getItem('kz-proxy-transport');
+		if (saved === 'epoxy' || saved === 'curl') transportMode = saved;
+	}
+	async function setTransportMode(mode: 'curl' | 'epoxy') {
+		if (mode === transportMode) return;
+		transportMode = mode;
+		try {
+			localStorage.setItem('kz-proxy-transport', mode);
+		} catch {
+			/* ignore */
+		}
+		// The transport is chosen once, before the SW registers, so switching it means a
+		// full teardown: unregister workers, purge caches, drop the started-promise, and
+		// reload so the next session inits on the new transport cleanly.
+		try {
+			const regs = await navigator.serviceWorker.getRegistrations();
+			await Promise.all(regs.map((r) => r.unregister().catch(() => false)));
+		} catch {
+			/* best-effort */
+		}
+		await purgeProxyCaches();
+		started = null;
+		location.reload();
+	}
 
 	// Bump on any change to the proxy asset set (uv.*/baremux/transport) so returning
 	// browsers can't run a STALE cached service worker against the new config. The
@@ -105,23 +136,23 @@
 			await loadUVConfig();
 			const cfg = (window as any).__uv$config;
 
-			// bare-mux + libcurl(Wisp) transport: set the transport first so the SW
-			// has a live connection the instant it takes control. The specifier is
-			// held in a variable + @vite-ignore so it stays a RUNTIME URL (served
-			// from static/baremux/), not something the bundler/TS tries to resolve.
-			//
-			// Transport = libcurl.js (static/curl/index.mjs), NOT epoxy. Epoxy's Rust
-			// `hyper` HTTP/2 client resets YouTube's stream with a PROTOCOL_ERROR
-			// (`Reset(StreamId(1), PROTOCOL_ERROR, Library)`) → UV "Internal Server
-			// Error"; it was unfixed across every epoxy 2.x build, and epoxy 3.x needs
-			// a bare-mux newer than any published (2.1.9). libcurl.js uses a different
-			// HTTP engine that loads YouTube fine while keeping Google/Reddit/Wikipedia/
-			// DuckDuckGo working. Same Wisp server (/w/); only the option key differs
-			// (libcurl wants `websocket`, epoxy wanted `wisp`).
+			// bare-mux transport, selected by the user (see `transportMode`). Both talk to
+			// the SAME Wisp server (/w/); they just differ in HTTP engine and option key:
+			//   • libcurl.js (static/curl/index.mjs, key `websocket`) — DEFAULT. Loads
+			//     YouTube/Google/Reddit fine. Epoxy's Rust hyper h2 client reset YouTube
+			//     with PROTOCOL_ERROR, which is why this is the default.
+			//   • epoxy (static/epoxy/index.mjs, key `wisp`) — "cloud gaming" mode. This is
+			//     the transport that ran GeForce NOW before the Nov-2026 swap; some WebRTC/
+			//     cloud apps init over it when they stall on libcurl. (Trades away YouTube.)
+			// The specifier is held in a variable + @vite-ignore so it stays a RUNTIME URL.
 			const baremuxUrl = v('/baremux/index.mjs');
 			const baremux: any = await import(/* @vite-ignore */ baremuxUrl);
 			const conn = new baremux.BareMuxConnection(v('/baremux/worker.js'));
-			await conn.setTransport(v('/curl/index.mjs'), [{ websocket: wispUrl() }]);
+			if (transportMode === 'epoxy') {
+				await conn.setTransport(v('/epoxy/index.mjs'), [{ wisp: wispUrl() }]);
+			} else {
+				await conn.setTransport(v('/curl/index.mjs'), [{ websocket: wispUrl() }]);
+			}
 
 			// Register the UV 3.x service worker under the cloaked scope (/edu/).
 			// updateViaCache:'none' makes the browser fetch the SW script AND its
@@ -297,6 +328,23 @@
 					<p class="max-w-md text-xs text-base-content/50">
 						Heads up: this hides the destination from your network, but the site can still see it's being accessed. Don't use it for anything sensitive.
 					</p>
+
+					<!-- Connection engine: libcurl (default, best for YouTube & most sites) vs
+					     epoxy (cloud-gaming mode, for GeForce NOW and other WebRTC apps). -->
+					<div class="mt-2 flex flex-col items-center gap-1">
+						<span class="text-xs font-semibold text-base-content/50">Connection engine</span>
+						<div role="tablist" class="tabs tabs-boxed">
+							<button type="button" class="tab {transportMode === 'curl' ? 'tab-active' : ''}" on:click={() => setTransportMode('curl')}>
+								Standard
+							</button>
+							<button type="button" class="tab {transportMode === 'epoxy' ? 'tab-active' : ''}" on:click={() => setTransportMode('epoxy')}>
+								Cloud gaming
+							</button>
+						</div>
+						<span class="max-w-xs text-center text-[11px] text-base-content/40">
+							{#if transportMode === 'epoxy'}Cloud-gaming mode — use for GeForce NOW and other game-streaming sites. YouTube may not load in this mode.{:else}Works for YouTube and most sites. Switch to Cloud gaming for GeForce NOW.{/if}
+						</span>
+					</div>
 				</div>
 			</div>
 		{/if}
