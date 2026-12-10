@@ -219,7 +219,7 @@
 				<!-- Right: a "Shortcuts" label over the quick-access card. Hidden in portrait
 				     (phones), shown in landscape (chromebooks/tablets). -->
 				<div class="w-full portrait:hidden lg:max-w-sm">
-					<p class="pb-2 text-lg font-semibold text-white sm:text-xl">Shortcuts</p>
+					<p class="pb-2 text-lg font-semibold text-base-content sm:text-xl">Shortcuts</p>
 					<div class="card w-full overflow-hidden bg-base-200">
 						<div class="card-body flex flex-col gap-0 p-0">
 						{#each quickActions as q, i}

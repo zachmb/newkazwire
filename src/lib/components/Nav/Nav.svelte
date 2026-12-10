@@ -199,12 +199,12 @@
 			</div>
 
 			<!-- Create CTA (always visible, prominent): make your own game with AI -->
-			<a href="/ai" class="tooltip tooltip-secondary tooltip-bottom btn btn-secondary btn-sm sm:btn-md" data-tip="Make a game with AI" aria-label="Create a game">
+			<a href="/ai" class="tooltip tooltip-secondary tooltip-bottom btn btn-secondary btn-sm !inline-flex items-center justify-center sm:btn-md" data-tip="Make a game with AI" aria-label="Create a game">
 				<Cloak text="Create" />
 			</a>
 
 			<!-- Private-browser CTA (always visible, prominent) -->
-			<a href="/study" class="tooltip tooltip-secondary tooltip-bottom btn btn-primary btn-sm sm:btn-md" data-tip="Private browser" aria-label="Private browser">
+			<a href="/study" class="tooltip tooltip-secondary tooltip-bottom btn btn-primary btn-sm !inline-flex items-center justify-center sm:btn-md" data-tip="Private browser" aria-label="Private browser">
 				<Cloak text="Browse" />
 			</a>
 
