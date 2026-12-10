@@ -33,6 +33,15 @@
 		const r = searchBarEl.getBoundingClientRect();
 		searchOrigin.set({ top: r.top, left: r.left, width: r.width, height: r.height });
 	}
+	// Mobile hamburger menu — fully controlled so a second tap closes it (daisyUI's
+	// focus-based dropdown stays open on re-tap because the button is still focused).
+	let menuOpen = false;
+	function toggleMenu(e: MouseEvent) {
+		menuOpen = !menuOpen;
+		// Drop focus on close so daisyUI's focus-within CSS can't re-open it.
+		if (!menuOpen) (e.currentTarget as HTMLElement)?.blur();
+	}
+
 	function openSearch() {
 		captureOrigin();
 		isSearchOpen.set(true);
@@ -79,15 +88,29 @@
 	});
 </script>
 
+<!-- Any tap outside the hamburger button closes the mobile menu (the button itself
+     stops propagation so its toggle still works). -->
+<svelte:window on:click={() => (menuOpen = false)} />
+
 <header class="sticky top-0 z-50 border-b border-base-300 bg-base-200">
 	<nav class="navbar mx-auto max-w-[1800px] gap-2 px-3 sm:px-5">
 		<div class="navbar-start w-auto flex-none gap-1">
-			<!-- Mobile dropdown menu -->
-			<div class="dropdown lg:hidden">
-				<div tabindex="0" role="button" class="btn btn-ghost btn-circle" aria-label="Menu">
-					<Icon icon="mdi:menu" class="text-2xl" />
-				</div>
-				<ul class="menu dropdown-content menu-sm z-[60] mt-3 w-56 rounded-box bg-base-100 p-2 shadow">
+			<!-- Mobile dropdown menu (controlled: re-tap closes) -->
+			<div class="dropdown lg:hidden" class:dropdown-open={menuOpen}>
+				<button
+					type="button"
+					class="btn btn-ghost btn-circle"
+					aria-label="Menu"
+					aria-expanded={menuOpen}
+					on:click|stopPropagation={toggleMenu}
+				>
+					<Icon icon={menuOpen ? 'mdi:close' : 'mdi:menu'} class="text-2xl" />
+				</button>
+				{#if menuOpen}
+				<ul
+					class="menu dropdown-content menu-sm z-[60] mt-3 w-56 rounded-box bg-base-100 p-2 shadow"
+					on:click={() => (menuOpen = false)}
+				>
 					{#each links as l}
 						<li>
 							<a href={l.href} class={isActive(l.href, $page.url.pathname) ? 'active' : ''}>
@@ -110,6 +133,7 @@
 						</a>
 					</li>
 				</ul>
+				{/if}
 			</div>
 
 			{#if !$brandTileMerged}
