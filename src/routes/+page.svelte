@@ -222,8 +222,10 @@
 				<div class="card w-full bg-base-200 portrait:hidden lg:max-w-sm">
 					<div class="card-body flex flex-col gap-1 p-3">
 						{#each quickActions as q, i}
-							<a href={q.href} class="btn btn-ghost h-auto min-h-0 justify-start gap-3 py-2 normal-case">
-								<Icon icon={q.icon} class="text-xl {i % 2 === 0 ? 'text-primary' : 'text-secondary'}" />
+							<a
+								href={q.href}
+								class="btn h-auto min-h-0 justify-start py-2 normal-case {i === 1 || i === 3 ? 'btn-secondary' : 'btn-ghost'}"
+							>
 								<span class="flex flex-col items-start">
 									<span class="text-sm font-semibold leading-tight">{q.label}</span>
 									<span class="text-xs font-normal opacity-60">{q.sub}</span>
