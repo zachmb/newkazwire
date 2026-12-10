@@ -210,7 +210,7 @@
 			{/if}
 
 			<!-- Account -->
-			<a href="/account" class="tooltip tooltip-secondary tooltip-bottom btn btn-ghost btn-circle" aria-label="Account" data-tip="Account">
+			<a href="/account" class="tooltip tooltip-secondary tooltip-bottom btn btn-ghost btn-circle !inline-flex items-center justify-center" aria-label="Account" data-tip="Account">
 				<Icon icon="ri:account-circle-fill" class="text-2xl" />
 			</a>
 		</div>

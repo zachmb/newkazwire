@@ -4,7 +4,6 @@
 	import { goto } from '$app/navigation';
 	import Icon from '@iconify/svelte';
 	import { config } from '$lib/config';
-	import GameRail from '$lib/components/GameRail.svelte';
 	import { games } from '$lib/data/games';
 	import { getCDNImageUrl, CDN_BASE_URL } from '$lib/utils/cdn';
 	import { localAiGames, type LocalAiGame } from '$lib/stores/localAiGames';
@@ -111,11 +110,6 @@
 
 	let remixId = $page.url.searchParams.get('remix');
 	let sourceGame = remixId ? games.find((g) => g.href.endsWith(`/${remixId}`)) : null;
-
-	$: mappedGames = games.map((g) => ({
-		...g,
-		image: getCDNImageUrl(g.image)
-	}));
 
 	let streamProgress = 0; // rough char count for a live progress feel
 	let fixStatus = ''; // shown while the auto-fix loop repairs a broken first draft
@@ -463,64 +457,32 @@
 </svelte:head>
 
 <div class="min-h-screen bg-base-200 p-4 font-sans text-base-content">
-	<div class="mx-auto grid max-w-[1800px] grid-cols-1 gap-6 lg:grid-cols-[1fr_5fr_2fr]">
-		<!-- Left Rail -->
-		<aside class="hidden h-full min-w-0 lg:block">
-			<GameRail games={mappedGames} />
-		</aside>
-
-		<!-- Main Content -->
-		<main class="flex min-w-0 flex-col gap-6">
-			<!-- Hero header -->
-			<div class="card bg-base-100 border border-base-300">
-				<div class="card-body flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
-					<div class="flex-1">
-						<h1 class="card-title text-3xl">AI Lab</h1>
-						<p class="text-base-content/60">
-							Describe a game and play it in seconds, or upload your own. Everything you make is shared to the community gallery.
-						</p>
-					</div>
-					<div class="flex flex-col items-center gap-2 sm:items-end">
-						{#if hasName}
-							<div class="badge badge-primary badge-lg gap-2">
-								<Icon icon="mdi:account-circle" />
-								{playerName}
-							</div>
-						{/if}
-						<a href="/ai/theme" class="btn btn-secondary btn-sm">
-							<Icon icon="mdi:palette" /> Make a theme
-						</a>
-					</div>
-				</div>
+	<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+		<!-- Header: one clear title, theme link kept small/secondary -->
+		<div class="flex flex-wrap items-start justify-between gap-3 pt-2">
+			<div>
+				<h1 class="text-3xl font-bold">AI Lab</h1>
+				<p class="text-base-content/60">
+					Describe a game and the AI builds it in seconds. Everything you make is shared to the community gallery.
+				</p>
 			</div>
-
-			<!-- Mode tabs -->
-			<div role="tablist" class="tabs tabs-boxed">
-				<button
-					role="tab"
-					class="tab flex-1 gap-2 {mode === 'create' ? 'tab-active' : ''}"
-					on:click={() => (mode = 'create')}
-				>
-					<Icon icon="mdi:auto-fix" /> Build with AI
-				</button>
-				<button
-					role="tab"
-					class="tab flex-1 gap-2 {mode === 'upload' ? 'tab-active' : ''}"
-					on:click={() => (mode = 'upload')}
-				>
-					<Icon icon="mdi:upload" /> Upload a game
-				</button>
+			<div class="flex flex-none items-center gap-2">
+				{#if hasName}
+					<span class="badge badge-primary badge-lg gap-1"><Icon icon="mdi:account-circle" />{playerName}</span>
+				{/if}
+				<a href="/ai/theme" class="btn btn-ghost btn-sm"><Icon icon="mdi:palette" /> Make a theme</a>
 			</div>
+		</div>
 
-			<!-- Name gate (shown when a gated action is attempted without a name) -->
-			{#if showNameGate && !hasName}
-				<NameGate on:saved={onNameSaved} />
-			{/if}
+		<!-- Name gate (shown when a gated action is attempted without a name) -->
+		{#if showNameGate && !hasName}
+			<NameGate on:saved={onNameSaved} />
+		{/if}
 
 			{#if mode === 'create'}
-				<div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+				<div class="flex flex-col gap-6">
 					<!-- Generation Form -->
-					<section class="card bg-base-100 border border-base-300">
+					<section class="card bg-base-100 border border-base-300 shadow-sm">
 						<div class="card-body">
 							<h2 class="card-title">Create a new game</h2>
 
@@ -538,22 +500,22 @@
 
 						<div class="flex w-full flex-col gap-4">
 							<label class="form-control w-full">
-								<span class="label-text">Game title <span class="opacity-60">(optional, AI names it for you)</span></span>
-								<input
-									type="text"
-									placeholder="Leave blank and the AI will name it"
-									class="input input-bordered w-full"
-									bind:value={title}
+								<span class="label-text text-base font-semibold">What game do you want to make?</span>
+								<textarea
+									class="textarea textarea-bordered h-32 w-full text-base"
+									placeholder="e.g. A neon-style space shooter where you dodge asteroids and collect power-ups..."
+									bind:value={prompt}
 									disabled={isGenerating}
 								/>
 							</label>
 
 							<label class="form-control w-full">
-								<span class="label-text">Describe your game</span>
-								<textarea
-									class="textarea textarea-bordered h-32 w-full"
-									placeholder="e.g. A neon-style space shooter where you dodge asteroids and collect power-ups..."
-									bind:value={prompt}
+								<span class="label-text">Title <span class="opacity-60">(optional — the AI names it for you)</span></span>
+								<input
+									type="text"
+									placeholder="Leave blank and the AI will name it"
+									class="input input-bordered w-full"
+									bind:value={title}
 									disabled={isGenerating}
 								/>
 							</label>
@@ -585,12 +547,16 @@
 									Generate game
 								{/if}
 							</button>
-							<p class="text-center text-xs text-base-content/50">Limit: 1 game per IP per 24 hours.</p>
+							<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/50">
+								<span>Limit: 1 game per IP per 24 hours.</span>
+								<button type="button" class="link link-hover font-semibold" on:click={() => (mode = 'upload')}>or upload your own HTML game</button>
+							</div>
 						</div>
 						</div>
 					</section>
 
-					<!-- Preview / Result -->
+					<!-- Result / progress: only appears once there's something to show -->
+					{#if isGenerating || generatedGame}
 					<section class="card bg-base-100 border border-base-300">
 						<div class="card-body">
 						{#if isGenerating}
@@ -678,20 +644,19 @@
 									/>
 								</div>
 							</div>
-						{:else}
-							<div class="flex h-full flex-col items-center justify-center gap-6 py-20 text-center text-base-content/40">
-								<Icon icon="mdi:controller" class="text-8xl" />
-								<p class="max-w-[18ch] text-xl font-bold">Generate a game to see the preview here.</p>
-							</div>
 						{/if}
 						</div>
 					</section>
+					{/if}
 				</div>
 			{:else}
 				<!-- UPLOAD MODE -->
-				<section class="card bg-base-100 border border-base-300">
+				<section class="card bg-base-100 border border-base-300 shadow-sm">
 					<div class="card-body">
-					<h2 class="card-title">Upload your own game</h2>
+					<div class="flex items-center justify-between gap-2">
+						<h2 class="card-title">Upload your own game</h2>
+						<button type="button" class="link link-hover text-sm font-semibold" on:click={() => (mode = 'create')}>← Build with AI</button>
+					</div>
 
 					{#if uploadSuccess}
 						<div class="flex flex-col items-center gap-5 py-8 text-center">
@@ -803,81 +768,53 @@
 				</div>
 
 				{#if myGames.length > 0}
-					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						{#each myGames as g (g.id)}
 							<AiGameCard game={g} on:open={(e) => openMyGame(e.detail)} on:remix={(e) => remixMyGame(e.detail)} />
 						{/each}
 					</div>
 				{:else}
-					<div class="flex flex-col items-center gap-3 py-14 text-center text-base-content/40">
-						<Icon icon="mdi:gamepad-variant-outline" class="text-6xl" />
-						<p class="max-w-[24ch] font-bold">No games yet. Build one with AI or upload your own to see it here.</p>
+					<div class="flex flex-col items-center gap-3 py-10 text-center text-base-content/40">
+						<Icon icon="mdi:gamepad-variant-outline" class="text-5xl" />
+						<p class="max-w-[24ch] font-bold">No games yet. Build one above and it'll show up here.</p>
 					</div>
 				{/if}
 			</section>
-		</main>
 
-		<!-- Right Column -->
-		<aside class="flex flex-col gap-6">
-			<div class="card bg-base-100 border border-base-300">
-				<div class="card-body">
+			<!-- Community creations (a horizontal rail, not a competing sidebar) -->
+			<section class="flex flex-col gap-3">
 				<div class="flex items-center justify-between gap-2">
-					<h3 class="card-title text-lg">Community library</h3>
+					<h2 class="text-lg font-bold">Community creations</h2>
 					<a href="/ai/gallery" class="link link-primary text-sm font-bold">See all</a>
 				</div>
 				{#if communityGamesLoading}
-					<div class="flex justify-center py-6">
-						<span class="loading loading-spinner loading-md text-primary"></span>
-					</div>
+					<div class="flex justify-center py-6"><span class="loading loading-spinner loading-md text-primary"></span></div>
 				{:else if communityGames.length > 0}
-					<div class="grid grid-cols-2 gap-2">
-						{#each communityGames.slice(0, 4) as g}
-							<a href="/ai/user-g/{g.id}" class="flex flex-col gap-2 p-3">
-								<div class="line-clamp-1 text-sm font-bold">{g.title}</div>
-								<div class="flex items-center gap-1 text-xs text-primary">
-									<Icon icon="mdi:star" class="text-sm" />
-									<span>{g.avgRating || 'New'}</span>
+					<div class="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+						{#each communityGames as g}
+							<a href="/ai/user-g/{g.id}" class="card w-40 flex-none border border-base-300 bg-base-100 transition-shadow hover:shadow-md">
+								<div class="card-body gap-1 p-3">
+									<div class="line-clamp-2 text-sm font-bold">{g.title}</div>
+									<div class="flex items-center gap-1 text-xs text-primary"><Icon icon="mdi:star" class="text-sm" /><span>{g.avgRating || 'New'}</span></div>
 								</div>
 							</a>
 						{/each}
 					</div>
 				{:else}
-					<p class="text-sm text-base-content/60">No published AI games yet.</p>
+					<p class="text-sm text-base-content/60">No published AI games yet. Yours could be the first.</p>
 				{/if}
-				</div>
-			</div>
+			</section>
 
-			<div class="card bg-base-100 border border-base-300">
-				<div class="card-body flex-row items-start gap-3">
-					<Icon icon="mdi:earth" class="text-2xl text-info" />
-					<div>
-						<h3 class="card-title text-base">Shared with the community</h3>
-						<p class="text-sm text-base-content/70">
-							Every game you make or upload is published to the community gallery under your name, so others can play and remix it.
-						</p>
+			<!-- How it works (compact footer, de-emphasized) -->
+			<section class="card border border-base-300 bg-base-100">
+				<div class="card-body gap-3">
+					<h2 class="text-sm font-bold uppercase tracking-wide opacity-50">How it works</h2>
+					<div class="grid gap-4 sm:grid-cols-3">
+						<div class="flex items-start gap-2"><span class="badge badge-primary">1</span><p class="text-sm">Describe the game you want (or upload your own HTML file).</p></div>
+						<div class="flex items-start gap-2"><span class="badge badge-primary">2</span><p class="text-sm">The AI writes a complete, playable game in one file — nothing to install.</p></div>
+						<div class="flex items-start gap-2"><span class="badge badge-primary">3</span><p class="text-sm">Play it instantly; it's auto-shared to the gallery to remix.</p></div>
 					</div>
 				</div>
-			</div>
-
-			<div class="card bg-base-100 border border-base-300">
-				<div class="card-body">
-				<h3 class="card-title text-lg">How it works</h3>
-				<ul class="space-y-4">
-					<li class="flex items-start gap-3">
-						<div class="badge badge-primary">1</div>
-						<p class="text-sm">Describe the game you want, or upload your own self-contained HTML file.</p>
-					</li>
-					<li class="flex items-start gap-3">
-						<div class="badge badge-primary">2</div>
-						<p class="text-sm">The AI writes a complete, playable game in one file: no setup, nothing to install.</p>
-					</li>
-					<li class="flex items-start gap-3">
-						<div class="badge badge-primary">3</div>
-						<p class="text-sm">Play it instantly, and it's auto-shared to the gallery for others to enjoy and remix.</p>
-					</li>
-				</ul>
-				</div>
-			</div>
-		</aside>
+			</section>
 	</div>
 </div>
