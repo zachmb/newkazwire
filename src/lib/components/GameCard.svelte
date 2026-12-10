@@ -20,7 +20,7 @@
 <!-- Normal daisyUI card: full-brightness image with the title in a compact bar below. -->
 <a
 	{href}
-	class="card h-full w-full overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg"
+	class="card h-full w-full overflow-hidden border border-secondary/70 bg-base-100 shadow-[0_0_12px_-2px_rgba(49,130,206,0.45)] transition-all hover:border-primary hover:shadow-[0_0_18px_-1px_rgba(245,158,66,0.8)]"
 	aria-label={title}
 >
 	<figure class="relative aspect-video flex-1 overflow-hidden">

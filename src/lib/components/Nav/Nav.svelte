@@ -186,9 +186,9 @@
 				{#each links as l, i}
 					<a
 						href={l.href}
-						title={l.label}
+						data-tip={l.label}
 						bind:this={navEls[i]}
-						class="relative z-10 flex items-center gap-2 rounded-btn px-3 py-2 text-sm font-semibold transition-colors {isActive(l.href, $page.url.pathname) ? 'text-primary-content' : 'opacity-70 hover:opacity-100'}"
+						class="tooltip tooltip-secondary tooltip-bottom relative z-10 flex items-center gap-2 rounded-btn px-3 py-2 text-sm font-semibold transition-colors {isActive(l.href, $page.url.pathname) ? 'text-primary-content' : 'opacity-70 hover:opacity-100'}"
 					>
 						<Icon icon={l.icon} class="text-lg" />
 						<!-- Labels only at 2xl+. Below that the row is tight and would overflow
@@ -199,15 +199,15 @@
 			</div>
 
 			<!-- Create CTA (always visible, prominent): make your own game with AI -->
-			<a href="/ai" class="btn btn-secondary btn-sm sm:btn-md" title="Make your own game with AI">
+			<a href="/ai" class="tooltip tooltip-secondary tooltip-bottom btn btn-secondary btn-sm sm:btn-md" data-tip="Make a game with AI" aria-label="Create a game">
 				<Icon icon="mdi:sparkles" class="text-lg" />
 				<span class="hidden sm:inline"><Cloak text="Create" /></span>
 			</a>
 
 			<!-- Private-browser CTA (always visible, prominent) -->
-			<a href="/study" class="btn btn-primary btn-sm sm:btn-md" title="Open the private browser">
+			<a href="/study" class="tooltip tooltip-secondary tooltip-bottom btn btn-primary btn-sm sm:btn-md" data-tip="Private browser" aria-label="Private browser">
 				<Icon icon="mdi:shield-lock" class="text-lg" />
-				<span class="hidden sm:inline"><Cloak text="Study" /></span>
+				<span class="hidden sm:inline"><Cloak text="Browse" /></span>
 			</a>
 
 			<!-- Discord CTA (always visible), to the right of the Study CTA -->
@@ -216,9 +216,9 @@
 					href={config.social.discord}
 					target="_blank"
 					rel="noopener"
-					class="btn btn-ghost btn-circle hidden 2xl:inline-flex"
+					class="tooltip tooltip-secondary tooltip-bottom btn btn-ghost btn-circle hidden 2xl:inline-flex"
 					aria-label="Join our Discord"
-					title="Join our Discord community"
+					data-tip="Discord"
 				>
 					<Icon icon="ic:baseline-discord" class="text-2xl" />
 				</a>
@@ -227,15 +227,15 @@
 			<!-- Theme toggle (light/dark) -->
 			<button
 				on:click={toggleTheme}
-				class="btn btn-ghost btn-circle hidden sm:inline-flex"
+				class="tooltip tooltip-secondary tooltip-bottom btn btn-ghost btn-circle hidden sm:inline-flex"
 				aria-label="Toggle dark mode"
-				title="Toggle dark mode"
+				data-tip="Toggle theme"
 			>
 				<Icon icon={theme === 'dark' ? 'mdi:weather-sunny' : 'mdi:weather-night'} class="text-xl" />
 			</button>
 
 			<!-- Account -->
-			<a href="/account" class="btn btn-ghost btn-circle" aria-label="Account" title="Account">
+			<a href="/account" class="tooltip tooltip-secondary tooltip-bottom btn btn-ghost btn-circle" aria-label="Account" data-tip="Account">
 				<Icon icon="ri:account-circle-fill" class="text-2xl" />
 			</a>
 		</div>

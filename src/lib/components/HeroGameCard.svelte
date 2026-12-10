@@ -67,7 +67,7 @@
 			<!-- Play button -->
 			<div class="absolute inset-0 flex flex-col items-center justify-center gap-4">
 				<button
-					class="btn btn-circle btn-primary btn-lg h-20 w-20"
+					class="btn btn-square btn-primary btn-lg h-20 w-20"
 					on:click={startGame}
 					aria-label="Play {game.name}"
 				>

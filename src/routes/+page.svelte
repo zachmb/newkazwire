@@ -216,11 +216,12 @@
 					</div>
 				</div>
 
-				<!-- Right: quick-access destinations grouped in a single card. The hero
-				     itself has no background now, so this is one box on the page bg. -->
-				<!-- Hidden in portrait (phones) but shown in landscape (chromebooks/tablets). -->
-				<div class="card w-full overflow-hidden bg-base-200 portrait:hidden lg:max-w-sm">
-					<div class="card-body flex flex-col gap-0 p-0">
+				<!-- Right: a "Shortcuts" label over the quick-access card. Hidden in portrait
+				     (phones), shown in landscape (chromebooks/tablets). -->
+				<div class="w-full portrait:hidden lg:max-w-sm">
+					<p class="pb-2 text-lg font-semibold text-white sm:text-xl">Shortcuts</p>
+					<div class="card w-full overflow-hidden bg-base-200">
+						<div class="card-body flex flex-col gap-0 p-0">
 						{#each quickActions as q, i}
 							<a
 								href={q.href}
@@ -232,6 +233,7 @@
 					</div>
 				</div>
 			</div>
+		</div>
 		</div>
 	</section>
 
