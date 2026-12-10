@@ -219,12 +219,12 @@
 				<!-- Right: quick-access destinations grouped in a single card. The hero
 				     itself has no background now, so this is one box on the page bg. -->
 				<!-- Hidden in portrait (phones) but shown in landscape (chromebooks/tablets). -->
-				<div class="card w-full bg-base-200 portrait:hidden lg:max-w-sm">
-					<div class="card-body flex flex-col gap-1 p-3">
+				<div class="card w-full overflow-hidden bg-base-200 portrait:hidden lg:max-w-sm">
+					<div class="card-body flex flex-col gap-1 px-0 py-3">
 						{#each quickActions as q, i}
 							<a
 								href={q.href}
-								class="btn h-auto min-h-0 justify-start py-2 normal-case {i === 1 || i === 3 ? 'btn-secondary' : 'btn-ghost'}"
+								class="btn h-auto min-h-0 justify-start rounded-none py-2 normal-case {i === 1 || i === 3 ? 'btn-secondary' : 'btn-ghost'}"
 							>
 								<span class="flex flex-col items-start">
 									<span class="text-sm font-semibold leading-tight">{q.label}</span>

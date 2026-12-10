@@ -72,7 +72,13 @@
 <svelte:window on:keydown={onKeydown} />
 
 {#if $isSearchOpen}
-	<div class="fixed inset-0 z-[9999] flex flex-col bg-black/70 backdrop-blur-sm" transition:expandFrom={{ origin: $searchOrigin }}>
+	<!-- backdrop-blur only on >=sm screens: blurring a full-screen layer while the
+	     clip-path animates re-renders every frame and makes the open janky on phones. -->
+	<div
+		class="fixed inset-0 z-[9999] flex flex-col bg-black/70 sm:backdrop-blur-sm"
+		style="will-change: clip-path; transform: translateZ(0);"
+		transition:expandFrom={{ origin: $searchOrigin }}
+	>
 		<!-- Search header -->
 		<div class="border-b border-white/10 bg-base-100">
 			<div class="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-4 sm:px-6">
