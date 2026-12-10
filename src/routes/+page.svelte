@@ -220,7 +220,7 @@
 				     itself has no background now, so this is one box on the page bg. -->
 				<!-- Hidden in portrait (phones) but shown in landscape (chromebooks/tablets). -->
 				<div class="card w-full overflow-hidden bg-base-200 portrait:hidden lg:max-w-sm">
-					<div class="card-body flex flex-col gap-1 px-0 py-3">
+					<div class="card-body flex flex-col gap-0 p-0">
 						{#each quickActions as q, i}
 							<a
 								href={q.href}
