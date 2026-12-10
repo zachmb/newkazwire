@@ -226,10 +226,7 @@
 								href={q.href}
 								class="btn h-auto min-h-0 justify-start rounded-none py-2 normal-case {i === 1 || i === 3 ? 'btn-secondary' : 'btn-ghost'}"
 							>
-								<span class="flex flex-col items-start">
-									<span class="text-sm font-semibold leading-tight">{q.label}</span>
-									<span class="text-xs font-normal opacity-60">{q.sub}</span>
-								</span>
+								<span class="text-sm font-semibold">{q.label}</span>
 							</a>
 						{/each}
 					</div>
