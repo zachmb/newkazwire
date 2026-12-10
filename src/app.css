@@ -39,6 +39,28 @@
 	html.kz-themed .min-h-screen {
 		background-color: transparent !important;
 	}
+
+	/* Readability scrim: a frosted panel behind headings/text that sit directly on a
+	   custom theme background. No effect until a theme is active. Uses the theme's own
+	   base-100 + ink, so the text stays legible over any background. */
+	.kz-scrim,
+	.kz-scrim-inline {
+		border-radius: var(--rounded-box, 0.25rem);
+	}
+	html.kz-themed .kz-scrim {
+		background-color: hsl(var(--b1) / 0.72);
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+		padding: 0.75rem 1rem;
+		box-shadow: 0 2px 14px -6px rgba(0, 0, 0, 0.35);
+	}
+	html.kz-themed .kz-scrim-inline {
+		display: inline-block;
+		background-color: hsl(var(--b1) / 0.72);
+		-webkit-backdrop-filter: blur(6px);
+		backdrop-filter: blur(6px);
+		padding: 0.1rem 0.6rem;
+	}
 }
 
 @layer components {

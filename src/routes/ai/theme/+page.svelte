@@ -72,7 +72,7 @@
 		<a href="/ai" class="btn btn-ghost btn-sm btn-square" aria-label="Back to AI Lab">
 			<Icon icon="mdi:arrow-left" class="text-xl" />
 		</a>
-		<div>
+		<div class="kz-scrim">
 			<h1 class="text-3xl font-bold">Make a theme</h1>
 			<p class="text-sm opacity-60">Describe a background and the AI builds a site theme. Apply it from here or your account.</p>
 		</div>

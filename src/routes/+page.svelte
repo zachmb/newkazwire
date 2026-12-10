@@ -204,7 +204,7 @@
 				<!-- Left: wordmark + tagline + primary CTA -->
 				<div class="flex items-center gap-6">
 					<img src="/logo.png" alt="" class="h-24 w-24 flex-none rounded-box object-contain sm:h-28 sm:w-28" />
-					<div class="max-w-xl">
+					<div class="max-w-xl kz-scrim">
 						<h1 class="text-4xl font-bold tracking-tight [overflow-wrap:anywhere] sm:text-6xl"><Cloak text={host} /></h1>
 						<p class="py-4 text-lg leading-relaxed opacity-70 sm:text-xl">
 							IYKYK ;)
@@ -219,7 +219,7 @@
 				<!-- Right: a "Shortcuts" label over the quick-access card. Hidden in portrait
 				     (phones), shown in landscape (chromebooks/tablets). -->
 				<div class="w-full portrait:hidden lg:max-w-sm">
-					<p class="pb-2 text-lg font-semibold text-base-content sm:text-xl">Shortcuts</p>
+					<p class="mb-2 inline-block text-lg font-semibold text-base-content kz-scrim-inline sm:text-xl">Shortcuts</p>
 					<div class="card w-full overflow-hidden bg-base-200">
 						<div class="card-body flex flex-col gap-0 p-0">
 						{#each quickActions as q, i}
@@ -262,7 +262,7 @@
 
 			{#if activeRail}
 				<div class="mb-3 flex items-center justify-between">
-					<h2 class="text-2xl font-bold">{activeRail.label}</h2>
+					<h2 class="text-2xl font-bold kz-scrim-inline">{activeRail.label}</h2>
 					{#if activeRail.href}
 						<a href={activeRail.href} class="btn btn-ghost btn-sm">View more</a>
 					{/if}
@@ -281,7 +281,7 @@
 		     bottom and reach every game. Filter box narrows the 400+ tiles. -->
 		<section id="all-games" class="scroll-mt-24">
 			<div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-				<h2 class="text-2xl font-bold capitalize">All games <span class="text-base font-semibold opacity-50">({allGames.length})</span></h2>
+				<h2 class="text-2xl font-bold capitalize kz-scrim-inline">All games <span class="text-base font-semibold opacity-50">({allGames.length})</span></h2>
 				<label class="input input-bordered flex w-full items-center gap-2 sm:w-72">
 					<Icon icon="mdi:magnify" class="text-lg opacity-50" />
 					<input type="text" bind:value={allQuery} placeholder="Search all games…" class="grow bg-transparent" />
