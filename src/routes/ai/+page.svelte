@@ -480,12 +480,17 @@
 							Describe a game and play it in seconds, or upload your own. Everything you make is shared to the community gallery.
 						</p>
 					</div>
-					{#if hasName}
-						<div class="badge badge-primary badge-lg gap-2">
-							<Icon icon="mdi:account-circle" />
-							{playerName}
-						</div>
-					{/if}
+					<div class="flex flex-col items-center gap-2 sm:items-end">
+						{#if hasName}
+							<div class="badge badge-primary badge-lg gap-2">
+								<Icon icon="mdi:account-circle" />
+								{playerName}
+							</div>
+						{/if}
+						<a href="/ai/theme" class="btn btn-secondary btn-sm">
+							<Icon icon="mdi:palette" /> Make a theme
+						</a>
+					</div>
 				</div>
 			</div>
 

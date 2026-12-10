@@ -28,6 +28,17 @@
 	body {
 		@apply bg-base-100 text-base-content;
 	}
+
+	/* Custom AI themes: the themed background lives on <html> (injected by the theme
+	   store). To let it show, the body and any full-height page wrapper go transparent
+	   while a theme is active. Cards/surfaces keep their own fill, so content stays
+	   readable on top of the background (like windows over a wallpaper). */
+	html.kz-themed body {
+		background-color: transparent !important;
+	}
+	html.kz-themed .min-h-screen {
+		background-color: transparent !important;
+	}
 }
 
 @layer components {

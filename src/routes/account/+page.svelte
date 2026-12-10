@@ -8,6 +8,7 @@
 	import { localAiGames } from '$lib/stores/localAiGames';
 	import { games } from '$lib/data/games';
 	import { getCDNImageUrl } from '$lib/utils/cdn';
+	import { customThemes, activeThemeId, applyTheme, removeTheme } from '$lib/stores/customThemes';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { getUid, getPlayerName, setPlayerName } from '$lib/utils/streak';
@@ -108,17 +109,6 @@
 	let leaders = [];
 	let leaderboardLoading = true;
 
-	// Dark-mode toggle (real, mirrors the /settings theme switch: data-theme + kz-theme).
-	let isDark = false;
-	onMount(() => {
-		isDark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
-	});
-	function toggleTheme() {
-		isDark = !isDark;
-		const t = isDark ? 'dark' : 'light';
-		document.documentElement.setAttribute('data-theme', t);
-		try { localStorage.setItem('kz-theme', t); } catch { /* ignore */ }
-	}
 
 	let publishingIds = new Set();
 	let successfullyPublishedIds = new Set();
@@ -362,17 +352,39 @@
 									<input type="checkbox" class="toggle toggle-primary" checked={$userProfile.showAds}
 										on:change={() => userProfile.update((p) => ({ ...p, showAds: !p.showAds }))} />
 								</label>
-								<label class="label cursor-pointer justify-between rounded-box p-3 transition-colors hover:bg-base-200">
-									<div class="flex items-center gap-3">
-										<Icon icon="mdi:theme-light-dark" class="text-xl text-base-content/70" />
-										<div>
-											<div class="font-bold text-base-content">Dark Mode</div>
-											<div class="text-xs text-base-content/40">Toggle dark theme</div>
-										</div>
-									</div>
-									<input type="checkbox" class="toggle toggle-primary" checked={isDark} on:change={toggleTheme} />
-								</label>
 							</div>
+						</div>
+					</div>
+
+					<!-- Themes: apply a custom AI-made background theme -->
+					<div class="card bg-base-100 shadow-xl">
+						<div class="card-body">
+							<div class="flex items-center justify-between gap-2">
+								<h2 class="card-title"><Icon icon="mdi:palette" /> Themes</h2>
+								<a href="/ai/theme" class="btn btn-secondary btn-sm"><Icon icon="mdi:plus" /> Make a theme</a>
+							</div>
+							<p class="text-xs text-base-content/40">Apply a custom background you made with AI.</p>
+							<div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+								<!-- Default -->
+								<button
+									class="relative aspect-video overflow-hidden rounded-box border-2 bg-base-200 {$activeThemeId === null ? 'border-primary' : 'border-base-300'}"
+									on:click={() => applyTheme(null)}
+								>
+									<span class="absolute inset-0 grid place-items-center text-xs font-bold opacity-70">Default</span>
+									{#if $activeThemeId === null}<span class="absolute right-1 top-1 badge badge-primary badge-xs">On</span>{/if}
+								</button>
+								{#each $customThemes as t (t.id)}
+									<div class="group relative aspect-video overflow-hidden rounded-box border-2 {$activeThemeId === t.id ? 'border-primary' : 'border-base-300'}" style="background: {t.background}; background-size: cover; background-position: center;">
+										<button class="absolute inset-0" on:click={() => applyTheme(t.id)} aria-label="Apply {t.name}"></button>
+										<span class="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-black/40 px-1.5 py-0.5 text-[10px] font-bold text-white">{t.name}</span>
+										{#if $activeThemeId === t.id}<span class="pointer-events-none absolute right-1 top-1 badge badge-primary badge-xs">On</span>{/if}
+										<button class="absolute left-1 top-1 btn btn-xs btn-circle btn-error opacity-0 transition-opacity group-hover:opacity-100" on:click|stopPropagation={() => removeTheme(t.id)} aria-label="Delete {t.name}"><Icon icon="mdi:close" /></button>
+									</div>
+								{/each}
+							</div>
+							{#if $customThemes.length === 0}
+								<p class="py-2 text-center text-xs text-base-content/40">No themes yet — make one with AI.</p>
+							{/if}
 						</div>
 					</div>
 

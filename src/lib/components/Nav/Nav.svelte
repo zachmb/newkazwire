@@ -11,19 +11,6 @@
 	// The brand wordmark + tab title are always just the domain we're served from.
 	$: host = siteName($page.url.hostname);
 
-	let theme = 'light';
-	onMount(() => {
-		theme = document.documentElement.getAttribute('data-theme') || 'light';
-	});
-	function toggleTheme() {
-		theme = theme === 'dark' ? 'light' : 'dark';
-		document.documentElement.setAttribute('data-theme', theme);
-		try {
-			localStorage.setItem('kz-theme', theme);
-		} catch (e) {
-			/* ignore */
-		}
-	}
 
 	// The nav search bar element — its on-screen rect is the origin the overlay
 	// geometrically expands out of.
@@ -221,16 +208,6 @@
 					<Icon icon="ic:baseline-discord" class="text-2xl" />
 				</a>
 			{/if}
-
-			<!-- Theme toggle (light/dark) -->
-			<button
-				on:click={toggleTheme}
-				class="tooltip tooltip-secondary tooltip-bottom btn btn-ghost btn-circle hidden sm:inline-flex"
-				aria-label="Toggle dark mode"
-				data-tip="Toggle theme"
-			>
-				<Icon icon={theme === 'dark' ? 'mdi:weather-sunny' : 'mdi:weather-night'} class="text-xl" />
-			</button>
 
 			<!-- Account -->
 			<a href="/account" class="tooltip tooltip-secondary tooltip-bottom btn btn-ghost btn-circle" aria-label="Account" data-tip="Account">

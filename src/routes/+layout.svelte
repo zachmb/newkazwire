@@ -7,6 +7,9 @@
 	import { gaPageview } from '$lib/ga';
 	import '../app.css';
 	import customMessage from '$lib/console';
+	// Importing the store runs its browser subscriptions so the active custom theme
+	// stays applied as the user creates/applies/removes themes (pre-paint is in app.html).
+	import '$lib/stores/customThemes';
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 

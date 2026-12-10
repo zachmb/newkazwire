@@ -300,3 +300,51 @@ export function generateGameCodeStream(prompt: string, remixContext?: string, re
         }
     });
 }
+
+/**
+ * Generate a site "theme": a CSS background (gradient or solid color) from a plain
+ * description. Returns { name, background }. Non-streaming. Throws on API error or
+ * unusable output so the caller can surface a friendly error.
+ */
+export async function generateTheme(prompt: string): Promise<{ name: string; background: string }> {
+	const apiKey = env.DEEPSEEK_API_KEY;
+	if (!apiKey) throw new Error('DEEPSEEK_API_KEY is not set in environment variables.');
+
+	const sys =
+		'You design a website background theme from a short description. Respond with ONLY a ' +
+		'compact JSON object (no markdown, no code fences): {"name": string, "background": string}. ' +
+		'"name" is a short 1-3 word theme name. "background" is a SINGLE valid CSS value for the ' +
+		'`background` shorthand — a linear-gradient, radial-gradient, conic-gradient, or a solid ' +
+		'color. Make it vivid and clearly match the description. Prefer multi-stop gradients. Do ' +
+		'NOT use url(), images, variables, or semicolons. Example: ' +
+		'{"name":"Galaxy","background":"radial-gradient(circle at 30% 20%, #3a1c71, #0b0b2b 60%, #000)"}';
+
+	const response = await fetch(DEEPSEEK_API_URL, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+		body: JSON.stringify({
+			model: 'deepseek-chat',
+			messages: [
+				{ role: 'system', content: sys },
+				{ role: 'user', content: prompt }
+			],
+			temperature: 1.1,
+			max_tokens: 300
+		}),
+		signal: AbortSignal.timeout(60_000)
+	});
+
+	if (!response.ok) {
+		const err = await response.text();
+		throw new Error(`DeepSeek API error: ${response.status} ${err}`);
+	}
+
+	const data = await response.json();
+	const raw = (data.choices?.[0]?.message?.content || '').trim();
+	const match = raw.match(/\{[\s\S]*\}/);
+	const obj = JSON.parse(match ? match[0] : raw);
+	const name = String(obj.name || 'Custom theme').slice(0, 40);
+	const background = String(obj.background || '').replace(/;+\s*$/, '').trim();
+	if (!background) throw new Error('DeepSeek returned no background.');
+	return { name, background };
+}
