@@ -104,46 +104,6 @@
 
 	let communityGames: any[] = [];
 	let communityGamesLoading = true;
-	// Social proof for the hero: total player-made games + the best ones with real covers.
-	let totalGames = 0;
-	let madeToday = 0;
-	let showcase: any[] = [];
-
-	const coverFor = (g: any) =>
-		g.coverUrl || `/api/ai/cover/${g.id}?t=${encodeURIComponent(g.title || 'AI Game')}`;
-
-	// One-tap starters: picking one fills the prompt so the first game is a click away.
-	const IDEAS: { label: string; icon: string; prompt: string }[] = [
-		{ label: 'Space shooter', icon: 'mdi:rocket-launch', prompt: 'A neon space shooter where you dodge asteroids, collect power-ups and fight a boss every 5 waves.' },
-		{ label: 'Platformer', icon: 'mdi:run-fast', prompt: 'A pixel-art platformer where a frog double-jumps between floating islands, collects coins and avoids spikes.' },
-		{ label: 'Zombie survival', icon: 'mdi:skull', prompt: 'A top-down zombie survival game: move with WASD, aim with the mouse, buy upgrades between waves.' },
-		{ label: 'Racing', icon: 'mdi:car-sports', prompt: 'A retro top-down racing game against 3 AI cars on a twisty track, with a lap timer and boost pads.' },
-		{ label: 'Tower defense', icon: 'mdi:castle', prompt: 'A tower defense game where you place cannon and ice towers along a winding path to stop waves of slimes.' },
-		{ label: 'Idle clicker', icon: 'mdi:cursor-default-click', prompt: 'A cookie-style idle clicker about growing a pizza empire, with upgrades, auto-chefs and prestige.' },
-		{ label: 'Puzzle', icon: 'mdi:puzzle', prompt: 'A colorful match-3 puzzle game with combos, special gems and a 60-second timer mode.' },
-		{ label: 'Rhythm', icon: 'mdi:music', prompt: 'A rhythm game where arrows scroll up and you hit them in time with a beat you generate, with combo scoring.' }
-	];
-	const SURPRISE = [
-		'A game where you are a cat knocking things off a table before the owner looks back.',
-		'A snowboarding game where you do flips off ramps for points and avoid trees.',
-		'A dungeon crawler where every room is a tiny puzzle and the floor collapses behind you.',
-		'A fishing game with rare glowing fish, an upgradeable rod and a shop.',
-		'A game where you steer a paper airplane through a windy city without touching buildings.',
-		'A 2-player tank battle on one keyboard with destructible walls.',
-		'A volcano escape: climb up as lava rises, grab ropes and avoid falling rocks.',
-		'A pizza delivery game on a bike through traffic, with tips for fast deliveries.'
-	];
-	let pickedIdea = '';
-	function useIdea(label: string, text: string) {
-		pickedIdea = label;
-		prompt = text;
-		error = '';
-	}
-	function surpriseMe() {
-		let next = prompt;
-		while (next === prompt) next = SURPRISE[Math.floor(Math.random() * SURPRISE.length)];
-		useIdea('surprise', next);
-	}
 
 	// The player's own saved AI games (localStorage-backed).
 	$: myGames = $localAiGames;
@@ -482,18 +442,9 @@
 		window.scrollTo(0, 0);
 		playerName = getPlayerName();
 		try {
-			const res = await fetch('/api/ai/gallery?sort=top');
+			const res = await fetch('/api/ai/gallery');
 			const data = await res.json();
-			if (res.ok) {
-				const all: any[] = data.games || [];
-				totalGames = all.length;
-				const dayAgo = Date.now() - 864e5;
-				madeToday = all.filter((g) => new Date(g.createdAt).getTime() > dayAgo).length;
-				const withCover = all.filter((g) => g.coverUrl);
-				showcase = withCover.slice(0, 8);
-				communityGames = withCover.slice(8, 20);
-				if (communityGames.length < 6) communityGames = all.slice(0, 12);
-			}
+			if (res.ok) communityGames = (data.games || []).slice(0, 6);
 		} catch {
 			// silently fail
 		} finally {
@@ -507,42 +458,20 @@
 
 <div class="min-h-screen bg-base-200 p-4 font-sans text-base-content">
 	<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
-		<!-- Hero: the promise + proof that real players already do this -->
-		<div class="flex flex-col gap-4 pt-2">
-			<div class="flex flex-wrap items-center justify-between gap-2">
-				<span class="text-xs font-bold uppercase tracking-widest text-primary">AI Lab</span>
-				<div class="flex flex-none items-center gap-2">
-					{#if hasName}
-						<span class="badge badge-primary badge-lg gap-1"><Icon icon="mdi:account-circle" />{playerName}</span>
-					{/if}
-					<a href="/ai/theme" class="btn btn-ghost btn-sm"><Icon icon="mdi:palette" /> Make a theme</a>
-				</div>
-			</div>
+		<!-- Header: one clear title, theme link kept small/secondary -->
+		<div class="flex flex-wrap items-start justify-between gap-3 pt-2">
 			<div>
-				<h1 class="text-4xl font-extrabold leading-tight sm:text-5xl">Make your own game.<br /><span class="text-primary">Just describe it.</span></h1>
-				<p class="mt-3 max-w-[52ch] text-lg text-base-content/70">
-					No coding. The AI builds a playable game, tests it in a real browser, and publishes it under your name for everyone to play.
+				<h1 class="text-3xl font-bold">AI Lab</h1>
+				<p class="text-base-content/60">
+					Describe a game and the AI builds it in seconds. Everything you make is shared to the community gallery.
 				</p>
 			</div>
-			{#if totalGames > 0}
-				<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-base-content/60">
-					<span class="flex items-center gap-1"><Icon icon="mdi:gamepad-variant" class="text-primary" /><b class="text-base-content">{totalGames.toLocaleString()}</b> games made by players</span>
-					{#if madeToday >= 5}
-						<span class="flex items-center gap-1"><Icon icon="mdi:fire" class="text-primary" /><b class="text-base-content">{madeToday}</b> made in the last day</span>
-					{/if}
-					<span class="flex items-center gap-1"><Icon icon="mdi:timer-outline" class="text-primary" />about 2 minutes, free</span>
-				</div>
-			{/if}
-			{#if showcase.length > 0}
-				<div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" aria-label="Games players made">
-					{#each showcase as g (g.id)}
-						<a href="/ai/user-g/{g.id}" class="group relative w-36 flex-none overflow-hidden rounded-lg border border-base-300 bg-base-300 sm:w-40">
-							<img src={coverFor(g)} alt="" loading="lazy" class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-							<span class="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-2 pb-1 pt-4 text-xs font-bold text-white">{g.title}</span>
-						</a>
-					{/each}
-				</div>
-			{/if}
+			<div class="flex flex-none items-center gap-2">
+				{#if hasName}
+					<span class="badge badge-primary badge-lg gap-1"><Icon icon="mdi:account-circle" />{playerName}</span>
+				{/if}
+				<a href="/ai/theme" class="btn btn-ghost btn-sm"><Icon icon="mdi:palette" /> Make a theme</a>
+			</div>
 		</div>
 
 		<!-- Name gate (shown when a gated action is attempted without a name) -->
@@ -555,7 +484,7 @@
 					<!-- Generation Form -->
 					<section class="card bg-base-100 border border-base-300 shadow-sm">
 						<div class="card-body">
-							<h2 class="card-title">What do you want to play?</h2>
+							<h2 class="card-title">Create a new game</h2>
 
 						{#if sourceGame}
 							<div class="alert">
@@ -570,35 +499,14 @@
 						{/if}
 
 						<div class="flex w-full flex-col gap-4">
-							<div class="flex flex-col gap-2">
-								<span class="text-sm font-semibold text-base-content/70">Pick a starter or write your own</span>
-								<div class="no-scrollbar -mx-8 flex gap-2 overflow-x-auto px-8 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-									{#each IDEAS as idea (idea.label)}
-										<button
-											type="button"
-											class="btn btn-sm flex-none rounded-full {pickedIdea === idea.label ? 'btn-primary' : 'btn-outline border-base-300'}"
-											on:click={() => useIdea(idea.label, idea.prompt)}
-											disabled={isGenerating}
-										><Icon icon={idea.icon} />{idea.label}</button>
-									{/each}
-									<button
-										type="button"
-										class="btn btn-sm flex-none rounded-full {pickedIdea === 'surprise' ? 'btn-primary' : 'btn-ghost'}"
-										on:click={surpriseMe}
-										disabled={isGenerating}
-									><Icon icon="mdi:dice-5" />Surprise me</button>
-								</div>
-							</div>
 							<label class="form-control w-full">
-								<span class="sr-only">Describe your game</span>
+								<span class="label-text text-base font-semibold">What game do you want to make?</span>
 								<textarea
 									class="textarea textarea-bordered h-32 w-full text-base"
-									placeholder="e.g. A neon space shooter where you dodge asteroids and collect power-ups…"
+									placeholder="e.g. A neon-style space shooter where you dodge asteroids and collect power-ups..."
 									bind:value={prompt}
-									on:input={() => (pickedIdea = '')}
 									disabled={isGenerating}
 								/>
-								<span class="mt-1 text-xs text-base-content/50">Tip: say how you control it and what makes it hard. The more detail, the better the game.</span>
 							</label>
 
 							<label class="form-control w-full">
@@ -627,20 +535,20 @@
 
 							<button
 								type="button"
-								class="btn btn-primary btn-lg"
+								class="btn btn-primary"
 								on:click|preventDefault={handleGenerate}
 								disabled={isGenerating}
 							>
 								{#if isGenerating}
 									<span class="loading loading-spinner"></span>
-									Building your game…
+									Generating your game…
 								{:else}
 									<Icon icon="mdi:auto-fix" />
-									Build my game
+									Generate game
 								{/if}
 							</button>
 							<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/50">
-								<span>Free · no account · you can remix it after</span>
+								<span>Free to use.</span>
 								<button type="button" class="link link-hover font-semibold" on:click={() => (mode = 'upload')}>or upload your own HTML game</button>
 							</div>
 						</div>
@@ -668,9 +576,12 @@
 										<p class="mb-3 text-sm font-bold text-base-content/50">Play community games while you wait:</p>
 										<div class="grid grid-cols-3 gap-2">
 											{#each communityGames as g}
-												<a href="/ai/user-g/{g.id}" target="_blank" class="flex flex-col gap-1 text-left">
-													<img src={coverFor(g)} alt="" loading="lazy" class="aspect-video w-full rounded-lg border border-base-300 object-cover" />
-													<span class="line-clamp-1 text-xs font-bold">{g.title}</span>
+												<a href="/ai/user-g/{g.id}" target="_blank" class="flex flex-col items-center gap-1 p-2 text-center">
+													<Icon icon="mdi:robot" class="text-2xl text-primary" />
+													<span class="line-clamp-2 text-xs font-bold">{g.title}</span>
+													<span class="badge badge-sm gap-0.5">
+														<Icon icon="mdi:star" class="text-[10px]" />{g.avgRating || 'New'}
+													</span>
 												</a>
 											{/each}
 										</div>
@@ -729,7 +640,8 @@
 										title="AI Generated Game"
 										class="h-full w-full border-0"
 										srcdoc={generatedGame.code}
-										sandbox="allow-scripts allow-modals allow-pointer-lock"></iframe>
+										sandbox="allow-scripts allow-modals allow-pointer-lock"
+									/>
 								</div>
 							</div>
 						{/if}
@@ -786,7 +698,8 @@
 										class="textarea textarea-bordered h-24 w-full"
 										placeholder="A short line about how it plays..."
 										bind:value={uploadDescription}
-										disabled={isUploading}></textarea>
+										disabled={isUploading}
+									/>
 								</label>
 
 								<div class="form-control w-full">
@@ -871,7 +784,7 @@
 			<!-- Community creations (a horizontal rail, not a competing sidebar) -->
 			<section class="flex flex-col gap-3">
 				<div class="flex items-center justify-between gap-2">
-					<h2 class="text-lg font-bold">Most played by the community</h2>
+					<h2 class="text-lg font-bold">Community creations</h2>
 					<a href="/ai/gallery" class="link link-primary text-sm font-bold">See all</a>
 				</div>
 				{#if communityGamesLoading}
@@ -879,11 +792,10 @@
 				{:else if communityGames.length > 0}
 					<div class="no-scrollbar flex gap-3 overflow-x-auto pb-1">
 						{#each communityGames as g}
-							<a href="/ai/user-g/{g.id}" class="card w-44 flex-none overflow-hidden border border-base-300 bg-base-100 transition-shadow hover:shadow-md">
-								<img src={coverFor(g)} alt="" loading="lazy" class="aspect-video w-full object-cover" />
-								<div class="card-body gap-0.5 p-3">
-									<div class="line-clamp-1 text-sm font-bold">{g.title}</div>
-									<div class="truncate text-xs text-base-content/60">by {g.creatorName && g.creatorName !== 'Anonymous' ? g.creatorName : 'a player'}</div>
+							<a href="/ai/user-g/{g.id}" class="card w-40 flex-none border border-base-300 bg-base-100 transition-shadow hover:shadow-md">
+								<div class="card-body gap-1 p-3">
+									<div class="line-clamp-2 text-sm font-bold">{g.title}</div>
+									<div class="flex items-center gap-1 text-xs text-primary"><Icon icon="mdi:star" class="text-sm" /><span>{g.avgRating || 'New'}</span></div>
 								</div>
 							</a>
 						{/each}
