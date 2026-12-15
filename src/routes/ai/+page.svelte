@@ -105,6 +105,10 @@
 	let communityGames: any[] = [];
 	let communityGamesLoading = true;
 
+	// Real cover if the game has one, otherwise the generated cover art (never a blank tile).
+	const coverFor = (g: any) =>
+		g.coverUrl || `/api/ai/cover/${g.id}?t=${encodeURIComponent(g.title || 'AI Game')}`;
+
 	// The player's own saved AI games (localStorage-backed).
 	$: myGames = $localAiGames;
 
@@ -459,8 +463,8 @@
 <div class="min-h-screen bg-base-200 p-4 font-sans text-base-content">
 	<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
 		<!-- Header: one clear title, theme link kept small/secondary -->
-		<div class="flex flex-wrap items-start justify-between gap-3 pt-2">
-			<div>
+		<div class="flex flex-col gap-3 pt-2 sm:flex-row sm:items-start sm:justify-between">
+			<div class="min-w-0">
 				<h1 class="text-3xl font-bold">AI Lab</h1>
 				<p class="text-base-content/60">
 					Describe a game and the AI builds it in seconds. Everything you make is shared to the community gallery.
@@ -576,12 +580,9 @@
 										<p class="mb-3 text-sm font-bold text-base-content/50">Play community games while you wait:</p>
 										<div class="grid grid-cols-3 gap-2">
 											{#each communityGames as g}
-												<a href="/ai/user-g/{g.id}" target="_blank" class="flex flex-col items-center gap-1 p-2 text-center">
-													<Icon icon="mdi:robot" class="text-2xl text-primary" />
-													<span class="line-clamp-2 text-xs font-bold">{g.title}</span>
-													<span class="badge badge-sm gap-0.5">
-														<Icon icon="mdi:star" class="text-[10px]" />{g.avgRating || 'New'}
-													</span>
+												<a href="/ai/user-g/{g.id}" target="_blank" class="flex flex-col gap-1">
+													<img src={coverFor(g)} alt="" loading="lazy" class="aspect-video w-full rounded-lg border border-base-300 bg-base-200 object-cover" />
+													<span class="line-clamp-1 text-xs font-bold">{g.title}</span>
 												</a>
 											{/each}
 										</div>
@@ -774,9 +775,9 @@
 						{/each}
 					</div>
 				{:else}
-					<div class="flex flex-col items-center gap-3 py-10 text-center text-base-content/40">
-						<Icon icon="mdi:gamepad-variant-outline" class="text-5xl" />
-						<p class="max-w-[24ch] font-bold">No games yet. Build one above and it'll show up here.</p>
+					<div class="flex flex-col items-center gap-2 rounded-box border border-dashed border-base-300 py-8 text-center text-base-content/50">
+						<Icon icon="mdi:gamepad-variant-outline" class="text-4xl" />
+						<p class="text-sm">No games yet. Build one above and it'll show up here.</p>
 					</div>
 				{/if}
 			</section>
@@ -792,10 +793,11 @@
 				{:else if communityGames.length > 0}
 					<div class="no-scrollbar flex gap-3 overflow-x-auto pb-1">
 						{#each communityGames as g}
-							<a href="/ai/user-g/{g.id}" class="card w-40 flex-none border border-base-300 bg-base-100 transition-shadow hover:shadow-md">
-								<div class="card-body gap-1 p-3">
-									<div class="line-clamp-2 text-sm font-bold">{g.title}</div>
-									<div class="flex items-center gap-1 text-xs text-primary"><Icon icon="mdi:star" class="text-sm" /><span>{g.avgRating || 'New'}</span></div>
+							<a href="/ai/user-g/{g.id}" class="card w-44 flex-none overflow-hidden border border-base-300 bg-base-100 transition-shadow hover:shadow-md">
+								<img src={coverFor(g)} alt="" loading="lazy" class="aspect-video w-full bg-base-200 object-cover" />
+								<div class="card-body gap-0.5 p-3">
+									<div class="line-clamp-1 text-sm font-bold">{g.title}</div>
+									<div class="truncate text-xs text-base-content/50">by {g.creatorName && g.creatorName !== 'Anonymous' ? g.creatorName : 'a player'}</div>
 								</div>
 							</a>
 						{/each}
