@@ -5,16 +5,23 @@
 	import GameRail from '$lib/components/GameRail.svelte';
 	import { games } from '$lib/data/games';
 	import { getCDNImageUrl } from '$lib/utils/cdn';
+	import { getUid } from '$lib/utils/streak';
+	import { challengeFor } from '$lib/challenges';
+
+	const challenge = challengeFor();
+	// Creators this player follows (uids); the Following tab filters the gallery to them.
+	let following: string[] = [];
 
 	let userGames: any[] = [];
 	let isLoading = true;
 	let error = '';
-	let sort: 'new' | 'top' = 'new';
+	let sort: 'new' | 'top' | 'following' = 'new';
 	let query = '';
 
 	// Client-side search over the loaded gallery (title, description, creator).
+	$: baseGames = sort === 'following' ? userGames.filter((g) => g.creatorUid && following.includes(g.creatorUid)) : userGames;
 	$: shownGames = query.trim()
-		? userGames.filter((g) => {
+		? baseGames.filter((g) => {
 				const q = query.trim().toLowerCase();
 				return (
 					(g.title || '').toLowerCase().includes(q) ||
@@ -22,7 +29,7 @@
 					(g.creatorName || '').toLowerCase().includes(q)
 				);
 			})
-		: userGames;
+		: baseGames;
 
 	$: mappedGames = games.map((g) => ({
 		...g,
@@ -48,7 +55,7 @@
 		error = '';
 		try {
 			// Reads registry.json from OCI; sort is ranked server-side.
-			const res = await fetch('/api/ai/gallery?sort=' + sort);
+			const res = await fetch('/api/ai/gallery?sort=' + (sort === 'top' ? 'top' : 'new'));
 			const data = await res.json();
 			if (!res.ok) throw new Error(data.error || 'Failed to fetch gallery');
 			userGames = data.games || [];
@@ -59,15 +66,27 @@
 		}
 	}
 
-	function setSort(s: 'new' | 'top') {
+	function setSort(s: 'new' | 'top' | 'following') {
 		if (s === sort) return;
+		const refetch = (s === 'top') !== (sort === 'top');
 		sort = s;
-		fetchGallery();
+		if (refetch) fetchGallery();
+	}
+
+	async function loadFollowing() {
+		try {
+			const r = await fetch('/api/follow?uid=' + encodeURIComponent(getUid()));
+			const d = await r.json();
+			if (r.ok) following = d.following || [];
+		} catch {
+			/* optional */
+		}
 	}
 
 	onMount(() => {
 		window.scrollTo(0, 0);
 		fetchGallery();
+		loadFollowing();
 	});
 </script>
 
@@ -92,6 +111,11 @@
 						<p class="mt-2 text-lg text-base-content/60">
 							Play and review games built by the community.
 						</p>
+						<a href="/ai/challenge" class="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:text-primary">
+							<Icon icon="mdi:trophy-outline" class="text-primary" />
+							This week's challenge: <span class="text-primary">{challenge.theme}</span>
+							<Icon icon="mdi:arrow-right" />
+						</a>
 					</div>
 					<Icon icon="mdi:view-gallery" class="hidden h-12 w-12 flex-none text-accent md:block" />
 				</div>
@@ -120,6 +144,12 @@
 							>
 								<Icon icon="mdi:clock-outline" /> Newest
 							</button>
+							<button
+								on:click={() => setSort('following')}
+								class="btn join-item {sort === 'following' ? 'btn-primary' : ''}"
+							>
+								<Icon icon="mdi:account-heart-outline" /> Following
+							</button>
 						</div>
 						<a href="/ai" class="btn btn-primary">
 							<Icon icon="mdi:creation" />
@@ -146,6 +176,13 @@
 						<Icon icon="mdi:controller-off" class="text-8xl" />
 						<h3 class="text-2xl font-bold">No AI games yet!</h3>
 						<p>Be the first to create one in the Lab.</p>
+					</div>
+				{:else if sort === 'following' && baseGames.length === 0}
+					<div class="flex h-64 flex-col items-center justify-center gap-3 text-center">
+						<Icon icon="mdi:account-heart-outline" class="text-6xl opacity-20" />
+						<h3 class="text-xl font-bold opacity-60">{following.length ? 'No games from creators you follow yet' : "You aren't following anyone yet"}</h3>
+						<p class="max-w-sm text-sm opacity-60">Open a game you like and hit Follow next to the creator's name. Their new games will show up here.</p>
+						<button class="btn btn-sm" on:click={() => setSort('top')}>Browse top games</button>
 					</div>
 				{:else if shownGames.length === 0}
 					<div class="flex h-64 flex-col items-center justify-center gap-3 text-center">
@@ -178,10 +215,20 @@
 									<p class="line-clamp-2 h-10 text-sm opacity-60">{game.description}</p>
 									<div class="card-actions mt-2 items-center justify-between border-t border-base-300 pt-4">
 										<div class="flex items-center gap-3">
-											<div class="flex items-center gap-1 text-primary">
-												<Icon icon="mdi:star" />
-												<span class="font-bold">{game.avgRating || 'New'}</span>
+											<div class="flex items-center gap-1 text-primary" title="{game.likes || 0} like{game.likes === 1 ? '' : 's'}">
+												<Icon icon="mdi:heart" />
+												<span class="font-bold">{game.likes || 0}</span>
 											</div>
+											<div class="flex items-center gap-1 text-xs font-bold opacity-60" title="{game.playSessions || 0} play{game.playSessions === 1 ? '' : 's'}">
+												<Icon icon="mdi:play" />
+												<span>{game.playSessions || 0}</span>
+											</div>
+											{#if game.remixCount}
+												<div class="flex items-center gap-1 text-xs font-bold opacity-60" title="Remixed {game.remixCount} time{game.remixCount === 1 ? '' : 's'}">
+													<Icon icon="mdi:source-fork" />
+													<span>{game.remixCount}</span>
+												</div>
+											{/if}
 											{#if game.avgPlaySec && game.playSessions}
 												<!-- Avg playtime: how long people actually stick with it (quality proxy). -->
 												<div class="flex items-center gap-1 text-xs font-bold opacity-60" title="{game.playSessions} play{game.playSessions === 1 ? '' : 's'}">

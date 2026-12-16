@@ -4,18 +4,9 @@ import { uploadToOCI, addToRegistry, getRegistry, checkStorageLimits, upsertProf
 import type { UserGame } from '$lib/server/oci';
 import { getRealIp, geolocate } from '$lib/server/ip';
 import { stripMarkdown } from '$lib/server/deepseek';
-import { moderateStrict, cleanText, cleanDisplayName, containsHardTerm } from '$lib/server/moderation';
-
-/** Human-visible text of a game's HTML (title + body text, minus scripts/styles)
- *  so we can scan what a PLAYER would actually read. */
-function visibleText(html: string): string {
-    return String(html)
-        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<[^>]+>/g, ' ')
-        .replace(/&[a-z]+;/gi, ' ')
-        .slice(0, 20000);
-}
+import { moderateStrict, cleanText, cleanDisplayName, containsHardTerm, visibleText } from '$lib/server/moderation';
+import { challengeFor } from '$lib/challenges';
+import { hashCreatorKey } from '$lib/server/uid';
 
 export const POST: RequestHandler = async ({ request, getClientAddress, url }) => {
     try {
@@ -28,7 +19,9 @@ export const POST: RequestHandler = async ({ request, getClientAddress, url }) =
             cover,
             creatorUid,
             source,
-            health: healthHint
+            health: healthHint,
+            challenge,
+            creatorKey
         } = await request.json();
 
         if (!rawCode) {
@@ -128,6 +121,11 @@ export const POST: RequestHandler = async ({ request, getClientAddress, url }) =
             creatorUid: typeof creatorUid === 'string' ? creatorUid : undefined,
             source: source === 'upload' ? 'upload' : 'ai',
             regenCount: 0,
+            likes: 0,
+            version: 1,
+            ownerKeyHash: await hashCreatorKey(creatorKey),
+            // Only this week's challenge can be entered (a stale tab can't back-date an entry).
+            challenge: typeof challenge === 'string' && challenge === challengeFor().id ? challenge : undefined,
             // Prefer the server-authoritative verdict from the /api/ai/verify gate (it proved
             // the game is actually live — animates/responds, no errors). When that's absent
             // (older client, no browser on host, or a direct upload), fall back to the cover

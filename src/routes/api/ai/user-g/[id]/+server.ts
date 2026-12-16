@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getRegistry, getPlaytimes, toPublicGame, withPlaytime } from '$lib/server/oci';
+import { getRegistry, getPlaytimes, toPublicGame, withPlaytime, withRemixInfo } from '$lib/server/oci';
 import { moderateStrict, containsHardTerm } from '$lib/server/moderation';
 
 export const GET: RequestHandler = async ({ params }) => {
@@ -19,7 +19,7 @@ export const GET: RequestHandler = async ({ params }) => {
         }
 
         // Strip the raw creatorIp, and attach avg playtime (quality proxy) for the page.
-        const [pub] = withPlaytime([toPublicGame(game)], await getPlaytimes());
+        const [pub] = withRemixInfo(withPlaytime([toPublicGame(game)], await getPlaytimes()), registry);
         return json({ success: true, game: pub });
     } catch (error: any) {
         console.error('Game fetch failure:', error);

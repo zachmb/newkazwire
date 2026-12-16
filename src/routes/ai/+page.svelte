@@ -10,6 +10,8 @@
 	import { getUid, getPlayerName, setPlayerName } from '$lib/utils/streak';
 	import NameGate from '$lib/components/ai/NameGate.svelte';
 	import AiGameCard from '$lib/components/ai/AiGameCard.svelte';
+	import { challengeFor } from '$lib/challenges';
+	import { getCreatorKey } from '$lib/utils/creatorKey';
 
 	// --- Identity (account-free) ---
 	// playerName is the public creator attribution; empty ('' / 'Anonymous') means
@@ -113,7 +115,63 @@
 	$: myGames = $localAiGames;
 
 	let remixId = $page.url.searchParams.get('remix');
-	let sourceGame = remixId ? games.find((g) => g.href.endsWith(`/${remixId}`)) : null;
+	// A remix source is either a built-in catalog game or a community (AI Lab) game.
+	let sourceGame: { title: string; description: string; creatorName?: string } | null | undefined = remixId
+		? games.find((g) => g.href.endsWith(`/${remixId}`))
+		: null;
+	let sourceIsCommunity = false;
+	let sourceCode = ''; // real source of the community game being remixed or improved
+
+	// --- Improve: the creator edits their own published game in place ---
+	let improveId: string | null = $page.url.searchParams.get('improve');
+	let improveGame: { id: string; title: string; description: string } | null = null;
+	let improveLoading = false;
+	let updateSuccess = false;
+
+	// --- Weekly challenge ---
+	const challenge = challengeFor();
+	let enterChallenge = $page.url.searchParams.get('challenge') === challenge.id;
+
+	/** Fetch a community game's metadata + current source. */
+	async function loadCommunityGame(id: string) {
+		const res = await fetch(`/api/ai/user-g/${encodeURIComponent(id)}`);
+		const data = await res.json().catch(() => null);
+		if (!res.ok || !data?.game) throw new Error(data?.error || 'Game not found');
+		let code = '';
+		try {
+			const c = await fetch(data.game.codeUrl, { cache: 'no-store' });
+			if (c.ok) code = await c.text();
+		} catch {
+			/* metadata-only remix */
+		}
+		return { game: data.game, code };
+	}
+
+	/** Switch the form to "improve this game" for a game the player published. */
+	function startImprove(id: string, title_: string, description_: string, code: string) {
+		improveId = id;
+		improveGame = { id, title: title_, description: description_ };
+		sourceCode = code;
+		remixId = null;
+		sourceGame = null;
+		title = title_;
+		description = description_;
+		prompt = '';
+		generatedGame = null;
+		publishSuccess = false;
+		updateSuccess = false;
+		error = '';
+		mode = 'create';
+		window.scrollTo({ top: 0, behavior: 'smooth' });
+	}
+
+	function cancelImprove() {
+		improveId = null;
+		improveGame = null;
+		sourceCode = '';
+		title = '';
+		description = '';
+	}
 
 	let streamProgress = 0; // rough char count for a live progress feel
 	let fixStatus = ''; // shown while the auto-fix loop repairs a broken first draft
@@ -135,7 +193,7 @@
 
 	async function handleGenerate() {
 		if (!prompt) {
-			error = 'Please describe the game you want to make.';
+			error = improveId ? 'Describe what you want to change.' : 'Please describe the game you want to make.';
 			return;
 		}
 		// NAME-GATE: a player must name themselves before generating.
@@ -147,13 +205,14 @@
 		publishSuccess = false;
 		publishedId = '';
 		publishedPublicUrl = '';
+		updateSuccess = false;
 		streamProgress = 0;
 
 		try {
 			// Remix: hand the AI the ACTUAL source game code (best-effort fetch of the
 			// static build) so it edits the real game, not a guess from the description.
-			let remixCode: string | undefined;
-			if (sourceGame && remixId) {
+			let remixCode: string | undefined = sourceCode || undefined;
+			if (sourceGame && remixId && !sourceIsCommunity) {
 				try {
 					const srcRes = await fetch(`${CDN_BASE_URL}/game/static/${remixId}/index.html`);
 					if (srcRes.ok) {
@@ -170,9 +229,11 @@
 					prompt,
 					title,
 					description,
-					remixContext: sourceGame
-						? `Title: ${sourceGame.title}, Description: ${sourceGame.description}`
-						: undefined,
+					remixContext: improveGame
+						? `Title: ${improveGame.title}, Description: ${improveGame.description}`
+						: sourceGame
+							? `Title: ${sourceGame.title}, Description: ${sourceGame.description}`
+							: undefined,
 					remixCode
 				})
 			});
@@ -310,8 +371,9 @@
 
 			// Every generated game is auto-published to the community gallery with the
 			// verified cover + health verdict. Best-effort: a publish hiccup still leaves
-			// the game playable locally.
-			await publishGame(cover, health);
+			// the game playable locally. An improvement replaces the creator's own game.
+			if (improveId) await updateGame(cover, health);
+			else await publishGame(cover, health);
 		} catch (err: any) {
 			error = err.message;
 		} finally {
@@ -337,10 +399,12 @@
 					sourceGameId: remixId,
 					creatorName: getPlayerName(),
 					creatorUid: getUid(),
+					creatorKey: getCreatorKey(),
 					source: 'ai',
 					cover,
 					// The server-verified health verdict (ok/broken/unknown) from the gate above.
-					health
+					health,
+					challenge: enterChallenge ? challenge.id : undefined
 				})
 			});
 
@@ -352,6 +416,32 @@
 			publishedPublicUrl = data.publicUrl || '';
 		} catch (err: any) {
 			// Surface but don't block. The game is still playable from this page.
+			error = err.message;
+		} finally {
+			isPublishing = false;
+		}
+	}
+
+	/** Publish an improvement over the creator's existing game (same link, likes, comments). */
+	async function updateGame(cover: string, health: 'ok' | 'broken' | 'unknown') {
+		if (!generatedGame || !improveId) return;
+		isPublishing = true;
+		try {
+			const res = await fetch(`/api/ai/user-g/${improveId}/update`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ code: generatedGame.code, creatorKey: getCreatorKey(), cover, health })
+			});
+			const data = await res.json();
+			if (!res.ok) throw new Error(data.error || 'Failed to update');
+			updateSuccess = true;
+			publishSuccess = true;
+			publishedId = improveId;
+			publishedPublicUrl = '';
+			// The next change builds on this version.
+			sourceCode = generatedGame.code;
+			prompt = '';
+		} catch (err: any) {
 			error = err.message;
 		} finally {
 			isPublishing = false;
@@ -396,6 +486,7 @@
 					code: uploadCode,
 					creatorName: getPlayerName(),
 					creatorUid: getUid(),
+					creatorKey: getCreatorKey(),
 					source: 'upload'
 				})
 			});
@@ -445,6 +536,37 @@
 	onMount(async () => {
 		window.scrollTo(0, 0);
 		playerName = getPlayerName();
+		if (improveId) {
+			improveLoading = true;
+			try {
+				const { game, code } = await loadCommunityGame(improveId);
+				if (game.editable && game.creatorUid && game.creatorUid === getUid()) {
+					startImprove(game.id, game.title, game.description || '', code);
+					window.scrollTo(0, 0);
+				} else {
+					// Not theirs: offer a remix instead (credited to the original creator).
+					improveId = null;
+					remixId = game.id;
+					sourceIsCommunity = true;
+					sourceGame = { title: game.title, description: game.description || '', creatorName: game.creatorName };
+					sourceCode = code;
+				}
+			} catch {
+				improveId = null;
+				error = "Couldn't load that game to improve.";
+			} finally {
+				improveLoading = false;
+			}
+		} else if (remixId && !sourceGame) {
+			try {
+				const { game, code } = await loadCommunityGame(remixId);
+				sourceIsCommunity = true;
+				sourceGame = { title: game.title, description: game.description || '', creatorName: game.creatorName };
+				sourceCode = code;
+			} catch {
+				remixId = null;
+			}
+		}
 		try {
 			const res = await fetch('/api/ai/gallery');
 			const data = await res.json();
@@ -488,31 +610,41 @@
 					<!-- Generation Form -->
 					<section class="card bg-base-100 border border-base-300 shadow-sm">
 						<div class="card-body">
-							<h2 class="card-title">Create a new game</h2>
+							<h2 class="card-title">{improveGame ? 'Improve your game' : 'Create a new game'}</h2>
 
-						{#if sourceGame}
+						{#if improveLoading}
+							<div class="alert"><span class="loading loading-spinner loading-sm"></span> Loading your game…</div>
+						{:else if improveGame}
+							<div class="alert">
+								<span class="badge badge-primary">Improving</span>
+								<a href="/ai/user-g/{improveGame.id}" class="truncate font-bold hover:underline">{improveGame.title}</a>
+								<button type="button" class="btn btn-ghost btn-xs ml-auto" on:click|preventDefault={cancelImprove}>Start a new game instead</button>
+							</div>
+							<p class="text-sm text-base-content/60">The AI edits your current version. The link, likes and comments stay the same.</p>
+						{:else if sourceGame}
 							<div class="alert">
 								<span class="badge badge-primary">Remixing</span>
-								<span class="font-bold">{sourceGame.title}</span>
+								<span class="min-w-0 truncate"><span class="font-bold">{sourceGame.title}</span>{#if sourceGame.creatorName && sourceGame.creatorName !== 'Anonymous'}<span class="opacity-60">{` by ${sourceGame.creatorName}`}</span>{/if}</span>
 								<button
 									type="button"
 									class="btn btn-ghost btn-xs ml-auto"
-									on:click|preventDefault={() => { remixId = null; sourceGame = null; }}
+									on:click|preventDefault={() => { remixId = null; sourceGame = null; sourceCode = ''; sourceIsCommunity = false; }}
 								>Cancel remix</button>
 							</div>
 						{/if}
 
 						<div class="flex w-full flex-col gap-4">
 							<label class="form-control w-full">
-								<span class="label-text text-base font-semibold">What game do you want to make?</span>
+								<span class="label-text text-base font-semibold">{improveGame ? 'What do you want to change?' : sourceGame ? 'What should the remix change?' : 'What game do you want to make?'}</span>
 								<textarea
 									class="textarea textarea-bordered h-32 w-full text-base"
-									placeholder="e.g. A neon-style space shooter where you dodge asteroids and collect power-ups..."
+									placeholder={improveGame || sourceGame ? 'e.g. Make the player faster, add a boss fight, add sound effects…' : 'e.g. A neon-style space shooter where you dodge asteroids and collect power-ups...'}
 									bind:value={prompt}
 									disabled={isGenerating}
 								/>
 							</label>
 
+							{#if !improveGame}
 							<label class="form-control w-full">
 								<span class="label-text">Title <span class="opacity-60">(optional — the AI names it for you)</span></span>
 								<input
@@ -523,6 +655,22 @@
 									disabled={isGenerating}
 								/>
 							</label>
+
+							<!-- Weekly challenge entry -->
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-box border border-base-300 px-4 py-3 text-sm">
+								<label class="flex cursor-pointer items-center gap-2">
+									<input type="checkbox" class="checkbox checkbox-primary checkbox-sm" bind:checked={enterChallenge} disabled={isGenerating} />
+									<span>Enter this week's challenge: <b>{challenge.theme}</b></span>
+								</label>
+								<span class="text-base-content/50">{challenge.blurb}</span>
+								<span class="ml-auto flex gap-3">
+									{#if !prompt}
+										<button type="button" class="link link-hover font-semibold" on:click={() => { prompt = challenge.example; enterChallenge = true; }}>Use an example</button>
+									{/if}
+									<a href="/ai/challenge" class="link link-primary font-semibold">See entries</a>
+								</span>
+							</div>
+							{/if}
 
 							{#if !hasName && !showNameGate}
 								<p class="text-sm text-base-content/60">
@@ -545,10 +693,10 @@
 							>
 								{#if isGenerating}
 									<span class="loading loading-spinner"></span>
-									Generating your game…
+									{improveGame ? 'Updating your game…' : 'Generating your game…'}
 								{:else}
 									<Icon icon="mdi:auto-fix" />
-									Generate game
+									{improveGame ? 'Update game' : sourceGame ? 'Generate remix' : 'Generate game'}
 								{/if}
 							</button>
 							<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-base-content/50">
@@ -604,7 +752,7 @@
 						{:else if generatedGame}
 							<div class="flex flex-col gap-6">
 								<div class="flex flex-wrap items-center justify-between gap-3">
-									<h3 class="card-title text-success">Game ready!</h3>
+									<h3 class="card-title text-success">{updateSuccess ? 'Game updated!' : 'Game ready!'}</h3>
 									<div class="card-actions">
 										{#if isPublishing}
 											<span class="btn btn-ghost no-animation">
@@ -612,7 +760,7 @@
 												Publishing…
 											</span>
 										{:else if !publishSuccess}
-											<button type="button" class="btn btn-accent" on:click|preventDefault={() => publishGame()}>
+											<button type="button" class="btn btn-accent" on:click|preventDefault={() => (improveId ? updateGame('', 'unknown') : publishGame())}>
 												<Icon icon="mdi:cloud-upload" />
 												Retry publish
 											</button>
@@ -628,12 +776,27 @@
 									<div class="alert alert-success">
 										<Icon icon="mdi:check-circle" />
 										<div class="flex flex-col">
-											<span class="font-bold">Published to the community gallery!</span>
+											<span class="font-bold">{updateSuccess ? 'Your game is updated. Same link, new version.' : 'Published to the community gallery!'}</span>
 											<a href={publishedPublicUrl || `/ai/user-g/${publishedId}`} class="link break-all font-bold">
 												{publishedPublicUrl || `View public page & share`}
 											</a>
 										</div>
 									</div>
+									{#if publishedId && !improveGame}
+										<div class="flex flex-wrap items-center justify-between gap-3 rounded-box border border-base-300 px-4 py-3">
+											<div>
+												<div class="font-bold">Not quite right?</div>
+												<div class="text-sm text-base-content/60">Tell the AI what to change: faster, harder, a boss, sound effects…</div>
+											</div>
+											<button
+												type="button"
+												class="btn btn-outline btn-sm"
+												on:click={() => startImprove(publishedId, title, description, generatedGame.code)}
+											>
+												<Icon icon="mdi:pencil" /> Make changes
+											</button>
+										</div>
+									{/if}
 								{/if}
 								<div class="aspect-video w-full overflow-hidden rounded-box border border-base-300 bg-black">
 									<iframe

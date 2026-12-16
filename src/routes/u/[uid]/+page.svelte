@@ -14,6 +14,8 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
 	import Identicon from '$lib/components/Identicon.svelte';
+	import { onMount } from 'svelte';
+	import { getUid } from '$lib/utils/streak';
 
 	type Profile = {
 		uid: string;
@@ -23,6 +25,10 @@
 		postsCount: number;
 		commentsCount: number;
 		gamesPlayed: number;
+		followers?: number;
+		totalPlays?: number;
+		totalLikes?: number;
+		totalRemixes?: number;
 		streak: number;
 		longestStreak: number;
 		joinedAt?: string | number;
@@ -35,6 +41,9 @@
 		coverUrl?: string;
 		avgRating?: number;
 		creatorLocation?: string;
+		likes?: number;
+		playSessions?: number;
+		remixCount?: number;
 	};
 
 	type Post = {
@@ -63,16 +72,64 @@
 	}
 
 
+	// --- Follow (account-free: keyed by the local kazwire_uid) ---
+	let myUid = $state('');
+	let followers = $state(0);
+	let isFollowing = $state(false);
+	let followBusy = $state(false);
+	const isMe = $derived(!!profile && profile.uid === myUid);
+
+	$effect(() => {
+		followers = profile?.followers ?? 0;
+	});
+
+	onMount(async () => {
+		myUid = getUid();
+		if (!profile) return;
+		try {
+			const r = await fetch(`/api/follow?uid=${encodeURIComponent(myUid)}&target=${encodeURIComponent(profile.uid)}`);
+			const d = await r.json();
+			if (r.ok) {
+				isFollowing = d.isFollowing;
+				followers = d.followers;
+			}
+		} catch {
+			/* optional */
+		}
+	});
+
+	async function toggleFollow() {
+		if (!profile || followBusy || isMe || !myUid) return;
+		followBusy = true;
+		try {
+			const r = await fetch('/api/follow', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ uid: myUid, target: profile.uid, follow: !isFollowing })
+			});
+			const d = await r.json();
+			if (r.ok) {
+				isFollowing = d.isFollowing;
+				followers = d.followers;
+			}
+		} finally {
+			followBusy = false;
+		}
+	}
+
+	const coverFor = (g: Game) => g.coverUrl || `/api/ai/cover/${g.id}?t=${encodeURIComponent(g.title || 'AI Game')}`;
+
 	// Stat tiles, derived once the profile resolves. Icon-only (no emoji in chrome).
+	// Creator stats first: what their games earned from other players.
 	const stats = $derived(
 		profile
 			? [
 					{ label: 'Games created', value: profile.gamesCreated, icon: 'mdi:controller-classic' },
-					{ label: 'Games played', value: profile.gamesPlayed, icon: 'mdi:play-circle' },
-					{ label: 'Current streak', value: profile.streak, icon: 'mdi:fire', accent: true },
-					{ label: 'Longest streak', value: profile.longestStreak, icon: 'mdi:trophy' },
-					{ label: 'Posts', value: profile.postsCount, icon: 'mdi:message-text' },
-					{ label: 'Comments', value: profile.commentsCount, icon: 'mdi:comment-multiple' }
+					{ label: 'Plays', value: profile.totalPlays ?? 0, icon: 'mdi:play-circle' },
+					{ label: 'Likes', value: profile.totalLikes ?? 0, icon: 'mdi:heart', accent: true },
+					{ label: 'Followers', value: followers, icon: 'mdi:account-heart' },
+					{ label: 'Remixed', value: profile.totalRemixes ?? 0, icon: 'mdi:source-fork' },
+					{ label: 'Current streak', value: profile.streak, icon: 'mdi:fire' }
 				]
 			: []
 	);
@@ -110,7 +167,7 @@
 		<div class="card bg-base-100 shadow">
 			<div class="card-body flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
 				<Identicon seed={profile.uid || profile.name} class="w-24" />
-				<div class="min-w-0">
+				<div class="min-w-0 flex-1">
 					<h1 class="card-title truncate text-3xl">{profile.name}</h1>
 					<div class="mt-1 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
 						{#if profile.location}
@@ -127,6 +184,17 @@
 						{/if}
 					</div>
 				</div>
+				{#if !isMe && myUid}
+					<button
+						type="button"
+						class="btn {isFollowing ? 'btn-ghost' : 'btn-primary'}"
+						onclick={toggleFollow}
+						disabled={followBusy}
+					>
+						<Icon icon={isFollowing ? 'mdi:account-check' : 'mdi:account-plus'} class="text-lg" />
+						{isFollowing ? 'Following' : 'Follow'}
+					</button>
+				{/if}
 			</div>
 		</div>
 
@@ -161,19 +229,13 @@
 					{#each games as game (game.id)}
 						<a href="/ai/user-g/{game.id}" class="card card-compact bg-base-100 shadow transition-shadow hover:shadow-lg">
 							<figure class="aspect-video w-full bg-black">
-								{#if game.coverUrl}
-									<img src={game.coverUrl} alt={game.title} loading="lazy" class="h-full w-full object-cover" />
-								{:else}
-									<div class="grid h-full w-full place-items-center bg-primary/10">
-										<Icon icon="mdi:robot" class="text-5xl text-primary/40" />
-									</div>
-								{/if}
+								<img src={coverFor(game)} alt={game.title} loading="lazy" class="h-full w-full object-cover" />
 							</figure>
 							<div class="card-body flex-row items-center justify-between gap-2">
 								<h3 class="truncate text-sm font-bold text-base-content">{game.title}</h3>
-								<span class="badge badge-primary badge-sm gap-0.5">
-									<Icon icon="mdi:star" />
-									{game.avgRating || 'New'}
+								<span class="flex flex-none items-center gap-2 text-xs font-bold">
+									<span class="flex items-center gap-0.5 text-primary"><Icon icon="mdi:heart" />{game.likes || 0}</span>
+									<span class="flex items-center gap-0.5 opacity-60"><Icon icon="mdi:play" />{game.playSessions || 0}</span>
 								</span>
 							</div>
 						</a>

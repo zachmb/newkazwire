@@ -34,6 +34,7 @@ const HARD_WORD = [
 	'cum', 'cums', 'sex', 'anal', 'cock', 'cocks', 'dick', 'dicks', 'tit', 'tits', 'titty',
 	'rape', 'raped', 'rapes', 'pedo', 'loli', 'shota', 'incest', 'bdsm', 'milf', 'coom',
 	'cunt', 'cunts', // whole-word: cunt⊂Scunthorpe
+	'gooning', 'goonin', 'gooned', // sexual slang (whole-word: 'goon' alone is fine)
 	// slurs (whole-word to protect innocent words)
 	'fag', 'fags', 'spic', 'spics', 'coon', 'coons', 'kike', 'kikes', 'gook', 'dyke', 'wop',
 	// self-harm / directed hate
@@ -62,6 +63,8 @@ const HARD_SUB = [
 	'rapist', 'molest', 'gangrape'
 ];
 
+// Pattern slurs, tested against each de-obfuscated WORD (see scan()).
+const HARD_PATTERNS = [/n[a-z]?i+g{2,}(er|a|ah|uh|az|as)/];
 // PROFANITY = masked in body text, blocked in strict (titles/names/prompts).
 const PROF_WORD = ['ass', 'arse', 'damn', 'hell', 'crap', 'piss', 'twat', 'wank', 'turd', 'prick', 'jerkoff'];
 const PROF_SUB = [
@@ -123,6 +126,10 @@ function scan(text: string): { hard: boolean; prof: boolean } {
 	for (const w of HARD_WORD) if (wholeWord(w)) hard = true;
 	for (const w of PROF_WORD) if (wholeWord(w)) prof = true;
 	for (const w of HARD_SUB) if (sub(w)) hard = true;
+	// Letter-insertion evasion of the n-word ("noigger", "nxigga"): checked per word
+	// (and per spaced-letter run), never across word boundaries, so "brown digger"
+	// stays clean.
+	if ([...tokens, ...joinedRuns].some((t) => HARD_PATTERNS.some((re) => re.test(t)))) hard = true;
 	for (const w of PROF_SUB) if (sub(w)) prof = true;
 
 	return { hard, prof };
@@ -207,4 +214,15 @@ export function cleanText(
 export function cleanDisplayName(raw: unknown, fallback = 'Anonymous'): string {
 	const { text, blocked } = moderateStrict(raw, { maxLength: 24 });
 	return blocked || !text ? fallback : text;
+}
+
+/** Human-visible text of a game's HTML (title + body text, minus scripts/styles)
+ *  so we can scan what a PLAYER would actually read. */
+export function visibleText(html: string): string {
+	return String(html)
+		.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+		.replace(/<style[\s\S]*?<\/style>/gi, ' ')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/&[a-z]+;/gi, ' ')
+		.slice(0, 20000);
 }

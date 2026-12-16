@@ -1,4 +1,5 @@
 import { env } from '$env/dynamic/private';
+import { cleanDisplayName } from '$lib/server/moderation';
 
 /**
  * OCI PAR base URL used server-side for reads and writes.
@@ -41,17 +42,29 @@ export interface UserGame {
     // Playtime quality signal — populated at read time from playtimes.json, never stored on the registry entry.
     avgPlaySec?: number;  // average seconds played per session (quality proxy)
     playSessions?: number; // how many play sessions have been recorded
+    likes?: number;       // count of players who liked it (deduped by uid in user-content/likes/{id}.json)
+    challenge?: string;   // weekly challenge id this game was entered in, e.g. "2026-W51"
+    version?: number;     // bumped each time the creator improves the game in place
+    ownerKeyHash?: string; // SHA-256 of the publisher's private creator key (server-only; gates in-place updates)
+    updatedAt?: string;   // ISO time of the last in-place improvement
+    // Read-time only (computed from the registry, never stored):
+    remixCount?: number;  // how many published games were remixed from this one
+    sourceTitle?: string; // title of the game this one remixes, for "Remixed from"
 }
 
 /** A public view of a game with the private creatorIp stripped — what any client
  *  (gallery, play page) is allowed to see. The raw IP must never reach the browser. */
-export type PublicUserGame = Omit<UserGame, 'creatorIp'>;
+export type PublicUserGame = Omit<UserGame, 'creatorIp' | 'ownerKeyHash'> & {
+    editable?: boolean; // the publisher can improve it in place (it has an owner key)
+};
 
 export function toPublicGame(g: UserGame): PublicUserGame {
     // Strip the private IP AND the public location — Kazwire no longer shows where
     // creators are (also scrubs any location baked into older records).
-    const { creatorIp: _omit, creatorLocation: _loc, ...pub } = g;
-    return pub;
+    const { creatorIp: _omit, creatorLocation: _loc, ownerKeyHash, ...pub } = g;
+    // Names are re-checked on the way out too, so a name that predates a filter
+    // update (or slipped past an older one) is shown as "Anonymous".
+    return { ...pub, creatorName: cleanDisplayName(pub.creatorName), editable: !!ownerKeyHash };
 }
 
 export interface IPLog {
@@ -455,7 +468,7 @@ export async function getLeaderboard(limit: number = 20): Promise<PublicLeaderbo
         .sort((a, b) => b.streak - a.streak || b.gamesPlayed - a.gamesPlayed)
         .slice(0, Math.max(0, limit))
         .map((r) => ({
-            name: r.name,
+            name: cleanDisplayName(r.name),
             streak: r.streak,
             longest: r.longest,
             gamesPlayed: r.gamesPlayed
@@ -631,7 +644,12 @@ export async function getPosts(limit = 100): Promise<Post[]> {
     return posts
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         .slice(0, Math.max(0, limit))
-        .map(({ location: _l, ...p }) => (p.repostOf ? { ...p, repostOf: { ...p.repostOf } } : p)); // location removed
+        .map(({ location: _l, ...p }) => ({
+            ...p,
+            author: cleanDisplayName(p.author),
+            replies: p.replies?.map((r) => ({ ...r, author: cleanDisplayName(r.author) })),
+            repostOf: p.repostOf ? { ...p.repostOf, author: cleanDisplayName(p.repostOf.author) } : undefined
+        })); // location removed
 }
 
 export async function addPost(p: Omit<Post, 'id' | 'createdAt' | 'likes'>): Promise<Post> {
@@ -732,7 +750,8 @@ export async function getComments(gameId: string): Promise<Comment[]> {
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         .map(({ location: _l, replies, ...c }) => ({
             ...c,
-            replies: (replies || []).map(({ location: _rl, ...r }) => r) // location removed
+            author: cleanDisplayName(c.author),
+            replies: (replies || []).map(({ location: _rl, ...r }) => ({ ...r, author: cleanDisplayName(r.author) })) // location removed
         }));
 }
 
@@ -851,7 +870,7 @@ export async function getProfile(uid: string): Promise<PublicProfile | null> {
     const p = profiles[uid];
     if (!p) return null;
     const { location: _l, ...rest } = p; // location removed from public profiles
-    return rest as PublicProfile;
+    return { ...rest, name: cleanDisplayName(rest.name) } as PublicProfile;
 }
 
 /**
@@ -896,7 +915,7 @@ export async function searchProfiles(query: string, limit = 20): Promise<PublicP
         .filter((p) => p.name.toLowerCase().includes(q))
         .sort((a, b) => new Date(b.lastActiveAt).getTime() - new Date(a.lastActiveAt).getTime())
         .slice(0, Math.max(0, limit))
-        .map(({ location: _l, ...p }) => p as PublicProfile); // location removed
+        .map(({ location: _l, ...p }) => ({ ...p, name: cleanDisplayName(p.name) }) as PublicProfile); // location removed
 }
 
 /* ------------------------------------------------------------------ *
@@ -1331,3 +1350,90 @@ export async function buyShopItem(uid: string, itemId: string): Promise<BuyResul
     });
 }
 
+
+
+/* ------------------------------------------------------------------ *
+ * COMMUNITY: likes, follows, remix counts.
+ *
+ *   user-content/likes/{gameId}.json  — string[] of uids who liked the game (dedupe);
+ *                                       the count is mirrored onto the registry entry
+ *                                       so the gallery can show it without N reads.
+ *   community/follows.json            — { [followerUid]: string[] of followed uids }
+ * ------------------------------------------------------------------ */
+
+const OCI_FOLLOWS_PATH = 'community/follows.json';
+const MAX_FOLLOWING = 500;
+
+function likesPath(gameId: string): string {
+    return `user-content/likes/${encodeURIComponent(gameId)}.json`;
+}
+
+export async function getGameLikes(gameId: string, uid?: string): Promise<{ likes: number; liked: boolean }> {
+    const uids = (await readJsonFromOCI<string[]>(likesPath(gameId))) || [];
+    return { likes: uids.length, liked: !!uid && uids.includes(uid) };
+}
+
+/** Like or unlike a game for one uid (idempotent). Returns the new count + state. */
+export async function setGameLike(
+    gameId: string,
+    uid: string,
+    like: boolean
+): Promise<{ likes: number; liked: boolean }> {
+    const result = await withLock(`likes:${gameId}`, async () => {
+        const uids = (await readJsonFromOCI<string[]>(likesPath(gameId))) || [];
+        const has = uids.includes(uid);
+        if (like === has) return { likes: uids.length, liked: has, changed: false };
+        const next = like ? [...uids, uid] : uids.filter((u) => u !== uid);
+        await uploadToOCI(likesPath(gameId), JSON.stringify(next), 'application/json');
+        return { likes: next.length, liked: like, changed: true };
+    });
+    if (result.changed) await updateGameInRegistry(gameId, { likes: result.likes });
+    return { likes: result.likes, liked: result.liked };
+}
+
+async function getFollowsMap(): Promise<Record<string, string[]>> {
+    return (await readJsonFromOCI<Record<string, string[]>>(OCI_FOLLOWS_PATH)) || {};
+}
+
+export async function getFollowing(uid: string): Promise<string[]> {
+    if (!uid) return [];
+    return (await getFollowsMap())[uid] || [];
+}
+
+export async function getFollowerCount(uid: string): Promise<number> {
+    if (!uid) return 0;
+    const map = await getFollowsMap();
+    let n = 0;
+    for (const list of Object.values(map)) if (list.includes(uid)) n++;
+    return n;
+}
+
+/** Follow or unfollow a creator (idempotent). Returns the follower's updated list. */
+export async function setFollow(follower: string, target: string, follow: boolean): Promise<string[]> {
+    return withLock('follows', async () => {
+        const map = await getFollowsMap();
+        const list = map[follower] || [];
+        const has = list.includes(target);
+        if (follow === has) return list;
+        const next = follow ? [...list, target].slice(-MAX_FOLLOWING) : list.filter((u) => u !== target);
+        map[follower] = next;
+        if (!next.length) delete map[follower];
+        await uploadToOCI(OCI_FOLLOWS_PATH, JSON.stringify(map), 'application/json');
+        return next;
+    });
+}
+
+/** Attach remixCount (published remixes of each game) and sourceTitle (what it remixes). */
+export function withRemixInfo(games: PublicUserGame[], registry: UserGame[]): PublicUserGame[] {
+    const counts: Record<string, number> = {};
+    const titles: Record<string, string> = {};
+    for (const g of registry) {
+        titles[g.id] = g.title;
+        if (g.sourceGameId) counts[g.sourceGameId] = (counts[g.sourceGameId] || 0) + 1;
+    }
+    return games.map((g) => ({
+        ...g,
+        remixCount: counts[g.id] || 0,
+        sourceTitle: g.sourceGameId ? titles[g.sourceGameId] : undefined
+    }));
+}

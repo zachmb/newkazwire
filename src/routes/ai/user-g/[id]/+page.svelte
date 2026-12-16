@@ -7,7 +7,7 @@
 	import { games } from '$lib/data/games';
 	import { getCDNImageUrl } from '$lib/utils/cdn';
 	import HeroGameCard from '$lib/components/HeroGameCard.svelte';
-	import { pingStreak } from '$lib/utils/streak';
+	import { pingStreak, getUid } from '$lib/utils/streak';
 	import CommunityNotes from '$lib/components/social/CommunityNotes.svelte';
 	import CommentSection from '$lib/components/social/CommentSection.svelte';
 
@@ -24,9 +24,84 @@
 		game = data.game;
 		isLoading = false;
 	}
-	let rating = 0;
-	let isSubmittingReview = false;
 	let isPlaying = false;
+
+	// --- Likes, follows, ownership (account-free: keyed by the local kazwire_uid) ---
+	let myUid = '';
+	let likes = 0;
+	let liked = false;
+	let likeBusy = false;
+	let followers = 0;
+	let isFollowing = false;
+	let followBusy = false;
+	$: isCreator = !!game?.creatorUid && !!myUid && game.creatorUid === myUid;
+	// Improving in place needs the private creator key (games published before keys can only be remixed).
+	$: isOwner = isCreator && !!game?.editable;
+	$: canFollow = !!game?.creatorUid && !!myUid && !isCreator;
+
+	async function loadSocial() {
+		if (!game?.id) return;
+		likes = game.likes || 0;
+		try {
+			const r = await fetch(`/api/ai/user-g/${game.id}/like?uid=${encodeURIComponent(myUid)}`);
+			const d = await r.json();
+			if (r.ok) { likes = d.likes; liked = d.liked; }
+		} catch { /* keep registry count */ }
+		if (game.creatorUid) {
+			try {
+				const r = await fetch(`/api/follow?uid=${encodeURIComponent(myUid)}&target=${encodeURIComponent(game.creatorUid)}`);
+				const d = await r.json();
+				if (r.ok) { followers = d.followers; isFollowing = d.isFollowing; }
+			} catch { /* optional */ }
+		}
+	}
+
+	async function toggleLike() {
+		if (likeBusy || !myUid) return;
+		likeBusy = true;
+		const want = !liked;
+		// Optimistic: flip now, reconcile with the server's count.
+		liked = want;
+		likes += want ? 1 : -1;
+		try {
+			const r = await fetch(`/api/ai/user-g/${game.id}/like`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ uid: myUid, like: want })
+			});
+			const d = await r.json();
+			if (!r.ok) throw new Error(d.error || 'Could not save your like');
+			likes = d.likes;
+			liked = d.liked;
+		} catch (e: any) {
+			liked = !want;
+			likes += want ? -1 : 1;
+			showToast(e.message || 'Could not save your like', 'error');
+		} finally {
+			likeBusy = false;
+		}
+	}
+
+	async function toggleFollow() {
+		if (followBusy || !canFollow) return;
+		followBusy = true;
+		try {
+			const r = await fetch('/api/follow', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ uid: myUid, target: game.creatorUid, follow: !isFollowing })
+			});
+			const d = await r.json();
+			if (!r.ok) throw new Error(d.error || 'Could not follow');
+			isFollowing = d.isFollowing;
+			followers = d.followers;
+			if (isFollowing) showToast(`Following ${game.creatorName}. Their new games show up in your Following tab.`);
+		} catch (e: any) {
+			showToast(e.message || 'Could not follow', 'error');
+		} finally {
+			followBusy = false;
+		}
+	}
 
 	// --- Fullscreen / Expand Logic (matching g/[id] page) ---
 	let frameContainer: HTMLDivElement;
@@ -141,30 +216,6 @@
 		}
 	}
 
-	async function submitReview() {
-		if (rating === 0) {
-			showToast('Pick a star rating first', 'error');
-			return;
-		}
-
-		isSubmittingReview = true;
-		try {
-			const res = await fetch(`/api/ai/user-g/${$page.params.id}/review`, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ rating })
-			});
-			if (!res.ok) throw new Error('Failed to submit review');
-
-			showToast('Thanks for reviewing! 🎉');
-			rating = 0;
-		} catch (err: any) {
-			showToast(err.message || 'Something went wrong', 'error');
-		} finally {
-			isSubmittingReview = false;
-		}
-	}
-
 	// --- Report broken → regenerate ---
 	let isReporting = false;
 
@@ -256,8 +307,12 @@
 	onMount(() => {
 		window.scrollTo(0, 0);
 		// The SSR load usually already provided the game; only fetch if it didn't.
+		myUid = getUid();
 		const afterLoad = () => {
-			if (game?.id) startCounting();
+			if (game?.id) {
+				startCounting();
+				loadSocial();
+			}
 		};
 		if (game) afterLoad();
 		else fetchGame().then(afterLoad);
@@ -404,24 +459,49 @@
 							<div class="card-body">
 							<div class="flex items-center justify-between">
 								<h1 class="card-title text-3xl">{game.title}</h1>
-								<div class="flex items-center gap-1 text-xl font-bold text-primary">
-									<Icon icon="mdi:star" />
-									<span>{game.avgRating || 0}</span>
-								</div>
+								<button
+									type="button"
+									class="btn btn-ghost btn-sm gap-1 text-lg font-bold {liked ? 'text-primary' : ''}"
+									on:click={toggleLike}
+									disabled={likeBusy || isCreator}
+									aria-pressed={liked}
+									aria-label={liked ? 'Unlike' : 'Like'}
+								>
+									<Icon icon={liked ? 'mdi:heart' : 'mdi:heart-outline'} />
+									<span>{likes}</span>
+								</button>
 							</div>
+							{#if game.sourceGameId && game.sourceTitle}
+								<a href="/ai/user-g/{game.sourceGameId}" class="flex w-fit items-center gap-1 text-sm font-semibold text-base-content/60 hover:text-primary">
+									<Icon icon="mdi:source-fork" /> Remixed from {game.sourceTitle}
+								</a>
+							{/if}
+							{#if game.challenge}
+								<a href="/ai/challenge" class="badge badge-primary badge-outline gap-1"><Icon icon="mdi:trophy-outline" />Challenge entry · {game.challenge}</a>
+							{/if}
 							<p class="leading-relaxed text-base-content/70">{game.description}</p>
 							<div class="mt-4 flex flex-wrap gap-8">
 								<div class="flex flex-col gap-1">
 									<div class="text-xs font-bold uppercase tracking-wider opacity-40">Created by</div>
 									{#if game.creatorUid}
 										<!-- Attribution links to the creator's public profile -->
-										<a
-											href="/u/{game.creatorUid}"
-											class="flex items-center gap-1.5 font-bold underline-offset-2 transition-colors hover:text-primary hover:underline"
-										>
-											<Icon icon="mdi:account-circle" class="text-primary" />
-											{game.creatorName || 'Anonymous'}{#if game.creatorLocation}<span class="opacity-50">· {game.creatorLocation}</span>{/if}
-										</a>
+										<div class="flex flex-wrap items-center gap-2">
+											<a
+												href="/u/{game.creatorUid}"
+												class="flex items-center gap-1.5 font-bold underline-offset-2 transition-colors hover:text-primary hover:underline"
+											>
+												<Icon icon="mdi:account-circle" class="text-primary" />
+												{game.creatorName || 'Anonymous'}{#if game.creatorLocation}<span class="opacity-50">· {game.creatorLocation}</span>{/if}
+											</a>
+											{#if canFollow}
+												<button
+													type="button"
+													class="btn btn-xs {isFollowing ? 'btn-ghost' : 'btn-outline btn-primary'}"
+													on:click={toggleFollow}
+													disabled={followBusy}
+												>{isFollowing ? 'Following' : 'Follow'}</button>
+											{/if}
+										</div>
 									{:else}
 										<div class="flex items-center gap-1.5 font-bold">
 											<Icon icon="mdi:account-circle" class="text-primary" />
@@ -433,6 +513,16 @@
 									<div class="text-xs font-bold uppercase tracking-wider opacity-40">Created on</div>
 									<div class="font-bold">{new Date(game.createdAt).toLocaleDateString()}</div>
 								</div>
+								<div class="flex flex-col gap-1">
+									<div class="text-xs font-bold uppercase tracking-wider opacity-40">Plays</div>
+									<div class="font-bold">{(game.playSessions || 0).toLocaleString()}</div>
+								</div>
+								{#if game.remixCount}
+									<div class="flex flex-col gap-1">
+										<div class="text-xs font-bold uppercase tracking-wider opacity-40">Remixes</div>
+										<div class="font-bold">{game.remixCount}</div>
+									</div>
+								{/if}
 								{#if game.avgPlaySec && game.playSessions}
 									<!-- Average playtime: a proxy for how engaging the game actually is. -->
 									<div class="flex flex-col gap-1">
@@ -446,10 +536,21 @@
 							</div>
 
 							<div class="card-actions mt-6">
-								<a href="/ai?remix={game.id}" class="btn btn-primary">
-									<Icon icon="mdi:auto-fix" />
-									Remix this Game
-								</a>
+								{#if isOwner}
+									<a href="/ai?improve={game.id}" class="btn btn-primary">
+										<Icon icon="mdi:pencil" />
+										Improve your game
+									</a>
+									<a href="/ai?remix={game.id}" class="btn btn-outline">
+										<Icon icon="mdi:source-fork" />
+										Remix
+									</a>
+								{:else}
+									<a href="/ai?remix={game.id}" class="btn btn-primary">
+										<Icon icon="mdi:auto-fix" />
+										Remix this Game
+									</a>
+								{/if}
 								<button
 									class="btn btn-outline"
 									on:click={reportBroken}
@@ -474,35 +575,26 @@
 							</div>
 						</div>
 
-						<!-- Leave a Review -->
-						<div class="card bg-base-100 border border-base-300">
+						<!-- Like -->
+						<div class="card self-start bg-base-100 border border-base-300">
 							<div class="card-body">
-							<h3 class="card-title">Rate this Game</h3>
-							<p class="text-sm opacity-60">Tap a star and submit your rating.</p>
-
-							<div class="flex gap-2 text-3xl">
-								{#each [1, 2, 3, 4, 5] as star}
-									<button
-										class="{rating >= star ? 'text-primary' : 'text-base-content/20'}"
-										on:click={() => (rating = star)}
-										aria-label="Rate {star} stars"
-									>
-										<Icon icon={rating >= star ? 'mdi:star' : 'mdi:star-outline'} />
-									</button>
-								{/each}
+							<h3 class="card-title">Did you have fun?</h3>
+							<p class="text-sm opacity-60">
+								{#if isCreator}Likes from players show up here and on your profile.{:else}A like helps {game.creatorName && game.creatorName !== 'Anonymous' ? game.creatorName : 'the creator'} climb the Top list.{/if}
+							</p>
+							<div class="flex items-center gap-4">
+								<button
+									type="button"
+									class="btn btn-lg {liked ? 'btn-primary' : 'btn-outline'}"
+									on:click={toggleLike}
+									disabled={likeBusy || isCreator}
+									aria-pressed={liked}
+								>
+									<Icon icon={liked ? 'mdi:heart' : 'mdi:heart-outline'} class="text-2xl" />
+									{liked ? 'Liked' : 'Like'}
+								</button>
+								<span class="text-sm font-bold opacity-60">{likes} {likes === 1 ? 'like' : 'likes'}</span>
 							</div>
-
-							<button
-								class="btn btn-neutral"
-								on:click={submitReview}
-								disabled={isSubmittingReview}
-							>
-								{#if isSubmittingReview}
-									<span class="loading loading-spinner loading-sm"></span>
-								{:else}
-									Submit Review
-								{/if}
-							</button>
 							</div>
 						</div>
 					</div>
@@ -533,7 +625,7 @@
 				<div class="card-body">
 					<h3 class="card-title text-lg">Pro Tip</h3>
 					<p class="text-sm leading-relaxed opacity-70">
-						AI games are experimental. If it doesn't work, try remixing it with a better description!
+						Like a game but wish it had a boss, more levels or a different look? Hit Remix and tell the AI what to change. Your remix credits the original creator.
 					</p>
 				</div>
 			</div>

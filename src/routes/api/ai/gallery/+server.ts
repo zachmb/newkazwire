@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getRegistry, getPlaytimes, toPublicGame, withPlaytime } from '$lib/server/oci';
+import { getRegistry, getPlaytimes, toPublicGame, withPlaytime, withRemixInfo } from '$lib/server/oci';
 import { moderateStrict, containsHardTerm } from '$lib/server/moderation';
 
 // A game needs a few play sessions before its average playtime is trustworthy enough to
@@ -21,7 +21,7 @@ export const GET: RequestHandler = async ({ url }) => {
     try {
         const [registry, playtimes] = await Promise.all([getRegistry(), getPlaytimes()]);
         // Join avg playtime first so it's available to both the ranking and the cards.
-        const games = withPlaytime(registry.filter(isDisplayable).map(toPublicGame), playtimes);
+        const games = withRemixInfo(withPlaytime(registry.filter(isDisplayable).map(toPublicGame), playtimes), registry);
         const sort = url.searchParams.get('sort') === 'top' ? 'top' : 'new';
         const newer = (a: any, b: any) =>
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
