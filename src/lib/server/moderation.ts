@@ -226,3 +226,13 @@ export function visibleText(html: string): string {
 		.replace(/&[a-z]+;/gi, ' ')
 		.slice(0, 20000);
 }
+
+/** Whether a community game may be listed or linked: hides inappropriate titles and
+ *  descriptions (older games predate the publish-time gate) and games the health check
+ *  has confirmed broken + unfixable. Unchecked games still show. */
+export function isDisplayableGame(g: { title?: unknown; description?: unknown; health?: unknown }): boolean {
+	if (moderateStrict(g.title, { maxLength: 80 }).blocked) return false;
+	if (containsHardTerm(g.description)) return false;
+	if (g.health === 'broken') return false;
+	return true;
+}

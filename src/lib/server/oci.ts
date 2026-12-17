@@ -1,5 +1,5 @@
 import { env } from '$env/dynamic/private';
-import { cleanDisplayName } from '$lib/server/moderation';
+import { cleanDisplayName, isDisplayableGame } from '$lib/server/moderation';
 
 /**
  * OCI PAR base URL used server-side for reads and writes.
@@ -1429,7 +1429,8 @@ export function withRemixInfo(games: PublicUserGame[], registry: UserGame[]): Pu
     const titles: Record<string, string> = {};
     for (const g of registry) {
         titles[g.id] = g.title;
-        if (g.sourceGameId) counts[g.sourceGameId] = (counts[g.sourceGameId] || 0) + 1;
+        // Count only remixes people can actually see, so the number matches the list.
+        if (g.sourceGameId && isDisplayableGame(g)) counts[g.sourceGameId] = (counts[g.sourceGameId] || 0) + 1;
     }
     return games.map((g) => ({
         ...g,

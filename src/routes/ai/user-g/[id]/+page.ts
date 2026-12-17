@@ -11,10 +11,10 @@ export const load: PageLoad = async ({ params, fetch }) => {
 		const res = await fetch(`/api/ai/user-g/${params.id}`);
 		if (res.ok) {
 			const data = await res.json();
-			return { game: data?.game ?? null };
+			return { game: data?.game ?? null, related: data?.related ?? null };
 		}
 	} catch {
 		/* fall through to client fetch */
 	}
-	return { game: null };
+	return { game: null, related: null };
 };

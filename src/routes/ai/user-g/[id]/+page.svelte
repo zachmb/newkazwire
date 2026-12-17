@@ -11,7 +11,7 @@
 	import CommunityNotes from '$lib/components/social/CommunityNotes.svelte';
 	import CommentSection from '$lib/components/social/CommentSection.svelte';
 
-	export let data: { game: any };
+	export let data: { game: any; related?: any };
 
 	// Seed from the SSR load so the <title> + first paint have the real game; the
 	// client fetch below still refreshes it (and drives play-counting).
@@ -24,6 +24,12 @@
 		game = data.game;
 		isLoading = false;
 	}
+
+	// Discovery under the game: its remixes and the creator's other games.
+	$: related = data?.related ?? null;
+	const coverFor = (g: any) =>
+		g.coverUrl || `/api/ai/cover/${g.id}?t=${encodeURIComponent(g.title || 'AI Game')}`;
+	$: creatorLabel = game?.creatorName && game.creatorName !== 'Anonymous' ? game.creatorName : 'this creator';
 	let isPlaying = false;
 
 	// --- Likes, follows, ownership (account-free: keyed by the local kazwire_uid) ---
@@ -206,9 +212,10 @@
 	async function fetchGame() {
 		try {
 			const res = await fetch(`/api/ai/user-g/${$page.params.id}`);
-			const data = await res.json();
-			if (!res.ok) throw new Error(data.error || 'Failed to fetch game');
-			game = data.game;
+			const body = await res.json();
+			if (!res.ok) throw new Error(body.error || 'Failed to fetch game');
+			game = body.game;
+			if (body.related) related = body.related;
 		} catch (err: any) {
 			error = err.message;
 		} finally {
@@ -598,6 +605,41 @@
 							</div>
 						</div>
 					</div>
+
+					{#if related?.remixes?.length || related?.moreByCreator?.length}
+						{#each [
+							{ key: 'remixes', title: 'Remixes of this game', total: related.remixTotal, list: related.remixes, more: '' },
+							{ key: 'creator', title: `More by ${creatorLabel}`, total: related.creatorTotal, list: related.moreByCreator, more: game.creatorUid ? `/u/${game.creatorUid}` : '' }
+						] as section (section.key)}
+							{#if section.list?.length}
+								<section class="flex flex-col gap-3">
+									<div class="flex items-baseline justify-between gap-2">
+										<h3 class="text-lg font-bold">{section.title} <span class="text-sm font-semibold opacity-50">{section.total}</span></h3>
+										{#if section.more && section.total > section.list.length}
+											<a href={section.more} class="link link-hover text-sm font-semibold opacity-70">See all</a>
+										{/if}
+									</div>
+									<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+										{#each section.list as g (g.id)}
+											<a href="/ai/user-g/{g.id}" class="card overflow-hidden border border-base-300 bg-base-100 shadow-sm transition-shadow hover:shadow-lg">
+												<figure class="aspect-video bg-base-300">
+													<img src={coverFor(g)} alt={g.title} loading="lazy" class="h-full w-full object-cover" />
+												</figure>
+												<div class="flex flex-col gap-1 p-3">
+													<div class="truncate text-sm font-bold">{g.title}</div>
+													<div class="flex items-center gap-3 text-xs font-bold opacity-60">
+														{#if section.key === 'remixes'}<span class="truncate">by {g.creatorName || 'Anonymous'}</span>{/if}
+														<span class="flex items-center gap-1 text-primary"><Icon icon="mdi:heart" />{g.likes || 0}</span>
+														<span class="flex items-center gap-1"><Icon icon="mdi:play" />{g.playSessions || 0}</span>
+													</div>
+												</div>
+											</a>
+										{/each}
+									</div>
+								</section>
+							{/if}
+						{/each}
+					{/if}
 
 					<!-- Community context + discussion -->
 					<CommunityNotes gameId={game.id} />
